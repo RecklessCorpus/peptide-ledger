@@ -533,6 +533,7 @@ function renderAcct(){
 }
 function authErr(e){
   var m=(e&&e.message)||String(e||'');
+  if(/weak|password should|password is known/i.test(m))return 'That password is too weak. Use 10+ characters with upper and lower case, a number and a symbol.';
   if(/invalid login/i.test(m))return 'Email or password is wrong.';
   if(/already registered|already been registered/i.test(m))return 'That email already has an account. Use Sign in.';
   if(/rate limit|too many/i.test(m))return 'Too many tries. Wait a few minutes and try again.';
@@ -542,6 +543,8 @@ function authErr(e){
 function openAccount(){
   if(user)openAcctSheet();else openAuth('in','');
 }
+function pwRules(pw){return [['At least 10 characters',pw.length>=10],['A lowercase letter',/[a-z]/.test(pw)],['An uppercase letter',/[A-Z]/.test(pw)],['A number',/[0-9]/.test(pw)],['A symbol, like ! @ # $ %',/[^A-Za-z0-9\s]/.test(pw)]]}
+function pwOk(pw){return pwRules(pw).every(function(r){return r[1]})}
 function openAuth(mode,email){
   var up=mode==='up';
   if(!sb){openSheet('<h2>Sync is unavailable</h2><p class="small">The sign-in service could not load. Check your connection and reload the page. Your data is still saved on this device.</p><button class="btn block" id="auClose">Close</button>',function(){$('#auClose').onclick=closeSheet});return}
@@ -549,7 +552,8 @@ function openAuth(mode,email){
    '<p class="small muted">Sync your vials, doses and schedules across your devices. Optional.</p>'+
    '<div class="seg" role="group" aria-label="Sign in or create account"><button type="button" id="auIn" aria-pressed="'+!up+'">Sign in</button><button type="button" id="auUp" aria-pressed="'+up+'">Create account</button></div>'+
    '<div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(email||'')+'"></div>'+
-   '<div class="field"><label for="auPw">Password</label><input id="auPw" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="At least 8 characters"></div>'+
+   '<div class="field"><label for="auPw">Password</label><input id="auPw" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="'+(up?'At least 10 characters':'Your password')+'"></div>'+
+   (up?'<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auShow"> Show password</label><ul class="small" id="auRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>':'')+
    '<div class="warnline err" id="auErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="auGo">'+(up?'Create account':'Sign in')+'</button>'+
    '<p class="hint">There is no password reset yet, so keep a backup file (More, then Save backup file). Data already on this device is added to your account the first time you sign in.</p>'+PRIV+
@@ -562,7 +566,8 @@ function openAuth(mode,email){
       $('#auErr').hidden=true;
       var em=$('#auEmail').value.trim(),pw=$('#auPw').value;
       if(!/^\S+@\S+\.\S+$/.test(em)){err('Enter a valid email address.');return}
-      if(pw.length<8){err('Password must be at least 8 characters.');return}
+      if(up&&!pwOk(pw)){err('Your password does not meet all the rules below yet.');return}
+      if(!up&&!pw){err('Enter your password.');return}
       var btn=$('#auGo');btn.disabled=true;btn.textContent='Working…';
       var r;
       try{r=up?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw})}catch(e){r={error:e}}
@@ -572,6 +577,11 @@ function openAuth(mode,email){
     };
     $('#auGo').onclick=go;
     $('#auPw').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+    if(up){
+      var paint=function(){$('#auRules').innerHTML=pwRules($('#auPw').value).map(function(r){return '<li style="color:'+(r[1]?'var(--ok)':'var(--muted)')+'">'+(r[1]?'\u2713 ':'\u25CB ')+r[0]+'</li>'}).join('')};
+      paint();$('#auPw').addEventListener('input',paint);
+      $('#auShow').onchange=function(){$('#auPw').type=this.checked?'text':'password'};
+    }
   });
 }
 function openAcctSheet(){
