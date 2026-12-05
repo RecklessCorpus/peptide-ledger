@@ -350,7 +350,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.9.2';
+var APP_VERSION='1.10';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -551,9 +551,38 @@ function renderAcct(){
   if(user){n.textContent='Signed in as '+(user.email||'your account')+'. Your data syncs across every device where you sign in.';b.textContent='Manage account'}
   else{n.textContent='Optional. Create a free account to sync your data across your devices. Without one, your data stays in this browser only.';b.textContent='Sign in or create account'}
 }
+function signupDone(em){
+  var cool=0,timer=null;
+  openSheet('<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding-top:6px">'+
+    '<div aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>'+
+    '<h2>Account created</h2>'+
+    '<p class="small">We sent a confirmation email to<br><b class="mono">'+esc(em)+'</b></p></div>'+
+    '<div class="card" style="gap:8px;background:var(--bg)"><div class="lbl">What to do next</div>'+
+    '<div class="small">1. Open the email from <b>Peptide Ledger</b> and tap <b>Confirm my email</b>.</div>'+
+    '<div class="small">2. Come back here and <b>sign in</b> with the same email and password.</div>'+
+    '<div class="small">3. Your vials and doses start syncing to every device you sign in on.</div></div>'+
+    '<p class="hint" style="text-align:center">Not there after a few minutes? Check your <b>spam or junk</b> folder.</p>'+
+    '<button class="btn primary block" id="sdIn">Go to sign in</button>'+
+    '<button class="btn ghost block" id="sdResend">Resend email</button>'+
+    '<div class="hint" id="sdMsg" role="status" style="text-align:center"></div>',function(){
+    $('#sdIn').onclick=function(){if(timer)clearInterval(timer);openAuth('in',em)};
+    var rb=$('#sdResend');
+    var tick=function(){if(cool>0){rb.disabled=true;rb.textContent='Resend email ('+cool+'s)';cool--}else{rb.disabled=false;rb.textContent='Resend email';clearInterval(timer);timer=null}};
+    var startCool=function(){cool=60;tick();timer=setInterval(function(){if(!document.body.contains(rb)){clearInterval(timer);return}tick()},1000)};
+    startCool();
+    rb.onclick=async function(){
+      rb.disabled=true;var r;
+      try{r=await sb.auth.resend({type:'signup',email:em,options:{emailRedirectTo:location.origin+'/'}})}catch(e){r={error:e}}
+      $('#sdMsg').style.color=r.error?'var(--crit)':'var(--ok)';
+      $('#sdMsg').textContent=r.error?authErr(r.error):'Sent again. Check your inbox and spam folder.';
+      startCool();
+    };
+  },'tap');
+}
 function authErr(e){
   var m=(e&&e.message)||String(e||'');
   if(/weak|password should|password is known/i.test(m))return 'That password is too weak. Use 10+ characters with upper and lower case, a number and a symbol.';
+  if(/not confirmed/i.test(m))return 'Your email is not confirmed yet. Open the confirmation email we sent you (check spam too), then sign in.';
   if(/invalid login/i.test(m))return 'Email or password is wrong.';
   if(/already registered|already been registered/i.test(m))return 'That email already has an account. Use Sign in.';
   if(/rate limit|too many/i.test(m))return 'Too many tries. Wait a few minutes and try again.';
@@ -590,9 +619,9 @@ function openAuth(mode,email){
       if(!up&&!pw){err('Enter your password.');return}
       var btn=$('#auGo');btn.disabled=true;btn.textContent='Working…';
       var r;
-      try{r=up?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw})}catch(e){r={error:e}}
+      try{r=up?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/'}}):await sb.auth.signInWithPassword({email:em,password:pw})}catch(e){r={error:e}}
       if(r.error){err(authErr(r.error));btn.disabled=false;btn.textContent=up?'Create account':'Sign in';return}
-      if(up&&!(r.data&&r.data.session)){err('Account created. Check your email to confirm it, then sign in.');btn.disabled=false;btn.textContent='Create account';return}
+      if(up&&!(r.data&&r.data.session)){signupDone(em);return}
       closeSheet();toast(up?'Account created. Syncing…':'Signed in. Syncing…');
     };
     $('#auGo').onclick=go;

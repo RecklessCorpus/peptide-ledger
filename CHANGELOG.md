@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.10
+- After creating an account, a success screen replaces the red message: green checkmark, the email it was sent to, numbered next steps, a spam-folder hint, Go to sign in, and Resend email (60-second cooldown).
+- Signing in before confirming now explains that the email needs confirming.
+- Confirmation links return to the app.
 ## 1.9.2
 - Sign-in and Create account sheets no longer close (and lose what you typed) when you tap outside them. Close with Not now or by swiping down.
 ## 1.9.1
