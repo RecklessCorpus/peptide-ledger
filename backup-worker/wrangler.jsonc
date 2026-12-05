@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "peptide-ledger-backup",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Mondays: full backup to R2. Thursdays: keep-alive ping only.
+  // Times are UTC (07:17 UTC = 2:17 AM Eastern).
+  "triggers": { "crons": ["17 7 * * 1", "17 7 * * 4"] },
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "peptide-ledger-backups" }],
+  "vars": {
+    "SUPABASE_URL": "https://cstqyyrgwnvvxhmkkbtp.supabase.co",
+    "KEEP_DAYS": "28"
+  }
+  // Secret (set in the Cloudflare dashboard, never in this file):
+  //   SUPABASE_SERVICE_KEY = the Supabase "secret" / service_role key
+}
