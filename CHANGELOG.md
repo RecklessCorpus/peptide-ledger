@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.6.1
+- Softer privacy wording in the account sheets: your data is only opened if you ask for a restore or a fix.
 ## 1.6
 - Version number shown next to the app title.
 - Blend vials: several ingredients per vial, per-ingredient dose breakdown, CSV components column.

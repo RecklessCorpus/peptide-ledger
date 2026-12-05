@@ -339,7 +339,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.6';
+var APP_VERSION='1.6.1';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -534,7 +534,7 @@ async function initCloud(){
 }
 
 /* ---------- account sheets ---------- */
-var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and the data you enter here (vials, doses, schedules, check-ins) in a Supabase database run by whoever hosts this app. The app only shows you your own data, but the host has admin access to that database. Nothing is sold or shared. You can delete your account and its data at any time. You do not need an account to use the app.</p>';
+var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and the data you enter here (vials, doses, schedules, check-ins) in a secure Supabase database. Each account can only see its own data. I do not browse individual accounts. I would only open your data if you ask me to restore something or fix a problem with your account. Nothing is sold or shared. You can delete your account and its data at any time, and you do not need an account to use the app.</p>';
 function renderAcct(){
   var n=$('#acctNote'),b=$('#acctBtn');if(!n)return;
   if(user){n.textContent='Signed in as '+(user.email||'your account')+'. Your data syncs across every device where you sign in.';b.textContent='Manage account'}
