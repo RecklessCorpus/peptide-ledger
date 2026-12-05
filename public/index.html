@@ -350,7 +350,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.9.1';
+var APP_VERSION='1.9.2';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -602,7 +602,7 @@ function openAuth(mode,email){
       paint();$('#auPw').addEventListener('input',paint);
       $('#auShow').onchange=function(){$('#auPw').type=this.checked?'text':'password'};
     }
-  });
+  },'tap');
 }
 function openAcctSheet(){
   openSheet('<h2>Account</h2><p class="small">Signed in as <b>'+esc(user.email||'')+'</b></p><div class="hint" id="acStat"></div>'+
@@ -669,9 +669,9 @@ function vialFlags(v,st){
 /* ---------- UI helpers ---------- */
 var toastT;
 function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2200)}
-var sheetLocked=false;
-function openSheet(html,mount,locked){sheetLocked=!!locked;document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';$('#sheet').style.transform='';$('#sheetBody').onclick=null;$('#sheetBody').innerHTML=html;$('#back').hidden=false;$('#sheet').scrollTop=0;if(mount)mount($('#sheetBody'))}
-function closeSheet(){sheetLocked=false;document.documentElement.style.overflow='';document.body.style.overflow='';$('#back').hidden=true;$('#sheetBody').innerHTML=''}
+var sheetLocked=false,sheetNoTap=false;
+function openSheet(html,mount,locked){sheetLocked=locked===true;sheetNoTap=!!locked;document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';$('#sheet').style.transform='';$('#sheetBody').onclick=null;$('#sheetBody').innerHTML=html;$('#back').hidden=false;$('#sheet').scrollTop=0;if(mount)mount($('#sheetBody'))}
+function closeSheet(){sheetLocked=false;sheetNoTap=false;document.documentElement.style.overflow='';document.body.style.overflow='';$('#back').hidden=true;$('#sheetBody').innerHTML=''}
 $('#back').addEventListener('touchmove',function(e){if(!e.target.closest('#sheet'))e.preventDefault()},{passive:false});
 (function(){
   var sh=$('#sheet'),y0=null,dy=0;
@@ -679,7 +679,7 @@ $('#back').addEventListener('touchmove',function(e){if(!e.target.closest('#sheet
   sh.addEventListener('touchmove',function(e){if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0&&sh.scrollTop<=0){e.preventDefault();sh.style.transform='translateY('+(sheetLocked?Math.min(dy,40)*.4:dy)+'px)'}else{y0=null;sh.style.transform=''}},{passive:false});
   sh.addEventListener('touchend',function(){if(y0==null)return;y0=null;if(dy>90&&!sheetLocked){closeSheet()}else{sh.style.transition='transform .2s ease';sh.style.transform=''}});
 })();
-$('#back').addEventListener('click',function(e){if(e.target===this&&!sheetLocked)closeSheet()});
+$('#back').addEventListener('click',function(e){if(e.target===this&&!sheetLocked&&!sheetNoTap)closeSheet()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#back').hidden&&!sheetLocked)closeSheet()});
 
 function dev(cap){return cap===60?{w:'clicks',act:'Dial to',hold:'the 60 clicks the pen dials'}:{w:'units',act:'Draw to',hold:'a '+cap+'-unit syringe holds'}}

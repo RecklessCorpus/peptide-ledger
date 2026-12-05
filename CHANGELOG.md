@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.9.2
+- Sign-in and Create account sheets no longer close (and lose what you typed) when you tap outside them. Close with Not now or by swiping down.
 ## 1.9.1
 - While any sheet is open (Calc, vials, doses and others), the page behind no longer scrolls. Close with Close, a tap outside, or by swiping the sheet down.
 ## 1.9
