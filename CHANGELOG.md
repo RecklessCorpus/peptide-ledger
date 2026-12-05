@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.7.2
+- The "Before you start" notice can only be closed with I understand: tapping outside, Escape and scrolling the page behind it no longer dismiss it.
 ## 1.7.1
 - First-run notice and More tab disclaimer add lines on prescribed compounded peptides and research-use-only products. Everyone sees the updated notice once.
 ## 1.7

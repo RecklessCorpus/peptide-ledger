@@ -348,7 +348,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.7.1';
+var APP_VERSION='1.7.2';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -667,10 +667,12 @@ function vialFlags(v,st){
 /* ---------- UI helpers ---------- */
 var toastT;
 function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2200)}
-function openSheet(html,mount){$('#sheetBody').onclick=null;$('#sheetBody').innerHTML=html;$('#back').hidden=false;$('#sheet').scrollTop=0;if(mount)mount($('#sheetBody'))}
-function closeSheet(){$('#back').hidden=true;$('#sheetBody').innerHTML=''}
-$('#back').addEventListener('click',function(e){if(e.target===this)closeSheet()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#back').hidden)closeSheet()});
+var sheetLocked=false;
+function openSheet(html,mount,locked){sheetLocked=!!locked;document.documentElement.style.overflow=locked?'hidden':'';document.body.style.overflow=locked?'hidden':'';$('#sheetBody').onclick=null;$('#sheetBody').innerHTML=html;$('#back').hidden=false;$('#sheet').scrollTop=0;if(mount)mount($('#sheetBody'))}
+function closeSheet(){sheetLocked=false;document.documentElement.style.overflow='';document.body.style.overflow='';$('#back').hidden=true;$('#sheetBody').innerHTML=''}
+$('#back').addEventListener('touchmove',function(e){if(sheetLocked&&!e.target.closest('#sheet'))e.preventDefault()},{passive:false});
+$('#back').addEventListener('click',function(e){if(e.target===this&&!sheetLocked)closeSheet()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#back').hidden&&!sheetLocked)closeSheet()});
 
 function dev(cap){return cap===60?{w:'clicks',act:'Dial to',hold:'the 60 clicks the pen dials'}:{w:'units',act:'Draw to',hold:'a '+cap+'-unit syringe holds'}}
 function syringeSVG(units,cap){
@@ -1703,7 +1705,7 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(
   if(seen)return;
   openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
     $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,'1')}catch(e){}closeSheet()};
-  });
+  },true);
 })();
 initCloud();
 })();
