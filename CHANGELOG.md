@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.11
+- Header: app logo to the left of the title. The version number now sits under the title where today's date was; the date is removed.
 ## 1.10.3
 - Calculator stays open when you tap outside it. Close it with Close or by swiping down.
 ## 1.10.2
