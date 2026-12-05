@@ -350,7 +350,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.10.1';
+var APP_VERSION='1.10.2';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -1315,13 +1315,21 @@ function openCalc(){
       $('#kWC').innerHTML=chipRow('kw',[0.5,1,1.5,2,3],w,function(x){return x+' mL'});
       $('#kDC').innerHTML=chipRow('kd',iu?[1,2,3,4,5]:(cs.du==='mg'?[0.25,0.5,1,2.5,5]:[100,250,500,1000,2500]),d,function(x){return x+' '+(iu?'IU':cs.du)});
       var o=$('#kOut'),cap=S.settings.syringe||100;
-      if(!(st>0&&w>0)){o.innerHTML='<div class="small muted">Pick the vial content and the water to see where to draw.</div>';return}
-      var c=st*m/w;var h='';
-      if(dose>0){var u=dose/c*100;
-        h+='<div class="big"><span class="lbl">'+dev(cap).act+'</span><b>'+fmt(u,1)+'</b><span class="muted">'+dev(cap).w+'</span><span class="muted mono small">'+fmt(u/100,3)+' mL</span></div>'+syringeSVG(u,cap)+
-           (u>cap?'<div class="warnline">That is more than '+dev(cap).hold+'.</div>':'');
+      var bad=[];
+      if($('#kS').value!==''&&!(isFinite(st)&&st>0))bad.push('Vial content must be more than 0.');
+      if($('#kW').value!==''&&!(isFinite(w)&&w>0))bad.push('Water must be more than 0 mL.');
+      if($('#kD').value!==''&&!(isFinite(dose)&&dose>0))bad.push('Dose must be more than 0.');
+      if(!(isFinite(st)&&st>0&&isFinite(w)&&w>0)){o.innerHTML=(bad.length?'<div class="warnline">'+bad.join(' ')+'</div>':'')+'<div class="small muted">Pick the vial content and the water to see where to draw.</div>';return}
+      // everything in the vial's base unit: mcg for mg vials (mg x 1000), IU for IU vials
+      var total=st*m,c=total/w,h='',okDose=isFinite(dose)&&dose>0;
+      if(okDose){var u=dose/c*100,over=dose>total;
+        var warn=over?'<div class="warnline err">Target dose exceeds total vial content ('+fa(dose,iu)+' wanted, '+fa(total,iu)+' in the vial).</div>'
+                     :(u>cap?'<div class="warnline">That is more than '+dev(cap).hold+'.</div>':'');
+        h+='<div class="big"><span class="lbl">'+dev(cap).act+'</span><b>'+(u>0&&u<0.05?'&lt;0.1':fmt(u,1))+'</b><span class="muted">'+dev(cap).w+'</span><span class="muted mono small">'+(u/100<0.0005?'&lt;0.001':fmt(u/100,3))+' mL</span></div>'+syringeSVG(u,cap)+warn;
       }
-      h+='<div class="small muted mono">'+fmt(c,iu?1:0)+' '+L+'/mL · 1 unit = '+fmt(c/100,iu?3:2)+' '+L+(dose>0?' · '+fmt(st*m/dose,1)+' doses per vial':'')+'</div>';
+      var dpv=okDose?total/dose:NaN;
+      var dpvTxt=!isFinite(dpv)?'':(dpv<1?dpv.toFixed(2)+' doses per vial (less than one full dose)':fmt(dpv,1)+' doses per vial');
+      h+=(bad.length?'<div class="warnline">'+bad.join(' ')+'</div>':'')+'<div class="small muted mono">'+fmt(c,iu?1:0)+' '+L+'/mL · 1 unit = '+fmt(c/100,iu?3:2)+' '+L+(dpvTxt?' · '+dpvTxt:'')+'</div>';
       o.innerHTML=h;
     };
     paint();

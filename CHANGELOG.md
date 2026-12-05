@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.10.2
+- Calculator: a dose bigger than the whole vial now shows "Target dose exceeds total vial content" instead of the syringe-size warning. Works across mcg and mg.
+- Calculator: under one dose per vial shows two decimals and says so (e.g. 0.67, less than one full dose).
+- Calculator: zero, negative or invalid entries show a short message instead of odd numbers.
 ## 1.10.1
 - The app page is no longer cached by browsers, so phones and home-screen installs pick up new versions on the next open instead of showing an old copy.
 ## 1.10
