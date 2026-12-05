@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.10.1
+- The app page is no longer cached by browsers, so phones and home-screen installs pick up new versions on the next open instead of showing an old copy.
 ## 1.10
 - After creating an account, a success screen replaces the red message: green checkmark, the email it was sent to, numbered next steps, a spam-folder hint, Go to sign in, and Resend email (60-second cooldown).
 - Signing in before confirming now explains that the email needs confirming.
