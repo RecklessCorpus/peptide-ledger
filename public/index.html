@@ -293,8 +293,8 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
     </div>
     <div class="card">
       <h2>Syringe</h2>
-      <p class="hint">Sets the scale of the syringe drawing. All sizes are U-100 insulin syringes (100 units = 1 mL).</p>
-      <div class="seg" role="group" aria-label="Syringe size" id="synSeg"><button type="button" data-sy="30">0.3 mL · 30u</button><button type="button" data-sy="50">0.5 mL · 50u</button><button type="button" data-sy="100">1 mL · 100u</button></div>
+      <p class="hint">Sets the scale of the drawing. Syringes are U-100 insulin syringes (100 units = 1 mL). Pen mode dials in clicks, up to 60, and counts 1 click as 1 unit (0.01 mL).</p>
+      <div class="seg" role="group" aria-label="Syringe size" id="synSeg"><button type="button" data-sy="30">0.3 mL · 30u</button><button type="button" data-sy="50">0.5 mL · 50u</button><button type="button" data-sy="100">1 mL · 100u</button><button type="button" data-sy="60">Pen · 60 clicks</button></div>
     </div>
     <div class="card">
       <h2>Backup</h2>
@@ -342,7 +342,7 @@ var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-le
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
 var TABS=['log','vials','plan','progress','history','more'];
-var S={vials:[],doses:[],schedules:[],checkins:[],water:[],settings:{syringe:50}};
+var S={vials:[],doses:[],schedules:[],checkins:[],water:[],settings:{syringe:100}};
 var prefs={mode:'mcg',vt:'active',filter:'all',histN:150,pt:'today'};
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -372,7 +372,7 @@ function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 
 /* ---------- storage: this device always, plus the account when signed in ---------- */
 function loadLocal(){
-  try{var raw=lsGet(LS_KEY);if(raw){var o=JSON.parse(raw);S.vials=o.vials||[];S.doses=o.doses||[];S.schedules=o.schedules||[];S.checkins=o.checkins||[];S.water=o.water||[];S.settings=Object.assign({syringe:50},o.settings||{})}}catch(e){}
+  try{var raw=lsGet(LS_KEY);if(raw){var o=JSON.parse(raw);S.vials=o.vials||[];S.doses=o.doses||[];S.schedules=o.schedules||[];S.checkins=o.checkins||[];S.water=o.water||[];S.settings=Object.assign({syringe:100},o.settings||{})}}catch(e){}
   try{var p=lsGet(PREF_KEY);if(p)Object.assign(prefs,JSON.parse(p))}catch(e){}
   try{var dq=lsGet(DIRTY_KEY);if(dq){var q=JSON.parse(dq);dirtyV=!!q.v;dirtyC=!!q.c;(q.m||[]).forEach(function(m){dirtyM[m]=1})}}catch(e){}
 }
@@ -455,7 +455,7 @@ function applyRemote(){
       S.schedules=mix(cp(rv.schedules||[]),S.schedules);
       S.water=mix(cp(rv.water||[]),S.water);
       S.checkins=mix(cp(remoteC||[]),S.checkins).sort(byTsDesc);
-      if(rv.settings&&cloudFirst)S.settings=Object.assign({syringe:50},cp(rv.settings));
+      if(rv.settings&&cloudFirst)S.settings=Object.assign({syringe:100},cp(rv.settings));
       markAllDirty();ownerPending=(owner!==curUid);
       persist({vials:true,checkins:true});renderAll();
       toast(owner!==curUid?'Data from this device was added to your account':'Offline changes synced');
@@ -466,7 +466,7 @@ function applyRemote(){
   synced=true;
   // cloud data arrives as plain JSON; copy so we can edit it freely
   S.vials=cp(rv.vials||[]);S.doses=cp(rd).sort(byTsDesc);
-  if(rv.settings)S.settings=Object.assign({syringe:50},cp(rv.settings));
+  if(rv.settings)S.settings=Object.assign({syringe:100},cp(rv.settings));
   S.schedules=cp(rv.schedules||[]);S.water=cp(rv.water||[]);S.checkins=cp(remoteC||[]).sort(byTsDesc);
   saveLocal();setSync('ok','Synced');renderAll();
 }
@@ -506,7 +506,7 @@ async function pollTick(){
   await loadAll();
 }
 function wipeLocal(){
-  S.vials=[];S.doses=[];S.schedules=[];S.checkins=[];S.water=[];S.settings={syringe:50};
+  S.vials=[];S.doses=[];S.schedules=[];S.checkins=[];S.water=[];S.settings={syringe:100};
   dirtyV=dirtyC=false;dirtyM={};lsDel(LS_KEY);lsDel(OWNER_KEY);lsDel(DIRTY_KEY);
 }
 async function initCloud(){
@@ -658,17 +658,18 @@ function closeSheet(){$('#back').hidden=true;$('#sheetBody').innerHTML=''}
 $('#back').addEventListener('click',function(e){if(e.target===this)closeSheet()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#back').hidden)closeSheet()});
 
+function dev(cap){return cap===60?{w:'clicks',act:'Dial to',hold:'the 60 clicks the pen dials'}:{w:'units',act:'Draw to',hold:'a '+cap+'-unit syringe holds'}}
 function syringeSVG(units,cap){
   var W=300,x0=30,x1=250,y=8,h=26;var bw=x1-x0;
   var u=isFinite(units)?Math.max(0,units):0;var fill=Math.min(u,cap)/cap*bw;
-  var step=cap<=30?1:cap<=50?2:5; var lab=cap<=30?5:cap<=50?10:10;
+  var step=cap<=30?1:cap<=50?2:cap===60?2:5; var lab=cap<=30?5:10;
   var ticks='';
   for(var i=0;i<=cap;i+=step){
     var x=x0+i/cap*bw;var major=(i%lab===0);
     ticks+='<line class="sy-tick" x1="'+x+'" x2="'+x+'" y1="'+(y+h)+'" y2="'+(y+h+(major?9:5))+'"/>';
     if(major)ticks+='<text class="sy-txt" x="'+x+'" y="'+(y+h+20)+'" text-anchor="middle">'+i+'</text>';
   }
-  return '<svg viewBox="0 0 '+W+' 66" role="img" aria-label="Syringe filled to '+fmt(u,1)+' units of '+cap+'">'+
+  return '<svg viewBox="0 0 '+W+' 66" role="img" aria-label="'+(cap===60?'Pen dialed to ':'Syringe filled to ')+fmt(u,1)+' '+dev(cap).w+' of '+cap+'">'+
     '<rect class="sy-plunger" x="2" y="'+(y+h/2-1.5)+'" width="'+(x0-2)+'" height="3" rx="1.5"/>'+
     '<rect class="sy-plunger" x="0" y="'+(y+4)+'" width="4" height="'+(h-8)+'" rx="2"/>'+
     '<rect class="sy-glass" x="'+x0+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="3"/>'+
@@ -705,18 +706,18 @@ function renderDoseChips(){
   box.innerHTML=vals.map(function(x){return '<button type="button" data-dc="'+x+'" aria-pressed="'+(cur===x)+'">'+(u?x+' u':fa(x,isIU(v)))+'</button>'}).join('');
 }
 function updateDraw(){
-  renderDoseChips();var v=currentVial();var cap=S.settings.syringe||50;var box=$('#draw');
+  renderDoseChips();var v=currentVial();var cap=S.settings.syringe||100;var box=$('#draw');
   if(!v){box.innerHTML='';return}
   var st=stats(v);var a=num($('#lAmt').value);var mcg,units;
   if(prefs.mode==='units'){units=a;mcg=isFinite(a)?a*st.conc/100:NaN}else{mcg=a;units=unitsFor(a,st.conc)}
   var UL=uLbl(v);$('#mMcg').textContent=UL;var info=(v.pen?'<b>'+esc(penLabel(v))+'</b> · ':'')+fmt(st.conc,isIU(v)?1:0)+' '+UL+'/mL · 1 unit = '+fmt(st.conc/100,isIU(v)?3:2)+' '+UL+' · '+fmt(st.rem,isIU(v)?1:0)+' '+UL+' left';
   $('#lVialInfo').innerHTML=info;
   var warn='';
-  if(isFinite(units)&&units>cap)warn='<div class="warnline">That is more than a '+cap+'-unit syringe holds.</div>';
+  if(isFinite(units)&&units>cap)warn='<div class="warnline">That is more than '+dev(cap).hold+'.</div>';
   else if(isFinite(mcg)&&mcg>st.rem+1e-6)warn='<div class="warnline">That is more than the '+fmt(st.rem,isIU(v)?1:0)+' '+UL+' left in this vial.</div>';
   var big=isFinite(units)&&a>0
-    ?'<div class="big"><span class="lbl">Draw to</span><b>'+fmt(units,1)+'</b><span class="muted">units</span><span class="muted mono small">'+fmt(units/100,3)+' mL</span>'+(prefs.mode==='units'?'<span class="muted mono small">= '+fmt(mcg,isIU(v)?2:1)+' '+UL+'</span>':'')+'</div>'
-    :'<div class="big"><span class="lbl">Draw to</span><b class="muted">–</b><span class="muted">enter a dose</span></div>';
+    ?'<div class="big"><span class="lbl">'+dev(cap).act+'</span><b>'+fmt(units,1)+'</b><span class="muted">'+dev(cap).w+'</span><span class="muted mono small">'+fmt(units/100,3)+' mL</span>'+(prefs.mode==='units'?'<span class="muted mono small">= '+fmt(mcg,isIU(v)?2:1)+' '+UL+'</span>':'')+'</div>'
+    :'<div class="big"><span class="lbl">'+dev(cap).act+'</span><b class="muted">–</b><span class="muted">enter a dose</span></div>';
   box.innerHTML=big+syringeSVG(units,cap)+warn;
 }
 function setMode(m){
@@ -1232,8 +1233,8 @@ function openCalc(){
       $('#kDC').innerHTML=chipRow('kd',iu?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000],d,function(x){return fa(x,iu)});
       var o=$('#kOut');
       if(!(st>0&&w>0)){o.innerHTML='<div style="grid-column:1/-1"><span class="muted small">Pick the vial amount and the water to mix.</span></div>';return}
-      var c=st*m/w,cap=S.settings.syringe||50;var h='<div><span class="lbl">Conc.</span><b>'+fmt(c,iu?1:0)+' '+L+'/mL</b></div><div><span class="lbl">1 unit =</span><b>'+fmt(c/100,iu?3:2)+' '+L+'</b></div>';
-      if(d>0){var u=d/c*100;h+='<div><span class="lbl">Draw to</span><b>'+fmt(u,1)+' units</b></div><div><span class="lbl">Volume</span><b>'+fmt(u/100,3)+' mL</b></div><div><span class="lbl">Doses/vial</span><b>'+fmt(st*m/d,1)+'</b></div>'+(u>cap?'<div style="grid-column:1/-1" class="warnline">That is more than a '+cap+'-unit syringe holds.</div>':'')}
+      var c=st*m/w,cap=S.settings.syringe||100;var h='<div><span class="lbl">Conc.</span><b>'+fmt(c,iu?1:0)+' '+L+'/mL</b></div><div><span class="lbl">1 unit =</span><b>'+fmt(c/100,iu?3:2)+' '+L+'</b></div>';
+      if(d>0){var u=d/c*100;h+='<div><span class="lbl">'+dev(cap).act+'</span><b>'+fmt(u,1)+' '+dev(cap).w+'</b></div><div><span class="lbl">Volume</span><b>'+fmt(u/100,3)+' mL</b></div><div><span class="lbl">Doses/vial</span><b>'+fmt(st*m/d,1)+'</b></div>'+(u>cap?'<div style="grid-column:1/-1" class="warnline">That is more than '+dev(cap).hold+'.</div>':'')}
       o.innerHTML=h;
     };
     paint();
@@ -1269,7 +1270,7 @@ function importData(text,replace){
   var o;try{o=JSON.parse(text)}catch(e){msg('That is not a valid backup.',true);return}
   if(!o||!Array.isArray(o.vials)||!Array.isArray(o.doses)){msg('That file is not a Peptide Ledger backup.',true);return}
   var months={};S.doses.forEach(function(d){months[monthOf(d.ts)]=1});
-  if(replace){S.vials=o.vials;S.doses=o.doses;S.schedules=o.schedules||[];S.checkins=o.checkins||[];S.water=o.water||[];if(o.settings)S.settings=Object.assign({syringe:50},o.settings)}
+  if(replace){S.vials=o.vials;S.doses=o.doses;S.schedules=o.schedules||[];S.checkins=o.checkins||[];S.water=o.water||[];if(o.settings)S.settings=Object.assign({syringe:100},o.settings)}
   else{
     var ids={};S.vials.forEach(function(v){ids[v.id]=1});o.vials.forEach(function(v){if(!ids[v.id])S.vials.push(v)});
     var dids={};S.doses.forEach(function(d){dids[d.id]=1});o.doses.forEach(function(d){if(!dids[d.id])S.doses.push(d)});
@@ -1550,8 +1551,9 @@ function openCheckin(id){
 
 /* ---------- shell ---------- */
 function renderAll(){
+  if(!S.settings.syringeSet)S.settings.syringe=100;
   renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderCalc();renderAcct();
-  $$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===(S.settings.syringe||50)))});
+  $$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===(S.settings.syringe||100)))});
   $('#syncNote').textContent=base?'Your data is saved to your account and syncs across your devices. A backup copy is still a good idea.':'Your data is saved in this browser only. Copy a backup now and then, because clearing website data erases it. Sign in under Account and sync to keep it across devices.';
   if(!base)setSync('','This device');
 }
@@ -1569,7 +1571,7 @@ document.addEventListener('click',function(e){
     else if(el.dataset.vial)openVial(el.dataset.vial);
     else if(el.dataset.dose)openDose(el.dataset.dose);
     else if(el.dataset.vt){prefs.vt=el.dataset.vt;savePrefs();renderVials()}
-    else if(el.dataset.sy){S.settings.syringe=+el.dataset.sy;persist({vials:true});renderAll()}
+    else if(el.dataset.sy){S.settings.syringe=+el.dataset.sy;S.settings.syringeSet=true;persist({vials:true});renderAll()}
     else if(el.dataset.dc){var am=$('#lAmt');am.value=el.dataset.dc;am.dataset.touched='1';updateDraw()}
     else if(el.dataset.qn){$('#vName').value=el.dataset.qn;paintVialChips()}
     else if(el.dataset.qm){setVal('#vMg',el.dataset.qm)}
