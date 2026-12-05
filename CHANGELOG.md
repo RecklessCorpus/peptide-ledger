@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.6.2
+- Privacy note: says Supabase encrypts data in transit and at rest, and that your data is only accessed with the user's written request and approval to fix an account problem.
 ## 1.6.1
 - Softer privacy wording in the account sheets: your data is only opened if you ask for a restore or a fix.
 ## 1.6
