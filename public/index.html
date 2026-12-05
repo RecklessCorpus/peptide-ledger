@@ -320,6 +320,13 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <p class="hint"><b>iPhone:</b> open this page in Safari, tap the Share button, then Add to Home Screen. <b>Android:</b> open it in Chrome, tap the menu, then Install app or Add to Home screen.</p>
       <p class="hint"><b>Use at your own risk. You are responsible for your own due diligence.</b> Peptide Ledger is a record-keeping tool only. It records what you enter and does the unit math. It does not recommend doses or check safety, and it is not medical advice. Double-check every calculation against your vial label and your own calculator, and follow the instructions from your prescriber or supplier.</p>
     </div>
+    <div class="card" id="aboutCard">
+      <h2>About</h2>
+      <p class="small"><b>Peptide Ledger</b> <span class="mono muted" id="aboutVer"></span></p>
+      <p class="small">Developed by <b>Kris</b>, aka RecklessCorpus. Built with the help of Claude by Anthropic. The dose math is tested and reviewed.</p>
+      <p class="small">Questions, bug reports or account help: <a href="mailto:kris@recklesscorpus.com" style="color:var(--accent)">kris@recklesscorpus.com</a>. Requests to access or restore your account data must come from you, in writing, to this address.</p>
+      <p class="hint">Free to use. A record-keeping tool only, not medical advice.</p>
+    </div>
   </section>
 </div>
 
@@ -339,7 +346,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.6.2';
+var APP_VERSION='1.7';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -534,7 +541,7 @@ async function initCloud(){
 }
 
 /* ---------- account sheets ---------- */
-var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and the data you enter here (vials, doses, schedules, check-ins) in a Supabase database. Supabase encrypts your data in transit and at rest. Each account can only see its own data. I do not browse individual accounts, and I will not access your data unless you request it and approve it in writing, to try to fix a problem with your account. Nothing is sold or shared. You can delete your account and its data at any time, and you do not need an account to use the app.</p>';
+var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and the data you enter here (vials, doses, schedules, check-ins) in a Supabase database. Supabase encrypts your data in transit and at rest. Each account can only see its own data. I do not browse individual accounts, and I will not access your data unless you request it and approve it in writing (email kris@recklesscorpus.com), to try to fix a problem with your account. Nothing is sold or shared. You can delete your account and its data at any time, and you do not need an account to use the app.</p>';
 function renderAcct(){
   var n=$('#acctNote'),b=$('#acctBtn');if(!n)return;
   if(user){n.textContent='Signed in as '+(user.email||'your account')+'. Your data syncs across every device where you sign in.';b.textContent='Manage account'}
@@ -1677,7 +1684,7 @@ $('#dWipe').onclick=function(){
     $('#wipeBox').innerHTML='<button class="btn sm danger" id="dWipe3">Erase all data…</button>';$('#dWipe3').onclick=function(){location.reload()};
   };
 };
-$('#ver').textContent='v'+APP_VERSION;
+$('#ver').textContent='v'+APP_VERSION;$('#aboutVer').textContent='v'+APP_VERSION;
 $('#today').textContent=new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
 
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}

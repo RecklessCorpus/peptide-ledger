@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.7
+- About card at the bottom of More: developer (Kris, aka RecklessCorpus), built with Claude, contact email, version.
+- Privacy note names kris@recklesscorpus.com for written data-access requests.
 ## 1.6.2
 - Privacy note: says Supabase encrypts data in transit and at rest, and that your data is only accessed with the user's written request and approval to fix an account problem.
 ## 1.6.1
