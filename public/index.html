@@ -332,7 +332,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <p class="small">Developed by <b>Kris</b>, aka <a href="https://github.com/RecklessCorpus" target="_blank" rel="noopener" style="color:var(--accent)">RecklessCorpus</a>. Built with the help of Claude by Anthropic. The dose math is tested and reviewed.</p>
       <p class="small">Bug reports and feature requests: <a href="https://github.com/RecklessCorpus/peptide-ledger/issues" target="_blank" rel="noopener" style="color:var(--accent)">GitHub Issues</a>. Source code: <a href="https://github.com/RecklessCorpus/peptide-ledger" target="_blank" rel="noopener" style="color:var(--accent)">github.com/RecklessCorpus/peptide-ledger</a> (AGPL-3.0).</p>
       <p class="small">Account help: <a href="mailto:kris@recklesscorpus.com" style="color:var(--accent)">kris@recklesscorpus.com</a>. Requests to access or restore your account data must come from you, in writing, to this address.</p>
-      <p class="hint">Free to use. A record-keeping tool only, not medical advice.</p>
+      <p class="hint">Free to use. A record-keeping tool only, not medical advice. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy policy</a></p>
     </div>
   </section>
 </div>
@@ -353,9 +353,11 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.12.3';
+var APP_VERSION='1.13';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
+// Cloudflare Turnstile site key (public). Empty = no human check. Turn on CAPTCHA in Supabase only after this is set and deployed.
+var TURNSTILE_SITE_KEY='';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
 var TABS=['log','vials','plan','progress','history','more'];
 var S={vials:[],doses:[],schedules:[],checkins:[],water:[],settings:{syringe:100}};
@@ -559,20 +561,43 @@ async function initCloud(){
 }
 
 /* ---------- account sheets ---------- */
-var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and the data you enter here (vials, doses, schedules, check-ins) in a Supabase database. Supabase encrypts your data in transit and at rest. Each account can only see its own data. I do not browse individual accounts, and I will not access your data unless you request it and approve it in writing (email kris@recklesscorpus.com), to try to fix a problem with your account. Nothing is sold or shared. You can delete your account and its data at any time, and you do not need an account to use the app.</p>';
+var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and the data you enter here (vials, doses, schedules, check-ins) in a Supabase database. Supabase encrypts your data in transit and at rest. Each account can only see its own data. I do not browse individual accounts, and I will not access your data unless you request it and approve it in writing (email kris@recklesscorpus.com), to try to fix a problem with your account. Nothing is sold or shared. You can delete your account and its data at any time, and you do not need an account to use the app. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Full privacy policy</a></p>';
 function renderAcct(){
   var n=$('#acctNote'),b=$('#acctBtn');if(!n)return;
   if(user){n.textContent='Signed in as '+(user.email||'your account')+'. Your data syncs across every device where you sign in.';b.textContent='Manage account'}
   else{n.textContent='Optional. Create a free account to sync your data across your devices. Without one, your data stays in this browser only.';b.textContent='Sign in or create account'}
 }
+var tsLoading=null;
+function loadTurnstile(){
+  if(window.turnstile)return Promise.resolve();
+  if(tsLoading)return tsLoading;
+  tsLoading=new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=function(){res()};sc.onerror=function(){tsLoading=null;rej(new Error('Could not load the human check'))};document.head.appendChild(sc)});
+  return tsLoading;
+}
+// Renders a human check into box (if enabled). get() waits for a token; reset() after each use (tokens work once).
+function humanCheck(box){
+  var st={token:'',id:null,waiters:[]};
+  if(!TURNSTILE_SITE_KEY){return {get:function(){return Promise.resolve(undefined)},reset:function(){}}}
+  box.innerHTML='<div class="hint">Checking you are human…</div>';
+  loadTurnstile().then(function(){
+    box.innerHTML='';
+    st.id=window.turnstile.render(box,{sitekey:TURNSTILE_SITE_KEY,theme:'auto',size:'flexible',
+      callback:function(t){st.token=t;st.waiters.splice(0).forEach(function(f){f(t)})},
+      'expired-callback':function(){st.token=''},'error-callback':function(){st.token=''}});
+  }).catch(function(){box.innerHTML='<div class="warnline">The human check could not load. Check your connection and reload.</div>'});
+  return {
+    get:function(){if(st.token)return Promise.resolve(st.token);return new Promise(function(res,rej){st.waiters.push(res);setTimeout(function(){rej(new Error('Finish the human check above, then try again.'))},15000)})},
+    reset:function(){st.token='';try{if(st.id!=null)window.turnstile.reset(st.id)}catch(e){}}
+  };
+}
 function openForgot(em){
   var cool=0,timer=null;
   openSheet('<h2>Reset your password</h2><p class="small">Enter the email you signed up with. We will send you a link to choose a new password.</p>'+
    '<div class="field"><label for="fpEmail">Email</label><input id="fpEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(em||'')+'"></div>'+
-   '<div class="warnline err" id="fpErr" role="alert" hidden></div><div class="hint" id="fpMsg" role="status"></div>'+
+   '<div id="fpCap"></div><div class="warnline err" id="fpErr" role="alert" hidden></div><div class="hint" id="fpMsg" role="status"></div>'+
    '<button class="btn primary block" id="fpGo">Send reset link</button>'+
    '<button class="btn ghost block" id="fpBack">Back to sign in</button>',function(){
-    var b=$('#fpGo');
+    var b=$('#fpGo');var hc=humanCheck($('#fpCap'));
     var tick=function(){if(cool>0){b.disabled=true;b.textContent='Send again ('+cool+'s)';cool--}else{b.disabled=false;b.textContent='Send again';clearInterval(timer);timer=null}};
     $('#fpBack').onclick=function(){if(timer)clearInterval(timer);openAuth('in',$('#fpEmail').value.trim())};
     var go=async function(){
@@ -580,7 +605,7 @@ function openForgot(em){
       if(!/^\S+@\S+\.\S+$/.test(e)){$('#fpErr').textContent='Enter a valid email address.';$('#fpErr').hidden=false;return}
       if(!sb){$('#fpErr').textContent='The sign-in service could not load. Check your connection and reload.';$('#fpErr').hidden=false;return}
       b.disabled=true;b.textContent='Sending…';var r;
-      try{r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/'})}catch(x){r={error:x}}
+      try{var ct=await hc.get();r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/',captchaToken:ct})}catch(x){r={error:x}}hc.reset();
       if(r.error){$('#fpErr').textContent=authErr(r.error);$('#fpErr').hidden=false;b.disabled=false;b.textContent='Send reset link';return}
       $('#fpMsg').style.color='var(--ok)';
       $('#fpMsg').innerHTML='If an account exists for <b>'+esc(e)+'</b>, a reset link is on its way. Open it on this device. Not there in a few minutes? Check your spam or junk folder.';
@@ -631,7 +656,7 @@ function signupDone(em){
     '<p class="hint" style="text-align:center">Not there after a few minutes? Check your <b>spam or junk</b> folder.</p>'+
     '<button class="btn primary block" id="sdIn">Go to sign in</button>'+
     '<button class="btn ghost block" id="sdResend">Resend email</button>'+
-    '<div class="hint" id="sdMsg" role="status" style="text-align:center"></div>',function(){
+    '<div id="sdCap"></div><div class="hint" id="sdMsg" role="status" style="text-align:center"></div>',function(){var hc=humanCheck($('#sdCap'));
     $('#sdIn').onclick=function(){if(timer)clearInterval(timer);openAuth('in',em)};
     var rb=$('#sdResend');
     var tick=function(){if(cool>0){rb.disabled=true;rb.textContent='Resend email ('+cool+'s)';cool--}else{rb.disabled=false;rb.textContent='Resend email';clearInterval(timer);timer=null}};
@@ -639,7 +664,7 @@ function signupDone(em){
     startCool();
     rb.onclick=async function(){
       rb.disabled=true;var r;
-      try{r=await sb.auth.resend({type:'signup',email:em,options:{emailRedirectTo:location.origin+'/'}})}catch(e){r={error:e}}
+      try{var ct=await hc.get();r=await sb.auth.resend({type:'signup',email:em,options:{emailRedirectTo:location.origin+'/',captchaToken:ct}})}catch(e){r={error:e}}hc.reset();
       $('#sdMsg').style.color=r.error?'var(--crit)':'var(--ok)';
       $('#sdMsg').textContent=r.error?authErr(r.error):'Sent again. Check your inbox and spam folder.';
       startCool();
@@ -649,6 +674,7 @@ function signupDone(em){
 function authErr(e){
   var m=(e&&e.message)||String(e||'');
   if(/weak|password should|password is known/i.test(m))return 'That password is too weak. Use 10+ characters with upper and lower case, a number and a symbol.';
+  if(/captcha/i.test(m))return 'The human check failed or expired. Complete it again and retry.';
   if(/not confirmed/i.test(m))return 'Your email is not confirmed yet. Open the confirmation email we sent you (check spam too), then sign in.';
   if(/invalid login/i.test(m))return 'Email or password is wrong.';
   if(/already registered|already been registered/i.test(m))return 'That email already has an account. Use Sign in.';
@@ -670,7 +696,7 @@ function openAuth(mode,email){
    '<div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(email||'')+'"></div>'+
    '<div class="field"><label for="auPw">Password</label><input id="auPw" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="'+(up?'At least 10 characters':'Your password')+'"></div>'+
    (up?'<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auShow" style="width:20px;height:20px;min-height:0;padding:0;flex:none;margin:0"> Show password</label><ul class="small" id="auRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>':'')+
-   '<div class="warnline err" id="auErr" role="alert" hidden></div>'+
+   '<div id="auCap"></div><div class="warnline err" id="auErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="auGo">'+(up?'Create account':'Sign in')+'</button>'+
    (up?'':'<button type="button" class="btn ghost sm" id="auForgot" style="align-self:center;border:0">Forgot password?</button>')+
    '<p class="hint">Data already on this device is added to your account the first time you sign in.</p>'+PRIV+
@@ -679,6 +705,7 @@ function openAuth(mode,email){
     $('#auClose').onclick=closeSheet;
     $('#auIn').onclick=function(){openAuth('in',$('#auEmail').value)};
     $('#auUp').onclick=function(){openAuth('up',$('#auEmail').value)};
+    var hc=humanCheck($('#auCap'));
     var go=async function(){
       $('#auErr').hidden=true;
       var em=$('#auEmail').value.trim(),pw=$('#auPw').value;
@@ -687,7 +714,7 @@ function openAuth(mode,email){
       if(!up&&!pw){err('Enter your password.');return}
       var btn=$('#auGo');btn.disabled=true;btn.textContent='Working…';
       var r;
-      try{r=up?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/'}}):await sb.auth.signInWithPassword({email:em,password:pw})}catch(e){r={error:e}}
+      try{var ct=await hc.get();r=up?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/',captchaToken:ct}}):await sb.auth.signInWithPassword({email:em,password:pw,options:{captchaToken:ct}})}catch(e){r={error:e}}hc.reset();
       if(r.error){err(authErr(r.error));btn.disabled=false;btn.textContent=up?'Create account':'Sign in';return}
       if(up&&!(r.data&&r.data.session)){signupDone(em);return}
       closeSheet();toast(up?'Account created. Syncing…':'Signed in. Syncing…');

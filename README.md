@@ -36,6 +36,8 @@ The software is provided "as is", without warranty of any kind. See sections 15 
 
 ## Privacy
 
+Full policy: https://peptideledger.recklesscorpus.com/privacy.html
+
 Without an account, your data stays in your browser on your device. With an account, your email and the data you enter (vials, doses, schedules, check-ins) are stored in a Supabase database. Supabase encrypts data in transit and at rest. Each account can only see its own data, enforced by row-level security. The developer does not browse individual accounts and will not access your data unless you request it and approve it in writing, to try to fix a problem with your account. Nothing is sold or shared. You can delete your account and its data at any time from the app.
 
 ## How it is built

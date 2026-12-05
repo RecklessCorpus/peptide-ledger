@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy policy · Peptide Ledger</title>
+<meta name="theme-color" content="#2B5FE0">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#ECF0ED;--surface:#FAFBFA;--ink:#14201A;--muted:#58665F;--line:#D0D9D3;--accent:#2F5BEA}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1411;--surface:#151E19;--ink:#E6EEE9;--muted:#8FA098;--line:#27352D;--accent:#8AA3FF}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:20px max(16px,env(safe-area-inset-left)) 48px}
+main{max-width:680px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 22px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+header img{width:44px;height:44px;border-radius:10px}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:26px 0 6px}
+p,li{margin:0 0 10px}
+ul{padding-left:20px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:14px}
+a{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+th,td{text-align:left;border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 5, 2026</div></div></header>
+
+<p>Peptide Ledger is a free tracker for vials, doses, schedules and check-ins. It is built and run by Kris (RecklessCorpus). This page explains what data the app keeps, where it goes, and what control you have.</p>
+
+<h2>The short version</h2>
+<ul>
+<li>You can use the app without an account. Then everything stays in your browser on your device.</li>
+<li>If you create an account, your email and the data you enter are stored so they can sync across your devices.</li>
+<li>Nothing is sold, shared for advertising, or used to track you across other sites.</li>
+<li>You can delete your account and its data at any time from the app.</li>
+</ul>
+
+<h2>What is stored</h2>
+<table>
+<tr><th>Data</th><th>Without an account</th><th>With an account</th></tr>
+<tr><td>Vials, doses, schedules, BAC water, check-ins (weight, waist, mood, energy, side effects, notes), settings</td><td>Your browser only</td><td>Your browser and the app's database</td></tr>
+<tr><td>Email address and password</td><td>Not collected</td><td>Stored by the sign-in service. Passwords are stored hashed, never in readable form.</td></tr>
+</table>
+<p>Treat what you enter as your own health records. Only enter what you are comfortable storing.</p>
+
+<h2>Who handles the data</h2>
+<table>
+<tr><th>Service</th><th>What it does</th></tr>
+<tr><td>Supabase</td><td>Accounts and the database. Data is encrypted in transit (TLS) and at rest (AES-256). Each account can only read its own data.</td></tr>
+<tr><td>Cloudflare</td><td>Hosts the app, stores weekly backups privately, runs the optional human check (Turnstile) and counts visits with Cloudflare Web Analytics, which uses no cookies and does not identify you.</td></tr>
+<tr><td>IONOS</td><td>Sends account emails such as confirmation and password reset links.</td></tr>
+</table>
+
+<h2>Access by the developer</h2>
+<p>As the operator, I have admin access to the database. I do not browse individual accounts. I will only access your data if you request it and approve it in writing, to restore something or fix a problem with your account.</p>
+
+<h2>Backups and deletion</h2>
+<ul>
+<li>A private backup of the database is made once a week and kept for 4 weeks, then deleted automatically.</li>
+<li>When you delete your account in the app (More → Account and sync → Delete account), your account and its data are removed from the live database right away. Copies inside existing backups disappear as those backups expire, within 4 weeks.</li>
+<li>Data saved only in your browser is removed when you clear the site's data or use Erase all data.</li>
+</ul>
+
+<h2>Cookies and tracking</h2>
+<p>The app uses your browser's local storage to keep your data and your sign-in. It does not use advertising or tracking cookies.</p>
+
+<h2>Who the app is for</h2>
+<p>Peptide Ledger is meant for adults 18 and older. It is a record-keeping tool only, not medical advice. See the disclaimer in the app.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the effective date above will change and the app's changelog will note it.</p>
+
+<h2>Contact</h2>
+<p>Questions or a written data request: <a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a>. Bug reports: <a href="https://github.com/RecklessCorpus/peptide-ledger/issues">GitHub Issues</a>.</p>
+
+<p class="muted"><a href="./">← Back to Peptide Ledger</a></p>
+</main>
+</body>
+</html>

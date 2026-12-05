@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.13
+- Privacy policy page (privacy.html), linked from the account sheets and the About card.
+- Ready for Cloudflare Turnstile: sign in, create account, password reset and resend show a quick human check once a site key is set.
 ## 1.12.3
 - More → Syringe and pen: syringe size (30/50/100 units) and pen size (60/80 clicks) are now separate settings, for people who use both. Pen vials use the pen; every other vial and the calculator use the syringe.
 ## 1.12.2
