@@ -290,10 +290,12 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div class="list" id="spendSrc"></div>
     </div>
     <div class="card">
-      <h2>Syringe</h2>
-      <p class="hint">Sets the scale of the drawing. Syringes are U-100 insulin syringes (100 units = 1 mL). Pens dial in clicks (most go to 60, some to 80) and count 1 click as 1 unit (0.01 mL). Vials marked as in a pen always use the pen size.</p>
-      <div class="seg" role="group" aria-label="Syringe size" id="synSeg"><button type="button" data-sy="30">0.3 mL · 30u</button><button type="button" data-sy="50">0.5 mL · 50u</button><button type="button" data-sy="100">1 mL · 100u</button><button type="button" data-sy="60" id="synPen">Pen</button></div>
-      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="small">Pen size</span><div class="seg" role="group" aria-label="Pen size" id="penSeg"><button type="button" data-pc="60">60 clicks</button><button type="button" data-pc="80">80 clicks</button></div></div>
+      <h2>Syringe and pen</h2>
+      <p class="hint">Vials marked as in a pen use your pen. All other vials use your syringe.</p>
+      <div class="lbl">Syringe (U-100: 30u = 0.3 mL, 50u = 0.5 mL, 100u = 1 mL)</div>
+      <div class="seg" role="group" aria-label="Syringe size" id="synSeg"><button type="button" data-sy="30">30 units</button><button type="button" data-sy="50">50 units</button><button type="button" data-sy="100">100 units</button></div>
+      <div class="lbl">Pen (1 click = 1 unit = 0.01 mL)</div>
+      <div class="seg" role="group" aria-label="Pen size" id="penSeg"><button type="button" data-pc="60">60 clicks</button><button type="button" data-pc="80">80 clicks</button></div>
     </div>
     <div class="card">
       <h2>Backup</h2>
@@ -351,7 +353,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.12.2';
+var APP_VERSION='1.12.3';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -823,7 +825,8 @@ function prefillAmount(force){
   inp.dataset.touched='0';
 }
 function isPenV(v){return !!(v&&v.pen)}
-function capFor(v){return isPenV(v)?penCap():(isPenCap(S.settings.syringe)?penCap():(S.settings.syringe||100))}
+function synCap(){var c=S.settings.syringe;return c===30||c===50?c:100}
+function capFor(v){return isPenV(v)?penCap():synCap()}
 function renderDoseChips(){
   var box=$('#doseChips');var v=currentVial();if(!v){box.innerHTML='';return}
   var u=prefs.mode==='units';var vals=u?[5,10,15,20,25,30]:(isIU(v)?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000]);
@@ -1387,7 +1390,7 @@ function openCalc(){
       $('#kSC').innerHTML=chipRow('ka',iu?[10,12,15,24,36]:[2,5,10,15,20,30],st,function(x){return x+(iu?' IU':' mg')});
       $('#kWC').innerHTML=chipRow('kw',[0.5,1,1.5,2,3],w,function(x){return x+' mL'});
       $('#kDC').innerHTML=chipRow('kd',iu?[1,2,3,4,5]:(cs.du==='mg'?[0.25,0.5,1,2.5,5]:[100,250,500,1000,2500]),d,function(x){return x+' '+(iu?'IU':cs.du)});
-      var o=$('#kOut'),cap=S.settings.syringe||100;
+      var o=$('#kOut'),cap=synCap();
       var bad=[];
       if($('#kS').value!==''&&!(isFinite(st)&&st>0))bad.push('Vial content must be more than 0.');
       if($('#kW').value!==''&&!(isFinite(w)&&w>0))bad.push('Water must be more than 0 mL.');
@@ -1723,9 +1726,9 @@ function openCheckin(id){
 
 /* ---------- shell ---------- */
 function renderAll(){
-  if(!S.settings.syringeSet)S.settings.syringe=100;
+  if(!S.settings.syringeSet||isPenCap(S.settings.syringe))S.settings.syringe=100;
   renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
-  var sy=S.settings.syringe||100;$$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.id==='synPen'?isPenCap(sy):+b.dataset.sy===sy))});
+  var sy=synCap();$$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===sy))});
   $$('#penSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.pc===penCap()))});
   $('#syncNote').textContent=base?'Your data is saved to your account and syncs across your devices. A backup copy is still a good idea.':'Your data is saved in this browser only. Copy a backup now and then, because clearing website data erases it. Sign in under Account and sync to keep it across devices.';
   if(!base)setSync('','This device');
@@ -1744,8 +1747,8 @@ document.addEventListener('click',function(e){
     else if(el.dataset.vial)openVial(el.dataset.vial);
     else if(el.dataset.dose)openDose(el.dataset.dose);
     else if(el.dataset.vt){prefs.vt=el.dataset.vt;savePrefs();renderVials()}
-    else if(el.dataset.pc){S.settings.penClicks=+el.dataset.pc;if(isPenCap(S.settings.syringe))S.settings.syringe=penCap();persist({vials:true});renderAll()}
-    else if(el.dataset.sy){S.settings.syringe=el.id==='synPen'?penCap():+el.dataset.sy;S.settings.syringeSet=true;persist({vials:true});renderAll()}
+    else if(el.dataset.pc){S.settings.penClicks=+el.dataset.pc;persist({vials:true});renderAll()}
+    else if(el.dataset.sy){S.settings.syringe=+el.dataset.sy;S.settings.syringeSet=true;persist({vials:true});renderAll()}
     else if(el.dataset.dc){var am=$('#lAmt');am.value=el.dataset.dc;am.dataset.touched='1';updateDraw()}
     else if(el.dataset.qn){$('#vName').value=el.dataset.qn;paintVialChips()}
     else if(el.dataset.qm){setVal('#vMg',el.dataset.qm)}

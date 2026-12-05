@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.12.3
+- More → Syringe and pen: syringe size (30/50/100 units) and pen size (60/80 clicks) are now separate settings, for people who use both. Pen vials use the pen; every other vial and the calculator use the syringe.
 ## 1.12.2
 - Pen size setting (More → Syringe): 60 or 80 clicks. Pen vials and the Pen option use it.
 - The Save / Add vial / Cancel bar in forms now sits flush at the bottom of the sheet instead of floating with fields showing underneath.
