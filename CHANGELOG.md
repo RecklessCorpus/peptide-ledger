@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.9
+- Calculator redesigned: compact one-screen layout with Peptides (mg) or HGH / IU, quick picks for vial, water and dose (mcg or mg), and a syringe drawing of where to draw. No more vial-from-stock list or sticky result bar overlapping the picks.
+- Calculator card removed from the More tab (use Calc at the top).
+- Bottom tab bar sits a little lower.
 ## 1.8.2
 - Licensed under AGPL-3.0. README with full disclaimer and how to report bugs.
 - About card links to GitHub Issues for bug reports, the source code, and the developer's GitHub profile. Email stays for account help.

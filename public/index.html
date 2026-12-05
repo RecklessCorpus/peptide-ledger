@@ -175,7 +175,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 .srow .ct{font-family:var(--font-mono);font-weight:600;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
 /* chrome */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
-  padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+  padding:4px max(10px,env(safe-area-inset-right,0px)) max(4px,calc(env(safe-area-inset-bottom,0px) - 14px)) max(10px,env(safe-area-inset-left,0px))}
 .tabbar nav{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:10px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;min-height:48px}
 .tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -187,6 +187,11 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 .sheet h2{font-size:19px;font-weight:700}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:var(--shadow);max-width:90%}
 .hint{font-size:13px;color:var(--muted)}
+.kc{display:flex;flex-direction:column;gap:5px}
+.kc label{font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.kc input{min-height:42px;padding:8px 12px}
+.qc.tight{gap:5px}.qc.tight button{min-height:30px;padding:0 10px;font-size:13px}
+#kDU button{min-height:28px;padding:0 10px;font-size:13px}
 .hint b{color:var(--ink);font-weight:600}
 .warnline{font-size:13px;color:var(--warn);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.sy-fill{transition:width .25s ease}.bar>div{transition:width .3s ease}}
@@ -284,15 +289,6 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div class="list" id="spendSrc"></div>
     </div>
     <div class="card">
-      <h2>Reconstitution calculator</h2>
-      <div class="grid2">
-        <div class="field"><label for="cMg">Vial (mg)</label><input id="cMg" type="number" inputmode="decimal" step="any" placeholder="5"></div>
-        <div class="field"><label for="cMl">Water (mL)</label><input id="cMl" type="number" inputmode="decimal" step="any" placeholder="2"></div>
-      </div>
-      <div class="field"><label for="cDose">Target dose (mcg)</label><input id="cDose" type="number" inputmode="decimal" step="any" placeholder="250"></div>
-      <div class="stat" id="cOut"></div>
-    </div>
-    <div class="card">
       <h2>Syringe</h2>
       <p class="hint">Sets the scale of the drawing. Syringes are U-100 insulin syringes (100 units = 1 mL). Pen mode dials in clicks, up to 60, and counts 1 click as 1 unit (0.01 mL).</p>
       <div class="seg" role="group" aria-label="Syringe size" id="synSeg"><button type="button" data-sy="30">0.3 mL · 30u</button><button type="button" data-sy="50">0.5 mL · 50u</button><button type="button" data-sy="100">1 mL · 100u</button><button type="button" data-sy="60">Pen · 60 clicks</button></div>
@@ -353,7 +349,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.8.2';
+var APP_VERSION='1.9';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -1265,42 +1261,40 @@ function renderSpend(){
   var names=Object.keys(src).sort(function(a,b){return (src[b].onHand+src[b].used)-(src[a].onHand+src[a].used)});
   $('#spendSrc').innerHTML=anyCost&&names.length>0?'<div class="lbl" style="padding-bottom:4px">By source</div>'+names.map(function(n){var o=src[n];return '<div class="item" style="cursor:default"><span class="l"><b>'+esc(n)+'</b><span class="muted small">'+o.n+(o.n===1?' vial':' vials')+'</span></span><span class="r">'+money(o.onHand)+' on hand<br><span class="muted">'+money(o.used)+' used</span></span></div>'}).join(''):'';
 }
-function renderCalc(){
-  var mg=num($('#cMg').value),ml=num($('#cMl').value),dose=num($('#cDose').value);var o=$('#cOut');
-  if(!(mg>0&&ml>0)){o.innerHTML='<div style="grid-column:1/-1"><span class="muted small">Enter the vial amount and the water to mix.</span></div>';return}
-  var c=mg*1000/ml;var h='<div><span class="lbl">Concentration</span><b>'+fmt(c,0)+' mcg/mL</b></div><div><span class="lbl">1 unit =</span><b>'+fmt(c/100,2)+' mcg</b></div>';
-  if(dose>0)h+='<div><span class="lbl">Draw to</span><b>'+fmt(dose/c*100,1)+' units</b></div><div><span class="lbl">Doses per vial</span><b>'+fmt(mg*1000/dose,1)+'</b></div>';
-  o.innerHTML=h;
-}
 function openCalc(){
-  var cs={u:'mg'};var sg=sealedGroups();
-  openSheet('<div class="row" style="justify-content:space-between"><h2>Reconstitution calculator</h2><button class="btn sm ghost" id="kClose">Close</button></div><p class="hint">Works out the concentration and where to draw to. Nothing is saved.</p>'+
-   (sg.length?'<div class="field"><label>Use a vial from stock</label><div class="qc names" id="kStock">'+sg.map(function(g,i){return '<button type="button" data-ks="'+i+'">'+esc(g.v.name)+' '+esc(strLabel(g.v))+'</button>'}).join('')+'</div></div>':'')+
-   '<div class="field"><label>Vial strength measured in</label><div class="qc names" id="kUnit"></div></div>'+
-   '<div class="field"><label for="kS" id="kSL">Amount in vial (mg)</label><input id="kS" type="number" inputmode="decimal" step="any"><div class="qc" id="kSC"></div></div>'+
-   '<div class="field"><label for="kW">Water to add (mL)</label><input id="kW" type="number" inputmode="decimal" step="any"><div class="qc" id="kWC"></div></div>'+
-   '<div class="field"><label for="kD" id="kDL">Dose (mcg, optional)</label><input id="kD" type="number" inputmode="decimal" step="any"><div class="qc" id="kDC"></div></div>'+
-   '<div class="sticky-actions"><div class="stat kcmp" id="kOut"></div></div>',function(root){
+  var cs={u:'mg',du:'mcg'};
+  openSheet('<div class="row" style="justify-content:space-between"><h2>Calculator</h2><button class="btn sm ghost" id="kClose">Close</button></div>'+
+   '<div class="seg" style="width:100%" role="group" aria-label="Compound type" id="kUnit"></div>'+
+   '<div class="kc"><div class="row" style="justify-content:space-between"><label for="kS" id="kSL">Vial content</label></div><input id="kS" type="number" inputmode="decimal" step="any" placeholder="mg in the vial"><div class="qc tight" id="kSC"></div></div>'+
+   '<div class="kc"><label for="kW">Bacteriostatic water (mL)</label><input id="kW" type="number" inputmode="decimal" step="any" placeholder="mL added"><div class="qc tight" id="kWC"></div></div>'+
+   '<div class="kc"><div class="row" style="justify-content:space-between"><label for="kD">Target dose</label><div class="seg" id="kDU" role="group" aria-label="Dose unit"></div></div><input id="kD" type="number" inputmode="decimal" step="any" placeholder="Dose"><div class="qc tight" id="kDC"></div></div>'+
+   '<div class="draw" id="kOut" style="padding:10px 12px"></div>',function(root){
     var paint=function(){
-      var iu=cs.u==='iu',st=num($('#kS').value),w=num($('#kW').value),d=num($('#kD').value),L=iu?'IU':'mcg',m=iu?1:1000;
-      $('#kUnit').innerHTML='<button type="button" data-ku="mg" aria-pressed="'+!iu+'">mg</button><button type="button" data-ku="iu" aria-pressed="'+iu+'">IU</button>';
-      $('#kSL').textContent='Amount in vial ('+(iu?'IU':'mg')+')';$('#kDL').textContent='Dose ('+L+', optional)';
-      $('#kSC').innerHTML=chipRow('ka',iu?[5,10,15,24,36]:[1,2,2.5,3,5,7.5,10,12.5,15,20,30,50],st,function(x){return x+(iu?' IU':' mg')});
-      $('#kWC').innerHTML=chipRow('kw',[1,2,2.5,3,5],w,function(x){return x+' mL'});
-      $('#kDC').innerHTML=chipRow('kd',iu?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000],d,function(x){return fa(x,iu)});
-      var o=$('#kOut');
-      if(!(st>0&&w>0)){o.innerHTML='<div style="grid-column:1/-1"><span class="muted small">Pick the vial amount and the water to mix.</span></div>';return}
-      var c=st*m/w,cap=S.settings.syringe||100;var h='<div><span class="lbl">Conc.</span><b>'+fmt(c,iu?1:0)+' '+L+'/mL</b></div><div><span class="lbl">1 unit =</span><b>'+fmt(c/100,iu?3:2)+' '+L+'</b></div>';
-      if(d>0){var u=d/c*100;h+='<div><span class="lbl">'+dev(cap).act+'</span><b>'+fmt(u,1)+' '+dev(cap).w+'</b></div><div><span class="lbl">Volume</span><b>'+fmt(u/100,3)+' mL</b></div><div><span class="lbl">Doses/vial</span><b>'+fmt(st*m/d,1)+'</b></div>'+(u>cap?'<div style="grid-column:1/-1" class="warnline">That is more than '+dev(cap).hold+'.</div>':'')}
+      var iu=cs.u==='iu',st=num($('#kS').value),w=num($('#kW').value),d=num($('#kD').value);
+      var dmul=iu?1:(cs.du==='mg'?1000:1);var dose=d*dmul;var L=iu?'IU':'mcg',m=iu?1:1000;
+      $('#kUnit').innerHTML='<button type="button" data-ku="mg" aria-pressed="'+!iu+'">Peptides (mg)</button><button type="button" data-ku="iu" aria-pressed="'+iu+'">HGH / IU</button>';
+      $('#kS').placeholder=iu?'IU in the vial':'mg in the vial';$('#kSL').textContent='Vial content ('+(iu?'IU':'mg')+')';
+      $('#kDU').innerHTML=iu?'<button type="button" aria-pressed="true">IU</button>':'<button type="button" data-kdu="mcg" aria-pressed="'+(cs.du==='mcg')+'">mcg</button><button type="button" data-kdu="mg" aria-pressed="'+(cs.du==='mg')+'">mg</button>';
+      $('#kSC').innerHTML=chipRow('ka',iu?[10,12,15,24,36]:[2,5,10,15,20,30],st,function(x){return x+(iu?' IU':' mg')});
+      $('#kWC').innerHTML=chipRow('kw',[0.5,1,1.5,2,3],w,function(x){return x+' mL'});
+      $('#kDC').innerHTML=chipRow('kd',iu?[1,2,3,4,5]:(cs.du==='mg'?[0.25,0.5,1,2.5,5]:[100,250,500,1000,2500]),d,function(x){return x+' '+(iu?'IU':cs.du)});
+      var o=$('#kOut'),cap=S.settings.syringe||100;
+      if(!(st>0&&w>0)){o.innerHTML='<div class="small muted">Pick the vial content and the water to see where to draw.</div>';return}
+      var c=st*m/w;var h='';
+      if(dose>0){var u=dose/c*100;
+        h+='<div class="big"><span class="lbl">'+dev(cap).act+'</span><b>'+fmt(u,1)+'</b><span class="muted">'+dev(cap).w+'</span><span class="muted mono small">'+fmt(u/100,3)+' mL</span></div>'+syringeSVG(u,cap)+
+           (u>cap?'<div class="warnline">That is more than '+dev(cap).hold+'.</div>':'');
+      }
+      h+='<div class="small muted mono">'+fmt(c,iu?1:0)+' '+L+'/mL · 1 unit = '+fmt(c/100,iu?3:2)+' '+L+(dose>0?' · '+fmt(st*m/dose,1)+' doses per vial':'')+'</div>';
       o.innerHTML=h;
     };
     paint();
     ['#kS','#kW','#kD'].forEach(function(q){$(q).addEventListener('input',paint)});
     $('#kClose').onclick=closeSheet;
     root.onclick=function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-      if(d.ku){cs.u=d.ku;$('#kS').value='';$('#kD').value=''}
+      if(d.ku){if(cs.u!==d.ku){cs.u=d.ku;$('#kS').value='';$('#kD').value=''}}
+      else if(d.kdu){if(cs.du!==d.kdu){var v=num($('#kD').value);if(v>0)$('#kD').value=String(+(d.kdu==='mg'?v/1000:v*1000).toFixed(4));cs.du=d.kdu}}
       else if(d.ka!=null)$('#kS').value=d.ka;else if(d.kw!=null)$('#kW').value=d.kw;else if(d.kd!=null)$('#kD').value=d.kd;
-      else if(d.ks!=null){var g=sg[+d.ks];cs.u=isIU(g.v)?'iu':'mg';$('#kS').value=g.v.mg}
       else return;paint()};
   });
 }
@@ -1613,7 +1607,7 @@ function openCheckin(id){
 /* ---------- shell ---------- */
 function renderAll(){
   if(!S.settings.syringeSet)S.settings.syringe=100;
-  renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderCalc();renderAcct();
+  renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
   $$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===(S.settings.syringe||100)))});
   $('#syncNote').textContent=base?'Your data is saved to your account and syncs across your devices. A backup copy is still a good idea.':'Your data is saved in this browser only. Copy a backup now and then, because clearing website data erases it. Sign in under Account and sync to keep it across devices.';
   if(!base)setSync('','This device');
@@ -1668,7 +1662,6 @@ $('#lSite').addEventListener('input',renderSiteChips);
 $('#mMcg').onclick=function(){setMode('mcg')};$('#mUnits').onclick=function(){setMode('units')};
 $('#lGo').onclick=logDose;
 $('#hFilter').addEventListener('change',function(){prefs.filter=this.value;savePrefs();renderHistory()});
-['#cMg','#cMl','#cDose'].forEach(function(s){$(s).addEventListener('input',renderCalc)});
 $('#bCopy').onclick=async function(){
   var t=backupText();
   try{await navigator.clipboard.writeText(t);msg('Backup copied. Paste it into Notes or a message to yourself.')}
