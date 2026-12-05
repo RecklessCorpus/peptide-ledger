@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Account help or a data request
+    url: mailto:kris@recklesscorpus.com
+    about: For sign-in problems, or a written request to access or restore your account data. Please do not post account details in a public issue.
+  - name: Open the app
+    url: https://peptideledger.recklesscorpus.com
+    about: Check the version number next to the title before reporting.

@@ -1,0 +1,88 @@
+name: Bug report
+description: Something in Peptide Ledger is not working or shows the wrong result
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please **do not include personal or health details**, your email address or anything from your account. Issues are public.
+        For account help or a written request to access or restore your data, email kris@recklesscorpus.com instead.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown next to the title at the top of the app, for example v1.8.2
+      placeholder: v1.8.2
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Which version of the app?
+      options:
+        - Web app (peptideledger.recklesscorpus.com)
+        - Claude Artifact
+    validations:
+      required: true
+  - type: dropdown
+    id: account
+    attributes:
+      label: Were you signed in?
+      options:
+        - "Yes, signed in to an account"
+        - "No, using it on this device only"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari, iOS 19 / Pixel 8, Chrome / Windows, Edge
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the app?
+      options:
+        - Log a dose
+        - Vials or blends
+        - BAC water
+        - Plan, schedules or calendar
+        - Progress or check-ins
+        - History
+        - Spending
+        - Calculator
+        - Backup, restore or CSV
+        - Sign in, sync or account
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Go to Vials
+        2. Tap Add vial
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: math
+    attributes:
+      label: If a number looks wrong, what did you enter?
+      description: For example vial amount, water added, dose, syringe size. Use example values if you prefer.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Crop out anything personal first.
