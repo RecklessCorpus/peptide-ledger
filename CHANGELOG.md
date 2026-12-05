@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.9.1
+- While any sheet is open (Calc, vials, doses and others), the page behind no longer scrolls. Close with Close, a tap outside, or by swiping the sheet down.
 ## 1.9
 - Calculator redesigned: compact one-screen layout with Peptides (mg) or HGH / IU, quick picks for vial, water and dose (mcg or mg), and a syringe drawing of where to draw. No more vial-from-stock list or sticky result bar overlapping the picks.
 - Calculator card removed from the More tab (use Calc at the top).
