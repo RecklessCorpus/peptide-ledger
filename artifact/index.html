@@ -294,7 +294,7 @@ body.so{padding-bottom:180px}
       <div class="row" style="flex-wrap:wrap"><button class="btn sm" id="bMerge">Merge into current</button><button class="btn sm danger" id="bReplace">Replace everything</button></div>
       <div class="hint" id="bMsg" role="status"></div>
     </div>
-    <div class="card">
+    <div class="card" id="dataCard">
       <h2>Data</h2>
       <div class="row" style="flex-wrap:wrap"><button class="btn sm" id="dDemo">Load example data</button><button class="btn sm" id="dClearDemo">Remove example data</button></div>
       <div id="wipeBox" class="row" style="flex-wrap:wrap"><button class="btn sm danger" id="dWipe">Erase all data…</button></div>
@@ -334,7 +334,7 @@ body.so{padding-bottom:180px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.7.5';
+var APP_VERSION='1.8';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
 var TABS=['log','vials','plan','progress','history','more'];
@@ -1343,7 +1343,7 @@ function lineChart(series,o){
 function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
 function renderProgress(){
   var box=$('#progBody');var cs=S.checkins;
-  if(!cs.length){box.innerHTML='<div class="card empty"><h3>Start tracking progress</h3><p class="small">Log weight, waist, mood, energy and side effects to see trends next to your doses.</p><div class="row"><button class="btn primary" data-ci="new">Add check-in</button><button class="btn ghost" id="pDemo">Load example data</button></div></div>';return}
+  if(!cs.length){box.innerHTML='<div class="card empty"><h3>Start tracking progress</h3><p class="small">Log weight, waist, mood, energy and side effects to see trends next to your doses.</p><div class="row"><button class="btn primary" data-ci="new">Add check-in</button></div></div>';return}
   var now=Date.now(),D=864e5;
   var wpts=cs.filter(function(c){return c.weight!=null}).map(function(c){return {t:new Date(c.ts).getTime(),v:c.weight}}).sort(function(a,b){return a.t-b.t});
   var w90=wpts.filter(function(p){return p.t>=now-90*D});
@@ -1514,7 +1514,13 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(
   try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
   if(seen)return;
   openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand</button></div><div style="height:96px" aria-hidden="true"></div>',function(){
-    $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,'1')}catch(e){}closeSheet()};
+    $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,'1')}catch(e){}closeSheet();
+      if(S.vials.length||S.doses.length)return;
+      openSheet('<h2>Want to look around first?</h2><p class="small">You can load example data to see every part of the app in action: vials, a blend, doses, schedules and progress. You can remove it any time from the More tab.</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="exGo" style="flex:1">Show me where</button><button class="btn ghost" id="exNo">No thanks</button></div>',function(){
+        $('#exNo').onclick=closeSheet;
+        $('#exGo').onclick=function(){closeSheet();showTab('more');var c=$('#dataCard');setTimeout(function(){try{c.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){c.scrollIntoView()}c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 3px var(--accent)';setTimeout(function(){c.style.boxShadow=''},2500)},60)};
+      });
+    };
   },true);
 })();
 initCloud();

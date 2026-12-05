@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.8
+- After the first-run notice, new users with no data are offered a look at example data; "Show me where" opens More and highlights the Data card.
+- Load example data button removed from the empty Progress page.
 ## 1.7.5
 - Remove example data now also clears sample doses left in History, including ones whose sample vial was already deleted.
 ## 1.7.4
