@@ -553,7 +553,7 @@ function openAuth(mode,email){
    '<div class="seg" role="group" aria-label="Sign in or create account"><button type="button" id="auIn" aria-pressed="'+!up+'">Sign in</button><button type="button" id="auUp" aria-pressed="'+up+'">Create account</button></div>'+
    '<div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(email||'')+'"></div>'+
    '<div class="field"><label for="auPw">Password</label><input id="auPw" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="'+(up?'At least 10 characters':'Your password')+'"></div>'+
-   (up?'<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auShow"> Show password</label><ul class="small" id="auRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>':'')+
+   (up?'<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auShow" style="width:20px;height:20px;min-height:0;padding:0;flex:none;margin:0"> Show password</label><ul class="small" id="auRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>':'')+
    '<div class="warnline err" id="auErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="auGo">'+(up?'Create account':'Sign in')+'</button>'+
    '<p class="hint">There is no password reset yet, so keep a backup file (More, then Save backup file). Data already on this device is added to your account the first time you sign in.</p>'+PRIV+
