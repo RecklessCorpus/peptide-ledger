@@ -45,6 +45,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html{overscroll-behavior-y:none;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
   padding-block:calc(14px + env(safe-area-inset-top,0px)) 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -1630,6 +1631,8 @@ $('#dWipe').onclick=function(){
 };
 $('#today').textContent=new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
 
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
+window.addEventListener('pageshow',function(){window.scrollTo(0,0)});
 loadLocal();
 $('#lTime').value=localInput(new Date());
 $('#mMcg').setAttribute('aria-pressed',prefs.mode==='mcg');$('#mUnits').setAttribute('aria-pressed',prefs.mode==='units');
