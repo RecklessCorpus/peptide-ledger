@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.12.2
+- Pen size setting (More → Syringe): 60 or 80 clicks. Pen vials and the Pen option use it.
+- The Save / Add vial / Cancel bar in forms now sits flush at the bottom of the sheet instead of floating with fields showing underneath.
 ## 1.12.1
 - Log: when the chosen vial is in a pen, the dose switch reads mcg / clicks, quick picks are in clicks, and the drawing shows Dial to … clicks on the 60-click pen scale, whatever the syringe setting. Doses logged from a pen show clicks in Today and History.
 ## 1.12

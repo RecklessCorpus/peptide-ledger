@@ -147,7 +147,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 .vwrap{display:flex;flex-direction:column;gap:6px}
 .vwrap>.btn{width:100%}
 .kcmp{grid-template-columns:repeat(3,1fr)!important;gap:6px}.kcmp div{padding:5px 8px!important}.kcmp b{font-size:14px!important}.kcmp .lbl{font-size:10px}
-.sticky-actions{position:sticky;bottom:0;background:var(--surface);padding:10px 0 4px;display:flex;flex-direction:column;gap:8px;z-index:2;border-top:1px solid var(--line)}
+.sticky-actions{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-20px - env(safe-area-inset-bottom,0px));background:var(--surface);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:2;border-top:1px solid var(--line)}
 .warnline.err{background:var(--crit-soft);color:var(--crit);padding:8px 10px;border-radius:10px;font-size:14px}
 .qc button.sug{border-style:dashed;border-color:var(--accent)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
@@ -291,8 +291,9 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
     </div>
     <div class="card">
       <h2>Syringe</h2>
-      <p class="hint">Sets the scale of the drawing. Syringes are U-100 insulin syringes (100 units = 1 mL). Pen mode dials in clicks, up to 60, and counts 1 click as 1 unit (0.01 mL).</p>
-      <div class="seg" role="group" aria-label="Syringe size" id="synSeg"><button type="button" data-sy="30">0.3 mL · 30u</button><button type="button" data-sy="50">0.5 mL · 50u</button><button type="button" data-sy="100">1 mL · 100u</button><button type="button" data-sy="60">Pen · 60 clicks</button></div>
+      <p class="hint">Sets the scale of the drawing. Syringes are U-100 insulin syringes (100 units = 1 mL). Pens dial in clicks (most go to 60, some to 80) and count 1 click as 1 unit (0.01 mL). Vials marked as in a pen always use the pen size.</p>
+      <div class="seg" role="group" aria-label="Syringe size" id="synSeg"><button type="button" data-sy="30">0.3 mL · 30u</button><button type="button" data-sy="50">0.5 mL · 50u</button><button type="button" data-sy="100">1 mL · 100u</button><button type="button" data-sy="60" id="synPen">Pen</button></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="small">Pen size</span><div class="seg" role="group" aria-label="Pen size" id="penSeg"><button type="button" data-pc="60">60 clicks</button><button type="button" data-pc="80">80 clicks</button></div></div>
     </div>
     <div class="card">
       <h2>Backup</h2>
@@ -350,7 +351,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.12.1';
+var APP_VERSION='1.12.2';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -778,18 +779,20 @@ $('#back').addEventListener('touchmove',function(e){if(!e.target.closest('#sheet
 $('#back').addEventListener('click',function(e){if(e.target===this&&!sheetLocked&&!sheetNoTap)closeSheet()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#back').hidden&&!sheetLocked)closeSheet()});
 
-function dev(cap){return cap===60?{w:'clicks',act:'Dial to',hold:'the 60 clicks the pen dials'}:{w:'units',act:'Draw to',hold:'a '+cap+'-unit syringe holds'}}
+function isPenCap(c){return c===60||c===80}
+function penCap(){return S.settings.penClicks===80?80:60}
+function dev(cap){return isPenCap(cap)?{w:'clicks',act:'Dial to',hold:'the '+cap+' clicks the pen dials'}:{w:'units',act:'Draw to',hold:'a '+cap+'-unit syringe holds'}}
 function syringeSVG(units,cap){
   var W=300,x0=30,x1=250,y=8,h=26;var bw=x1-x0;
   var u=isFinite(units)?Math.max(0,units):0;var fill=Math.min(u,cap)/cap*bw;
-  var step=cap<=30?1:cap<=50?2:cap===60?2:5; var lab=cap<=30?5:10;
+  var step=cap<=30?1:cap<=50?2:isPenCap(cap)?2:5; var lab=cap<=30?5:10;
   var ticks='';
   for(var i=0;i<=cap;i+=step){
     var x=x0+i/cap*bw;var major=(i%lab===0);
     ticks+='<line class="sy-tick" x1="'+x+'" x2="'+x+'" y1="'+(y+h)+'" y2="'+(y+h+(major?9:5))+'"/>';
     if(major)ticks+='<text class="sy-txt" x="'+x+'" y="'+(y+h+20)+'" text-anchor="middle">'+i+'</text>';
   }
-  return '<svg viewBox="0 0 '+W+' 66" role="img" aria-label="'+(cap===60?'Pen dialed to ':'Syringe filled to ')+fmt(u,1)+' '+dev(cap).w+' of '+cap+'">'+
+  return '<svg viewBox="0 0 '+W+' 66" role="img" aria-label="'+(isPenCap(cap)?'Pen dialed to ':'Syringe filled to ')+fmt(u,1)+' '+dev(cap).w+' of '+cap+'">'+
     '<rect class="sy-plunger" x="2" y="'+(y+h/2-1.5)+'" width="'+(x0-2)+'" height="3" rx="1.5"/>'+
     '<rect class="sy-plunger" x="0" y="'+(y+4)+'" width="4" height="'+(h-8)+'" rx="2"/>'+
     '<rect class="sy-glass" x="'+x0+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="3"/>'+
@@ -820,7 +823,7 @@ function prefillAmount(force){
   inp.dataset.touched='0';
 }
 function isPenV(v){return !!(v&&v.pen)}
-function capFor(v){return isPenV(v)?60:(S.settings.syringe||100)}
+function capFor(v){return isPenV(v)?penCap():(isPenCap(S.settings.syringe)?penCap():(S.settings.syringe||100))}
 function renderDoseChips(){
   var box=$('#doseChips');var v=currentVial();if(!v){box.innerHTML='';return}
   var u=prefs.mode==='units';var vals=u?[5,10,15,20,25,30]:(isIU(v)?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000]);
@@ -1722,7 +1725,8 @@ function openCheckin(id){
 function renderAll(){
   if(!S.settings.syringeSet)S.settings.syringe=100;
   renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
-  $$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===(S.settings.syringe||100)))});
+  var sy=S.settings.syringe||100;$$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.id==='synPen'?isPenCap(sy):+b.dataset.sy===sy))});
+  $$('#penSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.pc===penCap()))});
   $('#syncNote').textContent=base?'Your data is saved to your account and syncs across your devices. A backup copy is still a good idea.':'Your data is saved in this browser only. Copy a backup now and then, because clearing website data erases it. Sign in under Account and sync to keep it across devices.';
   if(!base)setSync('','This device');
 }
@@ -1734,13 +1738,14 @@ function showTab(t){
   window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
-  var el=e.target.closest('[data-tab],[data-vial],[data-dose],[data-vt],[data-sy],[data-dc],[data-qn],[data-qm],[data-qw],[data-qq],[data-mix],[data-mw],[data-sl],[data-tk],[data-pt],[data-cd],[data-cm],[data-ss],[data-ci],[data-st],[data-adj],[data-cnt],[data-wb],[data-wopen],[data-vu]');
+  var el=e.target.closest('[data-tab],[data-vial],[data-dose],[data-vt],[data-sy],[data-dc],[data-qn],[data-qm],[data-qw],[data-qq],[data-mix],[data-mw],[data-sl],[data-tk],[data-pt],[data-cd],[data-cm],[data-ss],[data-ci],[data-st],[data-adj],[data-cnt],[data-wb],[data-wopen],[data-vu],[data-pc]');
   if(el){
     if(el.dataset.tab)showTab(el.dataset.tab);
     else if(el.dataset.vial)openVial(el.dataset.vial);
     else if(el.dataset.dose)openDose(el.dataset.dose);
     else if(el.dataset.vt){prefs.vt=el.dataset.vt;savePrefs();renderVials()}
-    else if(el.dataset.sy){S.settings.syringe=+el.dataset.sy;S.settings.syringeSet=true;persist({vials:true});renderAll()}
+    else if(el.dataset.pc){S.settings.penClicks=+el.dataset.pc;if(isPenCap(S.settings.syringe))S.settings.syringe=penCap();persist({vials:true});renderAll()}
+    else if(el.dataset.sy){S.settings.syringe=el.id==='synPen'?penCap():+el.dataset.sy;S.settings.syringeSet=true;persist({vials:true});renderAll()}
     else if(el.dataset.dc){var am=$('#lAmt');am.value=el.dataset.dc;am.dataset.touched='1';updateDraw()}
     else if(el.dataset.qn){$('#vName').value=el.dataset.qn;paintVialChips()}
     else if(el.dataset.qm){setVal('#vMg',el.dataset.qm)}
