@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.12.1
+- Log: when the chosen vial is in a pen, the dose switch reads mcg / clicks, quick picks are in clicks, and the drawing shows Dial to … clicks on the 60-click pen scale, whatever the syringe setting. Doses logged from a pen show clicks in Today and History.
 ## 1.12
 - Forgot password: Sign in has a "Forgot password?" link that emails a reset link; opening it lets you choose a new password (same rules as sign-up).
 - Change password button in the account sheet.

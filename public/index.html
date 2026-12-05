@@ -350,7 +350,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.12';
+var APP_VERSION='1.12.1';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -819,14 +819,17 @@ function prefillAmount(force){
   }else inp.value='';
   inp.dataset.touched='0';
 }
+function isPenV(v){return !!(v&&v.pen)}
+function capFor(v){return isPenV(v)?60:(S.settings.syringe||100)}
 function renderDoseChips(){
   var box=$('#doseChips');var v=currentVial();if(!v){box.innerHTML='';return}
   var u=prefs.mode==='units';var vals=u?[5,10,15,20,25,30]:(isIU(v)?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000]);
   if(!u){var rm=stats(v).rem;var fv=vals.filter(function(x){return x<=rm+1e-6});if(fv.length)vals=fv}var cur=num($('#lAmt').value);
-  box.innerHTML=vals.map(function(x){return '<button type="button" data-dc="'+x+'" aria-pressed="'+(cur===x)+'">'+(u?x+' u':fa(x,isIU(v)))+'</button>'}).join('');
+  box.innerHTML=vals.map(function(x){return '<button type="button" data-dc="'+x+'" aria-pressed="'+(cur===x)+'">'+(u?x+(isPenV(v)?' clicks':' u'):fa(x,isIU(v)))+'</button>'}).join('');
 }
 function updateDraw(){
-  renderDoseChips();var v=currentVial();var cap=S.settings.syringe||100;var box=$('#draw');
+  renderDoseChips();var v=currentVial();var cap=capFor(v);var box=$('#draw');
+  $('#mUnits').textContent=isPenV(v)?'clicks':'units';
   if(!v){box.innerHTML='';return}
   var st=stats(v);var a=num($('#lAmt').value);var mcg,units;
   if(prefs.mode==='units'){units=a;mcg=isFinite(a)?a*st.conc/100:NaN}else{mcg=a;units=unitsFor(a,st.conc)}
@@ -874,16 +877,16 @@ function logDose(){
   if(!(a>0)){toast('Enter a dose first');$('#lAmt').focus();return}
   var mcg=prefs.mode==='units'?a*st.conc/100:a;var units=unitsFor(mcg,st.conc);
   var t=$('#lTime').value?new Date($('#lTime').value):new Date();if(isNaN(t))t=new Date();
-  var d={id:uid(),vialId:v.id,name:v.name,mcg:+mcg.toFixed(3),units:+units.toFixed(2),ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim()};if(isIU(v))d.u='iu';var sp0=splitDose(v,d.mcg);if(sp0)d.parts=sp0;
+  var d={id:uid(),vialId:v.id,name:v.name,mcg:+mcg.toFixed(3),units:+units.toFixed(2),ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim()};if(isIU(v))d.u='iu';if(isPenV(v))d.pen=1;var sp0=splitDose(v,d.mcg);if(sp0)d.parts=sp0;
   S.doses.unshift(d);S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
   persist({months:[monthOf(d.ts)]});
   $('#lNote').value='';$('#lSite').value='';$('#lTime').value=localInput(new Date());$('#lAmt').dataset.touched='0';
-  toast('Logged '+fa(d.mcg,d.u==='iu')+' · '+fmt(d.units,1)+' units');
+  toast('Logged '+fa(d.mcg,d.u==='iu')+' · '+fmt(d.units,1)+(d.pen?' clicks':' units'));
   renderAll();
 }
 function doseRow(d,showDay){
   var meta=[d.site,d.note].filter(Boolean).map(esc).join(' · ');
-  return '<button class="item" data-dose="'+esc(d.id)+'"><span class="l"><b>'+esc(d.name||'Deleted vial')+'</b><span class="muted small">'+(showDay?'':'')+timeStr(d.ts)+(meta?' · '+meta:'')+'</span>'+(d.parts?'<span class="muted small">'+esc(partsTxt(d.parts))+'</span>':'')+'</span><span class="r">'+fa(d.mcg,d.u==='iu')+'<br><span class="muted">'+(d.units!=null?fmt(d.units,1)+' u':'')+'</span></span></button>';
+  return '<button class="item" data-dose="'+esc(d.id)+'"><span class="l"><b>'+esc(d.name||'Deleted vial')+'</b><span class="muted small">'+(showDay?'':'')+timeStr(d.ts)+(meta?' · '+meta:'')+'</span>'+(d.parts?'<span class="muted small">'+esc(partsTxt(d.parts))+'</span>':'')+'</span><span class="r">'+fa(d.mcg,d.u==='iu')+'<br><span class="muted">'+(d.units!=null?fmt(d.units,1)+(d.pen?' clicks':' u'):'')+'</span></span></button>';
 }
 function renderToday(){
   var k=dayKey(Date.now());var ds=S.doses.filter(function(d){return dayKey(d.ts)===k});
