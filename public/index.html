@@ -61,6 +61,7 @@ button{font:inherit;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .wrap .wrap{margin:0;max-width:none;width:100%}
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+.ver{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
 .brand h1{font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .brand span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--surface2);color:var(--muted);white-space:nowrap}
@@ -196,7 +197,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 
 <div class="wrap" id="app">
   <header class="top">
-    <div class="brand"><h1>Peptide Ledger</h1><span id="today"></span></div>
+    <div class="brand"><div style="display:flex;align-items:baseline;gap:8px;min-width:0"><h1>Peptide Ledger</h1><span class="ver" id="ver" aria-label="App version"></span></div><span id="today"></span></div>
     <div class="row" style="gap:8px;flex-shrink:0"><button type="button" class="btn sm" id="calcBtn" aria-label="Open reconstitution calculator">Calc</button><button type="button" class="btn primary sm" id="signinBtn">Sign in</button><button type="button" class="chip" id="sync" aria-label="Account and sync" style="display:none"><i></i><span>Local</span></button></div>
   </header>
 
@@ -338,6 +339,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
+var APP_VERSION='1.6';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -1675,6 +1677,7 @@ $('#dWipe').onclick=function(){
     $('#wipeBox').innerHTML='<button class="btn sm danger" id="dWipe3">Erase all data…</button>';$('#dWipe3').onclick=function(){location.reload()};
   };
 };
+$('#ver').textContent='v'+APP_VERSION;
 $('#today').textContent=new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
 
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}

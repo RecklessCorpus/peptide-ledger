@@ -1,0 +1,19 @@
+# Peptide Ledger changelog
+
+Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
+
+## 1.6
+- Version number shown next to the app title.
+- Blend vials: several ingredients per vial, per-ingredient dose breakdown, CSV components column.
+## 1.5
+- Default syringe is U-100 (1 mL). New Pen option (60 clicks).
+## 1.4
+- Account sheet shows the real sync error.
+## 1.3
+- Stops pull-to-refresh leaving the page scrolled off screen on iOS.
+## 1.2
+- Sign-up password rules match Supabase (10+ chars, upper, lower, number, symbol), with a live checklist and Show password.
+## 1.1
+- Visible Sign in button in the header and a "Sync across your devices" banner.
+## 1.0
+- First hosted version: Supabase email and password accounts with sync, hosted on Cloudflare.
