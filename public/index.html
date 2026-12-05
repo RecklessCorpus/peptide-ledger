@@ -350,7 +350,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.11';
+var APP_VERSION='1.12';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -527,6 +527,7 @@ function wipeLocal(){
 }
 async function initCloud(){
   if(!window.supabase||!window.supabase.createClient){return}
+  var link=authLink;
   try{
     sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
     sb.auth.onAuthStateChange(function(ev,sess){
@@ -536,9 +537,19 @@ async function initCloud(){
         else if(ev==='SIGNED_OUT'&&curUid){stopSync();renderAll()}
       },0);
     });
+    if(link&&link.at&&link.rt){
+      var ls=await sb.auth.setSession({access_token:link.at,refresh_token:link.rt});
+      if(ls.error)link.err=link.err||ls.error.message;
+      else if(ls.data&&ls.data.user){user=ls.data.user}
+    }
     var r=await sb.auth.getSession();
     var s=r&&r.data&&r.data.session;
     if(s&&s.user&&curUid!==s.user.id)startSync(s.user);
+    if(link){
+      if(link.err)openSheet('<h2>That link did not work</h2><p class="small">'+esc(/expired|invalid/i.test(link.err)?'The link has expired or was already used. Links only work once and for a limited time.':link.err)+'</p><button class="btn primary block" id="lkNew">Send a new link</button><button class="btn ghost block" id="lkClose">Close</button>',function(){$('#lkNew').onclick=function(){openForgot('')};$('#lkClose').onclick=closeSheet});
+      else if(link.type==='recovery'&&s)setTimeout(function(){openNewPassword(true)},300);
+      else if(link.type==='signup'&&s)toast('Email confirmed. You are signed in.');
+    }
   }catch(e){}
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pollTick()});
   window.addEventListener('online',function(){pollTick()});
@@ -550,6 +561,59 @@ function renderAcct(){
   var n=$('#acctNote'),b=$('#acctBtn');if(!n)return;
   if(user){n.textContent='Signed in as '+(user.email||'your account')+'. Your data syncs across every device where you sign in.';b.textContent='Manage account'}
   else{n.textContent='Optional. Create a free account to sync your data across your devices. Without one, your data stays in this browser only.';b.textContent='Sign in or create account'}
+}
+function openForgot(em){
+  var cool=0,timer=null;
+  openSheet('<h2>Reset your password</h2><p class="small">Enter the email you signed up with. We will send you a link to choose a new password.</p>'+
+   '<div class="field"><label for="fpEmail">Email</label><input id="fpEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(em||'')+'"></div>'+
+   '<div class="warnline err" id="fpErr" role="alert" hidden></div><div class="hint" id="fpMsg" role="status"></div>'+
+   '<button class="btn primary block" id="fpGo">Send reset link</button>'+
+   '<button class="btn ghost block" id="fpBack">Back to sign in</button>',function(){
+    var b=$('#fpGo');
+    var tick=function(){if(cool>0){b.disabled=true;b.textContent='Send again ('+cool+'s)';cool--}else{b.disabled=false;b.textContent='Send again';clearInterval(timer);timer=null}};
+    $('#fpBack').onclick=function(){if(timer)clearInterval(timer);openAuth('in',$('#fpEmail').value.trim())};
+    var go=async function(){
+      $('#fpErr').hidden=true;var e=$('#fpEmail').value.trim();
+      if(!/^\S+@\S+\.\S+$/.test(e)){$('#fpErr').textContent='Enter a valid email address.';$('#fpErr').hidden=false;return}
+      if(!sb){$('#fpErr').textContent='The sign-in service could not load. Check your connection and reload.';$('#fpErr').hidden=false;return}
+      b.disabled=true;b.textContent='Sending…';var r;
+      try{r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/'})}catch(x){r={error:x}}
+      if(r.error){$('#fpErr').textContent=authErr(r.error);$('#fpErr').hidden=false;b.disabled=false;b.textContent='Send reset link';return}
+      $('#fpMsg').style.color='var(--ok)';
+      $('#fpMsg').innerHTML='If an account exists for <b>'+esc(e)+'</b>, a reset link is on its way. Open it on this device. Not there in a few minutes? Check your spam or junk folder.';
+      cool=60;tick();timer=setInterval(function(){if(!document.body.contains(b)){clearInterval(timer);return}tick()},1000);
+    };
+    b.onclick=go;$('#fpEmail').addEventListener('keydown',function(ev){if(ev.key==='Enter')go()});
+  },'tap');
+}
+function openNewPassword(fromLink){
+  openSheet('<h2>'+(fromLink?'Choose a new password':'Change password')+'</h2>'+
+   (fromLink?'<p class="small">You opened a password reset link. Pick a new password for <b>'+esc((user&&user.email)||'your account')+'</b>.</p>':'')+
+   '<div class="field"><label for="npPw">New password</label><input id="npPw" type="password" autocomplete="new-password" placeholder="At least 10 characters"></div>'+
+   '<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="npShow" style="width:20px;height:20px;min-height:0;padding:0;flex:none;margin:0"> Show password</label>'+
+   '<ul class="small" id="npRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>'+
+   '<div class="warnline err" id="npErr" role="alert" hidden></div>'+
+   '<button class="btn primary block" id="npGo">Save new password</button>'+
+   '<button class="btn ghost block" id="npClose">'+(fromLink?'Not now':'Cancel')+'</button>',function(){
+    var paint=function(){$('#npRules').innerHTML=pwRules($('#npPw').value).map(function(r){return '<li style="color:'+(r[1]?'var(--ok)':'var(--muted)')+'">'+(r[1]?'✓ ':'○ ')+r[0]+'</li>'}).join('')};
+    paint();$('#npPw').addEventListener('input',paint);
+    $('#npShow').onchange=function(){$('#npPw').type=this.checked?'text':'password'};
+    $('#npClose').onclick=closeSheet;
+    $('#npGo').onclick=async function(){
+      var pw=$('#npPw').value,er=$('#npErr');er.hidden=true;
+      if(!pwOk(pw)){er.textContent='Your password does not meet all the rules yet.';er.hidden=false;return}
+      var b=this;b.disabled=true;b.textContent='Saving…';var r;
+      try{r=await sb.auth.updateUser({password:pw})}catch(x){r={error:x}}
+      if(r.error){var m=(r.error.message||'');er.textContent=/different from the old|same/i.test(m)?'Choose a password you have not used before.':authErr(r.error);er.hidden=false;b.disabled=false;b.textContent='Save new password';return}
+      closeSheet();toast('Password updated');
+    };
+  },'tap');
+}
+function handleAuthLink(){
+  var h=location.hash||'';if(h.indexOf('access_token=')<0&&h.indexOf('error=')<0)return null;
+  var q=new URLSearchParams(h.slice(1));
+  try{history.replaceState(null,'',location.pathname+'#log')}catch(e){}
+  return {type:q.get('type'),at:q.get('access_token'),rt:q.get('refresh_token'),err:q.get('error_description')||q.get('error')};
 }
 function signupDone(em){
   var cool=0,timer=null;
@@ -605,7 +669,8 @@ function openAuth(mode,email){
    (up?'<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auShow" style="width:20px;height:20px;min-height:0;padding:0;flex:none;margin:0"> Show password</label><ul class="small" id="auRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>':'')+
    '<div class="warnline err" id="auErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="auGo">'+(up?'Create account':'Sign in')+'</button>'+
-   '<p class="hint">There is no password reset yet, so keep a backup file (More, then Save backup file). Data already on this device is added to your account the first time you sign in.</p>'+PRIV+
+   (up?'':'<button type="button" class="btn ghost sm" id="auForgot" style="align-self:center;border:0">Forgot password?</button>')+
+   '<p class="hint">Data already on this device is added to your account the first time you sign in.</p>'+PRIV+
    '<button class="btn ghost block" id="auClose">Not now</button>',function(){
     var err=function(m){var e=$('#auErr');e.textContent=m;e.hidden=false};
     $('#auClose').onclick=closeSheet;
@@ -625,6 +690,7 @@ function openAuth(mode,email){
       closeSheet();toast(up?'Account created. Syncing…':'Signed in. Syncing…');
     };
     $('#auGo').onclick=go;
+    if($('#auForgot'))$('#auForgot').onclick=function(){openForgot($('#auEmail').value.trim())};
     $('#auPw').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
     if(up){
       var paint=function(){$('#auRules').innerHTML=pwRules($('#auPw').value).map(function(r){return '<li style="color:'+(r[1]?'var(--ok)':'var(--muted)')+'">'+(r[1]?'\u2713 ':'\u25CB ')+r[0]+'</li>'}).join('')};
@@ -635,10 +701,11 @@ function openAuth(mode,email){
 }
 function openAcctSheet(){
   openSheet('<h2>Account</h2><p class="small">Signed in as <b>'+esc(user.email||'')+'</b></p><div class="hint" id="acStat"></div>'+
-   '<div class="row" style="flex-wrap:wrap"><button class="btn sm" id="acSync">Sync now</button><button class="btn sm" id="acOut">Sign out</button></div><div id="acBox"></div>'+PRIV+
+   '<div class="row" style="flex-wrap:wrap"><button class="btn sm" id="acSync">Sync now</button><button class="btn sm" id="acPw">Change password</button><button class="btn sm" id="acOut">Sign out</button></div><div id="acBox"></div>'+PRIV+
    '<div id="acDel"><button class="btn sm danger" id="acDelBtn">Delete account…</button></div><button class="btn ghost block" id="acClose">Close</button>',function(){
     var stat=function(){$('#acStat').textContent=synced?(anyDirty()?'Some changes are waiting to sync.':'Everything is synced.'):(lastErr?'Could not reach your data: '+lastErr:'Connecting…')};stat();
     $('#acClose').onclick=closeSheet;
+    $('#acPw').onclick=function(){openNewPassword(false)};
     $('#acSync').onclick=async function(){this.disabled=true;lastSig='';await flushNow();await loadAll();this.disabled=false;stat();toast('Synced')};
     $('#acOut').onclick=async function(){
       this.disabled=true;await flushNow();
@@ -1736,6 +1803,7 @@ $('#ver').textContent='v'+APP_VERSION;$('#aboutVer').textContent='v'+APP_VERSION
 
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 window.addEventListener('pageshow',function(){window.scrollTo(0,0)});
+var authLink=handleAuthLink();
 loadLocal();
 $('#lTime').value=localInput(new Date());
 $('#mMcg').setAttribute('aria-pressed',prefs.mode==='mcg');$('#mUnits').setAttribute('aria-pressed',prefs.mode==='units');

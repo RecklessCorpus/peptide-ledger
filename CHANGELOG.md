@@ -2,6 +2,11 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.12
+- Forgot password: Sign in has a "Forgot password?" link that emails a reset link; opening it lets you choose a new password (same rules as sign-up).
+- Change password button in the account sheet.
+- Opening the confirm-email link now signs you in automatically.
+- Expired or used links show a clear message with a way to get a new one.
 ## 1.11
 - Header: app logo to the left of the title. The version number now sits under the title where today's date was; the date is removed.
 ## 1.10.3
