@@ -17,15 +17,6 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: where
-    attributes:
-      label: Which version of the app?
-      options:
-        - Web app (peptideledger.recklesscorpus.com)
-        - Claude Artifact
-    validations:
-      required: true
-  - type: dropdown
     id: account
     attributes:
       label: Were you signed in?

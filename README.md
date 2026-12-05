@@ -41,7 +41,6 @@ Without an account, your data stays in your browser on your device. With an acco
 ## How it is built
 
 - `public/` is the whole app: one `index.html` plus icons and a local copy of the Supabase client. Cloudflare deploys it on every push to `main`.
-- `artifact/` builds a version for Claude Artifacts that saves to the user's Claude account instead of Supabase.
 - `CHANGELOG.md` lists every version.
 
 The Supabase URL and publishable key in `index.html` are meant to be public. Access to data is controlled by row-level security in the database.
