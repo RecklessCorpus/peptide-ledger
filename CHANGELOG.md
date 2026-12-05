@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.7.5
+- Remove example data now also clears sample doses left in History, including ones whose sample vial was already deleted.
 ## 1.7.4
 - More tab: the disclaimer has its own Disclaimer card, separate from Add to your home screen.
 ## 1.7.3
