@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.7.3
+- Claude Artifact: header no longer pushed down by a doubled top safe-area gap. No change to the web app's behavior.
 ## 1.7.2
 - The "Before you start" notice can only be closed with I understand: tapping outside, Escape and scrolling the page behind it no longer dismiss it.
 ## 1.7.1

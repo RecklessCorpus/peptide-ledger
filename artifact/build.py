@@ -44,6 +44,8 @@ s=s[:a]+'''async function saveFile(name,data){
     await dl.save({filename:name,data:data});msg('Saved '+name)}catch(e){msg(e&&e.code==='declined'?'Save cancelled.':'Could not save a file here. Use Copy backup instead.',true)}
 }
 '''+s[b:]
+# Claude's frame already handles the top safe area; adding it again pushes the header down
+rep("padding-block:calc(14px + env(safe-area-inset-top,0px)) 110px","padding-block:14px 110px")
 # About: account-data line not applicable
 rep(" Requests to access or restore your account data must come from you, in writing, to this address."," Your data is stored in your own Claude account, which I cannot see.")
 # ack spacer for Claude pill
