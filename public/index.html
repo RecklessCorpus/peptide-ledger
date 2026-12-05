@@ -196,11 +196,12 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <div class="wrap" id="app">
   <header class="top">
     <div class="brand"><h1>Peptide Ledger</h1><span id="today"></span></div>
-    <div class="row" style="gap:8px;flex-shrink:0"><button type="button" class="btn sm" id="calcBtn" aria-label="Open reconstitution calculator">Calc</button><button type="button" class="chip" id="sync" aria-label="Account and sync"><i></i><span>Local</span></button></div>
+    <div class="row" style="gap:8px;flex-shrink:0"><button type="button" class="btn sm" id="calcBtn" aria-label="Open reconstitution calculator">Calc</button><button type="button" class="btn primary sm" id="signinBtn">Sign in</button><button type="button" class="chip" id="sync" aria-label="Account and sync" style="display:none"><i></i><span>Local</span></button></div>
   </header>
 
   <!-- LOG -->
   <section id="tab-log" class="wrap" style="gap:14px">
+    <div class="card" id="syncBanner" hidden style="border-color:var(--accent)"><h2>Sync across your devices</h2><p class="small muted">Right now your data is saved only in this browser. Create a free account to keep it safe and use it on your phone and computer.</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="bnUp">Create free account</button><button class="btn" id="bnIn">Sign in</button><button class="btn ghost sm" id="bnX">Not now</button></div></div>
     <div class="attn" id="attn"></div>
     <div class="card" id="logCard">
       <h2>Log a dose</h2>
@@ -381,7 +382,8 @@ function anyDirty(){return dirtyV||dirtyC||Object.keys(dirtyM).length>0}
 
 var sb=null, user=null, curUid=null, base=null, synced=false, gotV=false, gotD=false, gotC=false, remoteV=null, remoteM={}, remoteC=[];
 var dirtyV=false, dirtyC=false, dirtyM={}, flushTimer=null, chain=Promise.resolve(), flushing=false, lastWrite=0, pollT=null, lastSig='', ownerPending=false;
-function setSync(kind,text){var el=$('#sync');el.className='chip '+(kind||'');$('span',el).textContent=text}
+function setSync(kind,text){var el=$('#sync');el.className='chip '+(kind||'');$('span',el).textContent=text;var out=(text==='This device');el.style.display=out?'none':'';var sb2=$('#signinBtn');if(sb2)sb2.style.display=out?'':'none';var bn=$('#syncBanner');if(bn)bn.hidden=!out||bannerOff()}
+function bannerOff(){try{return localStorage.getItem('vial-ledger-banner-v1')==='1'}catch(e){return false}}
 
 // A tiny wrapper so the rest of the app can keep calling base.set(), base.collection().doc().set()/delete().
 // Each document is one row in the "ledger" table: key "base", "doses-YYYY-MM" or "checkins".
@@ -1596,7 +1598,7 @@ $('#bCopy').onclick=async function(){
   catch(e){var ta=$('#bText');ta.value=t;ta.focus();ta.select();msg('Select all and copy the text in the box below.')}
 };
 $('#calcBtn').onclick=openCalc;
-$('#sync').onclick=openAccount;
+$('#sync').onclick=openAccount;$('#signinBtn').onclick=function(){openAuth('in','')};$('#bnUp').onclick=function(){openAuth('up','')};$('#bnIn').onclick=function(){openAuth('in','')};$('#bnX').onclick=function(){try{localStorage.setItem('vial-ledger-banner-v1','1')}catch(e){}$('#syncBanner').hidden=true};
 $('#acctBtn').onclick=openAccount;
 $('#bSave').onclick=function(){saveFile('peptide-ledger-'+dayKey(Date.now())+'.json',backupText())};
 $('#bCsv').onclick=function(){saveFile('peptide-ledger-doses-'+dayKey(Date.now())+'.csv',csvText())};
