@@ -383,6 +383,8 @@ function anyDirty(){return dirtyV||dirtyC||Object.keys(dirtyM).length>0}
 
 var sb=null, user=null, curUid=null, base=null, synced=false, gotV=false, gotD=false, gotC=false, remoteV=null, remoteM={}, remoteC=[];
 var dirtyV=false, dirtyC=false, dirtyM={}, flushTimer=null, chain=Promise.resolve(), flushing=false, lastWrite=0, pollT=null, lastSig='', ownerPending=false;
+var lastErr='';
+function errText(e){return e?((e.message||String(e))+(e.code?' ('+e.code+')':'')+(e.hint?' Hint: '+e.hint:'')):''}
 function setSync(kind,text){var el=$('#sync');el.className='chip '+(kind||'');$('span',el).textContent=text;var out=(text==='This device');el.style.display=out?'none':'';var sb2=$('#signinBtn');if(sb2)sb2.style.display=out?'':'none';var bn=$('#syncBanner');if(bn)bn.hidden=!out||bannerOff()}
 function bannerOff(){try{return localStorage.getItem('vial-ledger-banner-v1')==='1'}catch(e){return false}}
 
@@ -422,7 +424,7 @@ async function flush(){
     if(ownerPending){lsSet(OWNER_KEY,curUid);ownerPending=false}
     saveDirty();setSync('ok','Synced');
   }catch(e){
-    setSync('crit','Not saved');
+    lastErr=errText(e);setSync('crit','Not saved');
     dirtyV=dirtyV||sv;dirtyC=dirtyC||sc;sm.forEach(function(m){dirtyM[m]=1});saveDirty();
   }
   flushing=false;lastWrite=Date.now();
@@ -473,7 +475,8 @@ async function loadAll(){
   var r;
   try{r=await sb.from('ledger').select('key,data,updated')}catch(e){r={error:e}}
   if(!base)return;
-  if(r.error){if(!synced)setSync('warn','Offline copy');return}
+  if(r.error){lastErr=errText(r.error);if(!synced)setSync('warn','Offline copy');return}
+  lastErr='';
   var sig=JSON.stringify(r.data.map(function(x){return [x.key,x.updated]}));
   if(synced&&sig===lastSig)return;
   lastSig=sig;
@@ -589,7 +592,7 @@ function openAcctSheet(){
   openSheet('<h2>Account</h2><p class="small">Signed in as <b>'+esc(user.email||'')+'</b></p><div class="hint" id="acStat"></div>'+
    '<div class="row" style="flex-wrap:wrap"><button class="btn sm" id="acSync">Sync now</button><button class="btn sm" id="acOut">Sign out</button></div><div id="acBox"></div>'+PRIV+
    '<div id="acDel"><button class="btn sm danger" id="acDelBtn">Delete account…</button></div><button class="btn ghost block" id="acClose">Close</button>',function(){
-    var stat=function(){$('#acStat').textContent=synced?(anyDirty()?'Some changes are waiting to sync.':'Everything is synced.'):'Connecting…'};stat();
+    var stat=function(){$('#acStat').textContent=synced?(anyDirty()?'Some changes are waiting to sync.':'Everything is synced.'):(lastErr?'Could not reach your data: '+lastErr:'Connecting…')};stat();
     $('#acClose').onclick=closeSheet;
     $('#acSync').onclick=async function(){this.disabled=true;lastSig='';await flushNow();await loadAll();this.disabled=false;stat();toast('Synced')};
     $('#acOut').onclick=async function(){
