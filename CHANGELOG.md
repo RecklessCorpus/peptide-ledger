@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.8.2
+- Licensed under AGPL-3.0. README with full disclaimer and how to report bugs.
+- About card links to GitHub Issues for bug reports, the source code, and the developer's GitHub profile. Email stays for account help.
 ## 1.8.1
 - Load example data removed from the empty Log and Vials screens (it lives under More, Data).
 - Add to your home screen links to Apple's and Google's official guides.

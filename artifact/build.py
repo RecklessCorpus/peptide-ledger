@@ -47,7 +47,7 @@ s=s[:a]+'''async function saveFile(name,data){
 # Claude's frame already handles the top safe area; adding it again pushes the header down
 rep("padding-block:calc(14px + env(safe-area-inset-top,0px)) 110px","padding-block:14px 110px")
 # About: account-data line not applicable
-rep(" Requests to access or restore your account data must come from you, in writing, to this address."," Your data is stored in your own Claude account, which I cannot see.")
+rep("Account help: <a href=\"mailto:kris@recklesscorpus.com\" style=\"color:var(--accent)\">kris@recklesscorpus.com</a>. Requests to access or restore your account data must come from you, in writing, to this address.","Other questions: <a href=\"mailto:kris@recklesscorpus.com\" style=\"color:var(--accent)\">kris@recklesscorpus.com</a>. Your data is stored in your own Claude account, which I cannot see.")
 # ack spacer for Claude pill
 s=s.replace('<div style="height:24px" aria-hidden="true"></div>','<div style="height:96px" aria-hidden="true"></div>')
 s=s.replace("All data is saved in this browser only","All data is saved in this browser only")

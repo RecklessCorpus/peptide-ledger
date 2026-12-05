@@ -313,8 +313,9 @@ body.so{padding-bottom:180px}
     <div class="card" id="aboutCard">
       <h2>About</h2>
       <p class="small"><b>Peptide Ledger</b> <span class="mono muted" id="aboutVer"></span></p>
-      <p class="small">Developed by <b>Kris</b>, aka RecklessCorpus. Built with the help of Claude by Anthropic. The dose math is tested and reviewed.</p>
-      <p class="small">Questions, bug reports or account help: <a href="mailto:kris@recklesscorpus.com" style="color:var(--accent)">kris@recklesscorpus.com</a>. Your data is stored in your own Claude account, which I cannot see.</p>
+      <p class="small">Developed by <b>Kris</b>, aka <a href="https://github.com/RecklessCorpus" target="_blank" rel="noopener" style="color:var(--accent)">RecklessCorpus</a>. Built with the help of Claude by Anthropic. The dose math is tested and reviewed.</p>
+      <p class="small">Bug reports and feature requests: <a href="https://github.com/RecklessCorpus/peptide-ledger/issues" target="_blank" rel="noopener" style="color:var(--accent)">GitHub Issues</a>. Source code: <a href="https://github.com/RecklessCorpus/peptide-ledger" target="_blank" rel="noopener" style="color:var(--accent)">github.com/RecklessCorpus/peptide-ledger</a> (AGPL-3.0).</p>
+      <p class="small">Other questions: <a href="mailto:kris@recklesscorpus.com" style="color:var(--accent)">kris@recklesscorpus.com</a>. Your data is stored in your own Claude account, which I cannot see.</p>
       <p class="hint">Free to use. A record-keeping tool only, not medical advice.</p>
     </div>
   </section>
@@ -335,7 +336,7 @@ body.so{padding-bottom:180px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.8.1';
+var APP_VERSION='1.8.2';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
 var TABS=['log','vials','plan','progress','history','more'];
