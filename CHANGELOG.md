@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.8.1
+- Load example data removed from the empty Log and Vials screens (it lives under More, Data).
+- Add to your home screen links to Apple's and Google's official guides.
 ## 1.8
 - After the first-run notice, new users with no data are offered a look at example data; "Show me where" opens More and highlights the Data card.
 - Load example data button removed from the empty Progress page.

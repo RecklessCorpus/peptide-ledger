@@ -200,7 +200,7 @@ body.so{padding-bottom:180px}
         <h3>No mixed vials yet</h3>
         <p class="small">Add a vial and enter the bacteriostatic water you mixed in. Then you can log doses and see how many units to draw.</p>
         <div class="small" id="emptyStockLbl" hidden>You have sealed vials in stock. Tap one to mix it:</div><div class="qc names" id="emptyStock"></div>
-        <div class="row"><button class="btn primary" id="emptyAdd">Add a vial</button><button class="btn ghost" id="emptyDemo">Load example data</button></div>
+        <div class="row"><button class="btn primary" id="emptyAdd">Add a vial</button></div>
       </div>
       <div id="logForm" class="wrap" style="gap:12px">
         <div class="field"><label for="lVial">Vial</label><select id="lVial"></select><div class="hint" id="lVialInfo"></div></div>
@@ -301,7 +301,8 @@ body.so{padding-bottom:180px}
     </div>
     <div class="card">
       <h2>Add to your home screen</h2>
-      <p class="hint"><b>iPhone:</b> open this page in Safari, tap the Share button, then Add to Home Screen. <b>Android:</b> open it in Chrome, tap the menu, then Install app or Add to Home screen.</p>
+      <p class="hint"><b>iPhone:</b> open this page in Safari, tap the Share button, then Add to Home Screen. <a href="https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios" target="_blank" rel="noopener" style="color:var(--accent)">Apple's guide</a></p>
+      <p class="hint"><b>Android:</b> open it in Chrome, tap the menu, then Install app or Add to Home screen. <a href="https://support.google.com/chrome/answer/15085120?hl=en&amp;co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener" style="color:var(--accent)">Google's guide</a></p>
     </div>
     <div class="card" id="disclaimerCard">
       <h2>Disclaimer</h2>
@@ -334,7 +335,7 @@ body.so{padding-bottom:180px}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.8';
+var APP_VERSION='1.8.1';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
 var TABS=['log','vials','plan','progress','history','more'];
@@ -655,7 +656,7 @@ function renderVials(){
   var box=$('#vialList');
   if(!list.length){
     var msg={active:['No active vials','Mixed vials appear here with how much is left and when to discard them.'],sealed:['No sealed vials','Add sealed vials you have not mixed yet. Tap Mix when you start using one.'],done:['Nothing finished yet','Vials you mark as finished move here. Their dose history stays.']}[prefs.vt];
-    box.innerHTML=stock+'<div class="card empty"><h3>'+msg[0]+'</h3><p class="small">'+msg[1]+'</p>'+(S.vials.length?'':'<button class="btn ghost" id="vDemo">Load example data</button>')+'</div>';return;
+    box.innerHTML=stock+'<div class="card empty"><h3>'+msg[0]+'</h3><p class="small">'+msg[1]+'</p>'+'</div>';return;
   }
   if(prefs.vt==='sealed'){
     var totalV=Object.keys(nOf).reduce(function(a,k){return a+nOf[k]},0);
