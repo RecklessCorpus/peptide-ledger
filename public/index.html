@@ -319,6 +319,8 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <h2>Add to your home screen</h2>
       <p class="hint"><b>iPhone:</b> open this page in Safari, tap the Share button, then Add to Home Screen. <b>Android:</b> open it in Chrome, tap the menu, then Install app or Add to Home screen.</p>
       <p class="hint"><b>Use at your own risk. You are responsible for your own due diligence.</b> Peptide Ledger is a record-keeping tool only. It records what you enter and does the unit math. It does not recommend doses or check safety, and it is not medical advice. Double-check every calculation against your vial label and your own calculator, and follow the instructions from your prescriber or supplier.</p>
+      <p class="hint"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p>
+      <p class="hint"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By using this app, you acknowledge this.</p>
     </div>
     <div class="card" id="aboutCard">
       <h2>About</h2>
@@ -346,7 +348,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.7';
+var APP_VERSION='1.7.1';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
@@ -1696,10 +1698,10 @@ renderAll();prefillAmount(true);updateDraw();
 var h0=(location.hash||'').slice(1);showTab(TABS.indexOf(h0)>=0?h0:'log');
 window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(1);if(TABS.indexOf(h)>=0)showTab(h)});
 (function(){
-  var KEY='vial-ledger-ack-v1',seen=false;
+  var KEY='vial-ledger-ack-v2',seen=false;
   try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
   if(seen)return;
-  openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
+  openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
     $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,'1')}catch(e){}closeSheet()};
   });
 })();

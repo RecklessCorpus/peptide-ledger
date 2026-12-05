@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.7.1
+- First-run notice and More tab disclaimer add lines on prescribed compounded peptides and research-use-only products. Everyone sees the updated notice once.
 ## 1.7
 - About card at the bottom of More: developer (Kris, aka RecklessCorpus), built with Claude, contact email, version.
 - Privacy note names kris@recklesscorpus.com for written data-access requests.
