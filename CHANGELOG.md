@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.18
+- Add a vial: count by Vials or Kits. Kits asks for the number of kits and vials per kit (default 10) and adds that many sealed vials (up to 100 at once).
+- Vial cost can be entered Per vial, Per kit or as a Total (Whole lot when editing). The app shows the per-vial price and saves the cost per vial, so spending and older data work the same.
+
 ## 1.17
 - Vials: new "Testing cost for this lot" field. Enter the total you paid for lab testing once; it is split evenly across every vial with the same name, source and lot. Cost per mg on the vial includes its share.
 - More → Spending shows Lab testing and Vials + testing separately from vial cost, with a line saying how many lots it covers.

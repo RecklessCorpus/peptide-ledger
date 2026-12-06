@@ -370,7 +370,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.17';
+var APP_VERSION='1.18';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1198,7 +1198,10 @@ function vialForm(v){
   '<div class="field" id="bdField"><label>What is in the vial</label><div class="qc names" id="bdTog"></div><div id="bdBox"></div><datalist id="pepNames"></datalist></div>'+
   '<div class="field" id="vUnitField"><label>Vial strength is measured in</label><div class="qc names" id="vUnitTog"><button type="button" data-vu="mg" aria-pressed="'+(!isIU(v))+'">mg (most peptides, GLP-1)</button><button type="button" data-vu="iu" aria-pressed="'+isIU(v)+'">IU (HGH and similar)</button></div></div>'+
   '<div class="field"><label for="vMg" id="vMgLbl">Amount in vial ('+(isIU(v)?'IU':'mg')+')</label><input id="vMg" type="number" inputmode="decimal" step="any" value="'+esc(v.mg||'')+'" placeholder="Tap an amount or type one"><div class="qc" id="mgChips"></div></div>'+
-  (isNew?'<div class="field"><label for="vQty">Vials in stock</label><input id="vQty" type="number" inputmode="numeric" min="1" max="50" value="1"><div class="qc" id="qtyChips"></div><div class="hint">Extra vials are added sealed. Mix each one when you open it.</div></div>':'')+
+  (isNew?'<div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="vQty" id="vQtyL">Vials in stock</label><div class="seg" role="group" aria-label="Count by" id="qMode"><button type="button" data-qmode="vial" aria-pressed="true">Vials</button><button type="button" data-qmode="kit" aria-pressed="false">Kits</button></div></div>'+
+   '<div id="qVialBox"><input id="vQty" type="number" inputmode="numeric" min="1" max="100" value="1"><div class="qc" id="qtyChips"></div></div>'+
+   '<div id="qKitBox" hidden><div class="grid2"><div class="field"><label for="vKits">Kits</label><input id="vKits" type="number" inputmode="numeric" min="1" max="10" value="1"></div><div class="field"><label for="vKitSize">Vials per kit</label><input id="vKitSize" type="number" inputmode="numeric" min="1" max="100" value="10"></div></div></div>'+
+   '<div class="hint" id="qHint">Extra vials are added sealed. Mix each one when you open it.</div></div>':'')+
   (!isNew&&kind(v)==='sealed'?'<div class="field"><label for="vCount">Vials in stock</label><div class="stepper" style="width:100%"><button type="button" class="btn" id="cMinus" aria-label="One fewer">−</button><input id="vCount" type="number" inputmode="numeric" min="1" value="'+groupMembers(v.id).length+'" style="text-align:center;flex:1"><button type="button" class="btn" id="cPlus" aria-label="One more">+</button></div><div class="hint" id="vCountHint">Changes to name, amount, lot, source and cost apply to all sealed vials of this item. Entering water mixes just 1 vial.</div></div>':'')+
   '<div class="field"><label for="vBac">Water added (mL)</label><input id="vBac" type="number" inputmode="decimal" step="any" value="'+esc(v.bac||'')+'" placeholder="Leave blank if not mixed yet"><div class="qc" id="waterChips"></div></div>'+
   '<div class="draw" id="vPrev" style="padding:10px 12px"></div>'+
@@ -1207,7 +1210,8 @@ function vialForm(v){
   '<div class="field"><label for="vDays">Discard after (days)</label><input id="vDays" type="number" inputmode="numeric" min="1" value="'+esc(v.days||28)+'"></div></div>'+
   '<div class="grid2"><div class="field"><label for="vLot">Lot / batch</label><input id="vLot" value="'+esc(v.lot||'')+'" autocomplete="off"></div>'+
   '<div class="field"><label for="vSrc">Source</label><input id="vSrc" value="'+esc(v.source||'')+'" autocomplete="off"></div></div>'+
-  '<div class="grid2"><div class="field"><label for="vCost">Cost per vial ('+esc(curSym())+')</label><input id="vCost" type="number" inputmode="decimal" step="any" value="'+esc(v.cost||'')+'"></div>'+
+  '<div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="vCost" id="vCostL">Cost ('+esc(curSym())+')</label><div class="seg" role="group" aria-label="Cost is for" id="cMode"></div></div><input id="vCost" type="number" inputmode="decimal" step="any" value="'+esc(v.cost?+(+v.cost).toFixed(4):'')+'"><div class="hint" id="vCostHint"></div></div>'+
+  '<div class="grid2">'+
   '<div class="field"><label for="vStore">Storage</label><select id="vStore">'+['','Fridge','Freezer','Room temp'].map(function(o){return '<option value="'+o+'"'+(v.storage===o?' selected':'')+'>'+(o||'Not set')+'</option>'}).join('')+'</select></div></div>'+
   '<div class="field"><label for="vTest">Testing cost for this lot, total ('+esc(curSym())+')</label><input id="vTest" type="number" inputmode="decimal" step="any" min="0" value="'+esc(lotTest(v)||'')+'" placeholder="Optional, e.g. lab test fees"><div class="hint" id="vTestHint">'+testHint(v)+'</div></div>'+
   '<div class="field"><label for="vNotes">Notes</label><textarea id="vNotes">'+esc(v.notes||'')+'</textarea></div>';
@@ -1257,7 +1261,31 @@ function openVial(id){
       if(ml>0&&!$('#vMixed').value)$('#vMixed').value=dayKey(Date.now());
       paintVialChips();
     };
-    $('#vMg').addEventListener('input',prev);$('#vBac').addEventListener('input',prev);$('#vName').addEventListener('input',paintVialChips);if($('#vQty'))$('#vQty').addEventListener('input',paintVialChips);prev();
+    $('#vMg').addEventListener('input',prev);$('#vBac').addEventListener('input',prev);$('#vName').addEventListener('input',paintVialChips);if($('#vQty'))$('#vQty').addEventListener('input',function(){paintVialChips();paintCost()});prev();
+    /* Kits and cost basis. The saved cost is always per vial. */
+    var qm='vial',cm='vial',isNew=!v;
+    var kitN=function(){return Math.max(1,parseInt(($('#vKitSize')||{}).value,10)||1)};
+    var totalN=function(){if($('#vQty'))return Math.max(1,parseInt($('#vQty').value,10)||1);if($('#vCount'))return Math.max(1,parseInt($('#vCount').value,10)||1);return Math.max(1,lotMates(v).length)};
+    var divisor=function(){return cm==='kit'?kitN():cm==='total'?totalN():1};
+    var perVialCost=function(){var x=num($('#vCost').value);if(!(x>0))return 0;return +(x/divisor()).toFixed(4)};
+    var paintCost=function(){
+      var opts=[['vial','Per vial']];if(qm==='kit')opts.push(['kit','Per kit']);opts.push(['total',isNew?'Total':'Whole lot']);
+      if(!opts.some(function(o){return o[0]===cm}))cm='vial';
+      $('#cMode').innerHTML=opts.map(function(o){return '<button type="button" data-cmode="'+o[0]+'" aria-pressed="'+(o[0]===cm)+'">'+o[1]+'</button>'}).join('');
+      var x=num($('#vCost').value),n=cm==='kit'?kitN():totalN();
+      $('#vCostHint').textContent=cm==='vial'?'':(x>0?'= '+money(x/divisor())+' per vial ('+n+(n===1?' vial':' vials')+')':'Split across '+n+(n===1?' vial':' vials')+'. Saved as a per-vial cost.');
+    };
+    var paintQty=function(){
+      if(!$('#qMode'))return;$$('#qMode button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.qmode===qm))});
+      $('#qVialBox').hidden=qm!=='vial';$('#qKitBox').hidden=qm!=='kit';
+      if(qm==='kit'){var k=Math.max(1,parseInt($('#vKits').value,10)||1),tot=Math.min(100,k*kitN());$('#vQty').value=tot;$('#qHint').textContent='= '+tot+' sealed vials'+(k*kitN()>100?' (100 max at once)':'')+'. Mix each one when you open it.'}
+      else $('#qHint').textContent='Extra vials are added sealed. Mix each one when you open it.';
+      paintCost();
+    };
+    if($('#qMode'))$('#qMode').onclick=function(e){var b=e.target.closest('[data-qmode]');if(!b)return;qm=b.dataset.qmode;if(qm==='vial')$('#vQty').value=1;else if(cm==='vial')cm='kit';paintQty();paintVialChips()};
+    ['#vKits','#vKitSize'].forEach(function(q){if($(q))$(q).addEventListener('input',paintQty)});
+    $('#cMode').onclick=function(e){var b=e.target.closest('[data-cmode]');if(!b)return;var old=divisor();var x=num($('#vCost').value);cm=b.dataset.cmode;if(x>0&&!isNew)$('#vCost').value=+(x/old*divisor()).toFixed(2);paintCost()};
+    $('#vCost').addEventListener('input',paintCost);if($('#vCount'))$('#vCount').addEventListener('input',paintCost);paintCost();
     var bd={on:isBlend(v),parts:isBlend(v)?v.parts.map(function(q){return {name:q.name,mg:q.mg}}):[{name:'',mg:''},{name:'',mg:''}]};
     var bdSum=function(){return bd.parts.reduce(function(a,q){return a+(num(q.mg)>0?num(q.mg):0)},0)};
     var bdSync=function(){if(!bd.on)return;var t=bdSum();$('#vMg').value=t>0?String(+t.toFixed(3)):'';var el=$('#bdTotal');if(el)el.textContent=t>0?fmt(t,2)+' mg':'–';prev()};
@@ -1307,12 +1335,12 @@ function openVial(id){
       if($('#vCount')&&!(wantN>=1)){vErr('Vials in stock must be at least 1. Use Delete to remove it.','#vCount');return}
       var o=v||{id:uid(),created:Date.now()};
       o.name=name;o.mg=mg;o.unit=(!cleanParts&&vfUnit==='iu')?'iu':'';if(cleanParts)o.parts=cleanParts;else delete o.parts;o.bac=ml>0?ml:null;o.mixed=ml>0?($('#vMixed').value||dayKey(Date.now())):'';o.days=parseInt($('#vDays').value,10)||28;
-      pinUnits();o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=num($('#vCost').value)||0;var tcv=Math.max(0,num($('#vTest').value)||0);o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
+      pinUnits();o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=perVialCost();var tcv=Math.max(0,num($('#vTest').value)||0);o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
       if(v&&mem.length>1&&!(o.bac>0)){mem.forEach(function(m){if(m!==o){m.name=o.name;m.mg=o.mg;m.unit=o.unit;if(o.parts)m.parts=o.parts.map(function(q){return {name:q.name,mg:q.mg}});else delete m.parts;m.lot=o.lot;m.source=o.source;m.cost=o.cost;m.storage=o.storage;m.notes=o.notes;m.days=o.days}})}
       var tcPrev=lotTest(o);
       var resize=(v&&mem.length&&!(o.bac>0)&&isFinite(wantN)&&wantN!==mem.length)?wantN:null;
       var made=1;
-      if(!v){var q=Math.max(1,Math.min(50,parseInt(($('#vQty')||{}).value,10)||1));made=q;for(var qi=1;qi<q;qi++){S.vials.unshift(Object.assign({},o,{id:uid(),bac:null,waterId:'',mixed:'',pen:false,penColor:''}))}S.vials.unshift(o)}
+      if(!v){var q=Math.max(1,Math.min(100,parseInt(($('#vQty')||{}).value,10)||1));made=q;for(var qi=1;qi<q;qi++){S.vials.unshift(Object.assign({},o,{id:uid(),bac:null,waterId:'',mixed:'',pen:false,penColor:''}))}S.vials.unshift(o)}
       setLotTest(o,tcv,tcPrev);
       // keep dose names in sync
       S.doses.forEach(function(d){if(d.vialId===o.id){d.name=o.name;if(d.parts&&isBlend(o)){var sp2=splitDose(o,d.mcg);if(sp2)d.parts=sp2}}});
