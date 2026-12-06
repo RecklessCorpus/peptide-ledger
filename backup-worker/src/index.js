@@ -7,7 +7,8 @@ async function sbFetch(env, path, init = {}) {
     ...init,
     headers: {
       apikey: env.SUPABASE_SERVICE_KEY,
-      Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY,
+      // New sb_secret_ keys go in the apikey header only; legacy service_role JWTs also need the Bearer header.
+      ...(env.SUPABASE_SERVICE_KEY.startsWith("eyJ") ? { Authorization: "Bearer " + env.SUPABASE_SERVICE_KEY } : {}),
       ...(init.headers || {}),
     },
   });
