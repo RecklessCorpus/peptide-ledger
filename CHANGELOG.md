@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.15
+- Schedules can have an end date. After it, the schedule stops showing as due, the calendar stops planning it, and it is marked Ended. Calendar reminders made with Add to my calendar stop on that date.
 ## 1.14.2
 - Fixed: Pause and Delete on a saved schedule (and other buttons below the Save bar) were partly hidden behind the Save bar.
 - Install instructions on More now include Windows and Mac computers (Edge or Chrome), with Microsoft's guide.
