@@ -83,6 +83,10 @@ button.chip{border:0;font-family:inherit;cursor:pointer;min-height:28px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%;min-width:0;appearance:none;-webkit-appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:20px;height:20px;min-height:0;padding:0;flex:none;margin:0;border:2px solid var(--muted);border-radius:6px;background:var(--bg);cursor:pointer;display:inline-grid;place-content:center}
+input[type=checkbox]::after{content:"";width:10px;height:6px;border:solid var(--accent-ink);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::after{opacity:1}
 input[type=datetime-local],input[type=date]{min-height:44px}
 .btn{border:0;border-radius:12px;min-height:46px;padding:0 18px;font-weight:600;cursor:pointer;background:var(--surface2);color:var(--ink)}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -353,7 +357,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.13.1';
+var APP_VERSION='1.13.2';
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 // Cloudflare Turnstile site key (public). Empty = no human check. Turn on CAPTCHA in Supabase only after this is set and deployed.
@@ -550,9 +554,12 @@ async function initCloud(){
     var r=await sb.auth.getSession();
     var s=r&&r.data&&r.data.session;
     if(s&&s.user&&curUid!==s.user.id)startSync(s.user);
+    if(!link&&s&&lsGet('vial-ledger-pwreset-v1')==='1')setTimeout(function(){openNewPassword(true)},300);
+    if(!s)lsDel('vial-ledger-pwreset-v1');
     if(link){
       if(link.err)openSheet('<h2>That link did not work</h2><p class="small">'+esc(/expired|invalid/i.test(link.err)?'The link has expired or was already used. Links only work once and for a limited time.':link.err)+'</p><button class="btn primary block" id="lkNew">Send a new link</button><button class="btn ghost block" id="lkClose">Close</button>',function(){$('#lkNew').onclick=function(){openForgot('')};$('#lkClose').onclick=closeSheet});
       else if(link.type==='recovery'&&s)setTimeout(function(){openNewPassword(true)},300);
+      else if(link.type==='recovery'&&!s)lsDel('vial-ledger-pwreset-v1');
       else if(link.type==='signup'&&s)toast('Email confirmed. You are signed in.');
     }
   }catch(e){}
@@ -622,20 +629,22 @@ function openNewPassword(fromLink){
    '<ul class="small" id="npRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>'+
    '<div class="warnline err" id="npErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="npGo">Save new password</button>'+
-   '<button class="btn ghost block" id="npClose">'+(fromLink?'Not now':'Cancel')+'</button>',function(){
+   (fromLink?'<button class="btn ghost block" id="npOut">Sign out instead</button><p class="hint" style="text-align:center">Your old password stays the same if you sign out.</p>':'<button class="btn ghost block" id="npClose">Cancel</button>'),function(){
+    if(fromLink)lsSet('vial-ledger-pwreset-v1','1');
     var paint=function(){$('#npRules').innerHTML=pwRules($('#npPw').value).map(function(r){return '<li style="color:'+(r[1]?'var(--ok)':'var(--muted)')+'">'+(r[1]?'✓ ':'○ ')+r[0]+'</li>'}).join('')};
     paint();$('#npPw').addEventListener('input',paint);
     $('#npShow').onchange=function(){$('#npPw').type=this.checked?'text':'password'};
-    $('#npClose').onclick=closeSheet;
+    if($('#npClose'))$('#npClose').onclick=closeSheet;
+    if($('#npOut'))$('#npOut').onclick=async function(){this.disabled=true;lsDel('vial-ledger-pwreset-v1');try{await flushNow()}catch(e){}try{await sb.auth.signOut()}catch(e){}wipeLocal();stopSync();renderAll();closeSheet();toast('Signed out. Your password was not changed.')};
     $('#npGo').onclick=async function(){
       var pw=$('#npPw').value,er=$('#npErr');er.hidden=true;
       if(!pwOk(pw)){er.textContent='Your password does not meet all the rules yet.';er.hidden=false;return}
       var b=this;b.disabled=true;b.textContent='Saving…';var r;
       try{r=await sb.auth.updateUser({password:pw})}catch(x){r={error:x}}
       if(r.error){var m=(r.error.message||'');er.textContent=/different from the old|same/i.test(m)?'Choose a password you have not used before.':authErr(r.error);er.hidden=false;b.disabled=false;b.textContent='Save new password';return}
-      closeSheet();toast('Password updated');
+      lsDel('vial-ledger-pwreset-v1');closeSheet();toast('Password updated');
     };
-  },'tap');
+  },fromLink?true:'tap');
 }
 function handleAuthLink(){
   var h=location.hash||'';if(h.indexOf('access_token=')<0&&h.indexOf('error=')<0)return null;

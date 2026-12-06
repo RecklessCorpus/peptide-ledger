@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.13.2
+- Password reset: the Choose a new password screen can no longer be skipped after opening a reset link. You either save a new password or sign out (old password unchanged). It reopens if the app was closed mid-reset.
+- Checkboxes (Show password and others) now visibly tick in light and dark mode.
 ## 1.13.1
 - Cloudflare Turnstile human check switched on for sign in, create account, password reset and resend.
 ## 1.13
