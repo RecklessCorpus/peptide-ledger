@@ -371,7 +371,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.19';
+var APP_VERSION='1.19.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1321,7 +1321,8 @@ function openVial(id){
     var penSt={on:!!(v&&v.pen),color:(v&&v.penColor)||''};penBind('vp',penSt);
     var wOwn=(v&&v.waterId&&v.bac>0)?{id:v.waterId,ml:v.bac}:null;
     var wVis=function(){var ml=num($('#vBac').value);waterHint('vW',ml,wOwn)};
-    waterPickFill('vW',v?(v.waterId||''):null);wVis();$('#vBac').addEventListener('input',wVis);$('#vW').addEventListener('change',wVis);
+    var wTouched=false;var wAuto=function(){if(wTouched)return;var ml=num($('#vBac').value);if(ml>0){if(!$('#vW').value)waterPickFill('vW',null)}else $('#vW').value=''};
+    waterPickFill('vW',v?(v.waterId||''):(num($('#vBac').value)>0?null:''));wVis();$('#vBac').addEventListener('input',function(){wAuto();wVis()});$('#vW').addEventListener('change',function(){wTouched=true;wVis()});
     $('#vCancel').onclick=closeSheet;
     if($('#cMinus')){$('#cMinus').onclick=function(){var i=$('#vCount');i.value=Math.max(1,(parseInt(i.value,10)||1)-1)};$('#cPlus').onclick=function(){var i=$('#vCount');i.value=Math.min(200,(parseInt(i.value,10)||0)+1)}}
     var vErr=function(m,sel){var e=$('#vErr');e.textContent=m;e.hidden=false;if(sel){var f=$(sel);if(f){f.style.borderColor='var(--crit)';try{f.scrollIntoView({block:'center'});f.focus()}catch(x){}}}};

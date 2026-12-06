@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.19.1
+- Add a vial: BAC water bottle now starts at Not tracked. It picks your open bottle only once you enter water added (mL), unless you chose a bottle yourself.
+
 ## 1.19
 - Blends: doses are entered by one ingredient instead of the combined total. Log has a "Dose by" switch for each blend vial (first ingredient by default, or Whole blend). The draw amount, quick-fill, dose chips and "left in vial" use that ingredient, and each log still lists every ingredient.
 - Blend vials show each ingredient's concentration (mcg/mL and mcg per unit) in the vial form and on Log.
