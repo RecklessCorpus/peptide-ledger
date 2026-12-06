@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.15.1
+- Calendar export: the schedule end date is now written in UTC, so Apple Calendar fills in "End Repeat" instead of showing Never.
+
 ## 1.15
 - Schedules can have an end date. After it, the schedule stops showing as due, the calendar stops planning it, and it is marked Ended. Calendar reminders made with Add to my calendar stop on that date.
 ## 1.14.2

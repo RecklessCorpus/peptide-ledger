@@ -361,7 +361,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.15';
+var APP_VERSION='1.15.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1634,7 +1634,7 @@ function buildICS(list,o){
     var desc=(o.named?x.name+' · '+dose+(x.note?'\n'+x.note:'')+'\n':'')+'Log it in Peptide Ledger: '+location.origin+'/';
     var days=(x.days||[]).slice().sort().map(function(d){return ICS_DAYS[d]}).join(',');
     L.push('BEGIN:VEVENT','UID:'+x.id+'@peptideledger','DTSTAMP:'+now,'DTSTART:'+icsLocal(firstOccurrence(x)),'DURATION:PT10M',
-      ((x.days||[]).length===7?'RRULE:FREQ=DAILY':'RRULE:FREQ=WEEKLY;BYDAY='+days)+(x.end?';UNTIL='+x.end.replace(/-/g,'')+'T235959':''),
+      ((x.days||[]).length===7?'RRULE:FREQ=DAILY':'RRULE:FREQ=WEEKLY;BYDAY='+days)+(x.end?';UNTIL='+icsUTC(new Date(x.end+'T23:59:59')):''),
       'SUMMARY:'+icsEsc(title),'DESCRIPTION:'+icsEsc(desc),'URL:'+location.origin+'/','TRANSP:TRANSPARENT',
       'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:-PT'+o.before+'M','END:VALARM','END:VEVENT');
   });
