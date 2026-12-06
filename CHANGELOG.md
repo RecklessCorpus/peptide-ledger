@@ -2,6 +2,11 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.17
+- Vials: new "Testing cost for this lot" field. Enter the total you paid for lab testing once; it is split evenly across every vial with the same name, source and lot. Cost per mg on the vial includes its share.
+- More → Spending shows Lab testing and Vials + testing separately from vial cost, with a line saying how many lots it covers.
+- Add a vial no longer shows the list of sealed vials to mix at the top. Use the Mix button on each sealed vial instead.
+
 ## 1.16
 - Units and currency: More → Units and currency lets you choose kg or lb, cm or in, and your currency. New users start with the units and currency of their device region. Existing accounts and backups keep lb, in and $ until changed. Check-ins are still saved as lb and in and converted for display, so no saved numbers change. Currency changes the symbol and number format only; amounts are not converted.
 - Spending and cost-per-mg use the chosen currency format (for example €1.234,50 or ¥1,500). The chart title names the currency.

@@ -370,7 +370,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.16';
+var APP_VERSION='1.17';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1193,7 +1193,7 @@ function setVal(sel,val){var el=$(sel);if(!el)return;el.value=val;el.dispatchEve
 function vialForm(v){
   v=v||{};var isNew=!v.id;var today=dayKey(Date.now());vfUnit=isIU(v)?'iu':'mg';
   var st=!isNew?stats(v):null;
-  var html='<h2>'+(isNew?'Add a vial':'Edit vial')+'</h2>'+(isNew&&sealedGroups().length?'<div class="card" style="padding:12px;gap:8px"><div class="small"><b>Already have sealed vials?</b> Tap one to mix it from stock instead.</div><div class="qc names">'+stockChips()+'</div></div>':'')+
+  var html='<h2>'+(isNew?'Add a vial':'Edit vial')+'</h2>'+
   '<div class="field"><label for="vName" id="vNameLbl">Name</label><input id="vName" value="'+esc(v.name||'')+'" placeholder="Peptide name" autocomplete="off"><div class="qc names" id="nameChips"></div></div>'+
   '<div class="field" id="bdField"><label>What is in the vial</label><div class="qc names" id="bdTog"></div><div id="bdBox"></div><datalist id="pepNames"></datalist></div>'+
   '<div class="field" id="vUnitField"><label>Vial strength is measured in</label><div class="qc names" id="vUnitTog"><button type="button" data-vu="mg" aria-pressed="'+(!isIU(v))+'">mg (most peptides, GLP-1)</button><button type="button" data-vu="iu" aria-pressed="'+isIU(v)+'">IU (HGH and similar)</button></div></div>'+
@@ -1209,10 +1209,11 @@ function vialForm(v){
   '<div class="field"><label for="vSrc">Source</label><input id="vSrc" value="'+esc(v.source||'')+'" autocomplete="off"></div></div>'+
   '<div class="grid2"><div class="field"><label for="vCost">Cost per vial ('+esc(curSym())+')</label><input id="vCost" type="number" inputmode="decimal" step="any" value="'+esc(v.cost||'')+'"></div>'+
   '<div class="field"><label for="vStore">Storage</label><select id="vStore">'+['','Fridge','Freezer','Room temp'].map(function(o){return '<option value="'+o+'"'+(v.storage===o?' selected':'')+'>'+(o||'Not set')+'</option>'}).join('')+'</select></div></div>'+
+  '<div class="field"><label for="vTest">Testing cost for this lot, total ('+esc(curSym())+')</label><input id="vTest" type="number" inputmode="decimal" step="any" min="0" value="'+esc(lotTest(v)||'')+'" placeholder="Optional, e.g. lab test fees"><div class="hint" id="vTestHint">'+testHint(v)+'</div></div>'+
   '<div class="field"><label for="vNotes">Notes</label><textarea id="vNotes">'+esc(v.notes||'')+'</textarea></div>';
   if(st&&st.ds.length){
     html+='<div class="stat"><div><span class="lbl">Doses logged</span><b>'+st.ds.length+'</b></div><div><span class="lbl">Used</span><b>'+fa(st.used,isIU(v))+'</b></div>'+
-    (v.cost>0&&st.used>0?'<div><span class="lbl">Cost / '+(isIU(v)?'IU':'mg')+' used</span><b>'+money(v.cost/(st.total/mult(v)))+'</b></div>':'')+'</div>';
+    ((v.cost||0)+testShare(v)>0&&st.used>0?'<div><span class="lbl">Cost / '+(isIU(v)?'IU':'mg')+' used'+(testShare(v)>0?', incl. testing':'')+'</span><b>'+money(((v.cost||0)+testShare(v))/(st.total/mult(v)))+'</b></div>':'')+'</div>';
   }
   html+='<div class="sticky-actions"><div class="warnline err" id="vErr" role="alert" hidden></div><div class="row"><button class="btn primary" id="vSave" style="flex:1">'+(isNew?'Add vial':'Save')+'</button><button class="btn ghost" id="vCancel">Cancel</button></div></div>';
   if(!isNew){
@@ -1306,11 +1307,13 @@ function openVial(id){
       if($('#vCount')&&!(wantN>=1)){vErr('Vials in stock must be at least 1. Use Delete to remove it.','#vCount');return}
       var o=v||{id:uid(),created:Date.now()};
       o.name=name;o.mg=mg;o.unit=(!cleanParts&&vfUnit==='iu')?'iu':'';if(cleanParts)o.parts=cleanParts;else delete o.parts;o.bac=ml>0?ml:null;o.mixed=ml>0?($('#vMixed').value||dayKey(Date.now())):'';o.days=parseInt($('#vDays').value,10)||28;
-      pinUnits();o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=num($('#vCost').value)||0;o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
+      pinUnits();o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=num($('#vCost').value)||0;var tcv=Math.max(0,num($('#vTest').value)||0);o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
       if(v&&mem.length>1&&!(o.bac>0)){mem.forEach(function(m){if(m!==o){m.name=o.name;m.mg=o.mg;m.unit=o.unit;if(o.parts)m.parts=o.parts.map(function(q){return {name:q.name,mg:q.mg}});else delete m.parts;m.lot=o.lot;m.source=o.source;m.cost=o.cost;m.storage=o.storage;m.notes=o.notes;m.days=o.days}})}
+      var tcPrev=lotTest(o);
       var resize=(v&&mem.length&&!(o.bac>0)&&isFinite(wantN)&&wantN!==mem.length)?wantN:null;
       var made=1;
       if(!v){var q=Math.max(1,Math.min(50,parseInt(($('#vQty')||{}).value,10)||1));made=q;for(var qi=1;qi<q;qi++){S.vials.unshift(Object.assign({},o,{id:uid(),bac:null,waterId:'',mixed:'',pen:false,penColor:''}))}S.vials.unshift(o)}
+      setLotTest(o,tcv,tcPrev);
       // keep dose names in sync
       S.doses.forEach(function(d){if(d.vialId===o.id){d.name=o.name;if(d.parts&&isBlend(o)){var sp2=splitDose(o,d.mcg);if(sp2)d.parts=sp2}}});
       var months={};S.doses.forEach(function(d){if(d.vialId===o.id)months[monthOf(d.ts)]=1});
@@ -1410,10 +1413,20 @@ function openDose(id){
 }
 
 /* ---------- MORE tab ---------- */
+/* Lot testing: one total per lot (same name, source and lot), stored on each vial in it and split evenly. A vial with no lot is its own lot. */
+function lotKey(v){var l=(v.lot||'').trim().toLowerCase();return l?'L|'+(v.name||'').trim().toLowerCase()+'|'+(v.source||'').trim().toLowerCase()+'|'+l:'V|'+v.id}
+function lotMates(v){var k=lotKey(v);return S.vials.filter(function(x){return lotKey(x)===k})}
+function lotTest(v){var m=0;lotMates(v).forEach(function(x){if(x.testCost>m)m=x.testCost});return m}
+function testShare(v){var t=lotTest(v);if(!(t>0))return 0;return t/Math.max(1,lotMates(v).length)}
+function setLotTest(o,t,prev){var mates=lotMates(o);if(t>0||prev>0||o.testCost>0)mates.forEach(function(x){if(t>0)x.testCost=t;else delete x.testCost})}
+function testHint(v){var n=v&&v.id?lotMates(v).length:1;var t=v&&v.id?lotTest(v):0;
+  if(!(v&&v.lot))return 'Fill in Lot / batch to split this across every vial from the same lot. Without a lot it counts for this vial only.';
+  return 'Split evenly across the '+n+(n===1?' vial':' vials')+' in lot '+esc(v.lot)+(t>0?': '+money(t/n)+' each.':'.')+' Tracked separately from vial cost in More → Spending.'}
 function money(x){x=x||0;try{return x.toLocaleString(undefined,{style:'currency',currency:cur()})}catch(e){return curSym()+x.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}}
 function renderSpend(){
-  var by=byVial();var testUsed=0,sealed=0,sealedN=0,mixed=0,mixedN=0,leftDone=0,purchased=0,used=0,anyCost=false;var src={},mon={};
+  var by=byVial();var labTest=0,labLots={},testUsed=0,sealed=0,sealedN=0,mixed=0,mixedN=0,leftDone=0,purchased=0,used=0,anyCost=false;var src={},mon={};
   S.vials.forEach(function(v){
+    var lk=lotKey(v);if(v.testCost>0&&!labLots[lk]){labLots[lk]=1;labTest+=v.testCost;anyCost=true}
     var c=v.cost||0;if(c>0)anyCost=true;purchased+=c;var st=stats(v,by);
     var uf=st.total>0?Math.min(1,st.used/st.total):0;var k=kind(v);
     var nm=v.source||'No source';var o=src[nm]||(src[nm]={onHand:0,used:0,n:0});o.n++;
@@ -1425,8 +1438,9 @@ function renderSpend(){
     if(st.total>0&&c>0)st.ds.forEach(function(d){var m=monthOf(d.ts);mon[m]=(mon[m]||0)+c*d.mcg/st.total});
   });
   var onHand=sealed+mixed;
-  $('#spendStat').innerHTML='<div><span class="lbl">On hand</span><b>'+money(onHand)+'</b></div><div><span class="lbl">Used so far</span><b>'+money(used)+'</b></div><div><span class="lbl">Total bought</span><b>'+money(purchased)+'</b></div>';
+  $('#spendStat').innerHTML='<div><span class="lbl">On hand</span><b>'+money(onHand)+'</b></div><div><span class="lbl">Used so far</span><b>'+money(used)+'</b></div><div><span class="lbl">Total bought</span><b>'+money(purchased)+'</b></div>'+(labTest>0?'<div><span class="lbl">Lab testing</span><b>'+money(labTest)+'</b></div><div><span class="lbl">Vials + testing</span><b>'+money(purchased+labTest)+'</b></div>':'');
   $('#spendSub').innerHTML=anyCost?'On hand = <b>'+money(sealed)+'</b> sealed ('+sealedN+(sealedN===1?' vial':' vials')+') + <b>'+money(mixed)+'</b> left in mixed ('+mixedN+')'+(leftDone>0.005?'. <b>'+money(leftDone)+'</b> was left in finished vials.':'.')+' Used is each dose priced by its share of the vial.'+(testUsed>0.005?' Includes <b>'+money(testUsed)+'</b> for vials used in testing or discarded.':''):'Add a cost per vial when you add or edit a vial to start tracking spending.';
+  var nl=Object.keys(labLots).length;if(labTest>0)$('#spendSub').innerHTML+='<br>Lab testing: <b>'+money(labTest)+'</b> across '+nl+(nl===1?' lot':' lots')+', split evenly over the vials in each lot. Shown separately from vial cost above.';
   var wBought=0,wN=0;S.water.forEach(function(b){wBought+=b.cost||0;wN++});
   if(wBought>0)$('#spendSub').innerHTML+='<br>BAC water bought: <b>'+money(wBought)+'</b> ('+wN+(wN===1?' bottle':' bottles')+'), not included above.';
   // monthly chart, last 12 months
