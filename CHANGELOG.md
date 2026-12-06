@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.19.2
+- Vials: extra space at the bottom of the list so you can scroll the last vial (and its Mix button) above the Add vial button.
+
 ## 1.19.1
 - Add a vial: BAC water bottle now starts at Not tracked. It picks your open bottle only once you enter water added (mL), unless you chose a bottle yourself.
 
