@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.13.1
+- Cloudflare Turnstile human check switched on for sign in, create account, password reset and resend.
 ## 1.13
 - Privacy policy page (privacy.html), linked from the account sheets and the About card.
 - Ready for Cloudflare Turnstile: sign in, create account, password reset and resend show a quick human check once a site key is set.
