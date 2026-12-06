@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.14.1
+- Add to my calendar now opens Apple Calendar's Add All screen on iPhone (Safari, Brave and others). The site serves the reminder file from a real web address instead of an in-page link iPhones block. Nothing is stored.
 ## 1.14
 - Add reminders to my calendar (Plan → Schedules): creates repeating events with an alert for chosen schedules, in Apple, Google, Samsung or Outlook calendars. Choose alert time and whether the peptide name shows.
 ## 1.13.3

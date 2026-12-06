@@ -358,7 +358,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.14';
+var APP_VERSION='1.14.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1664,7 +1664,8 @@ function openCalExport(){
       var ics=buildICS(list,st);var name='peptide-ledger-reminders.ics';
       var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
       try{
-        if(ios){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)}
+        var b64=btoa(unescape(encodeURIComponent(ics))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+        if(ios&&b64.length<=16000){location.href=location.origin+'/ics?d='+b64}
         else{var blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500)}
         toast(list.length===1?'Reminder file ready':list.length+' reminders ready');
       }catch(x){var er2=$('#ceErr');er2.textContent='Could not create the calendar file here.';er2.hidden=false}
