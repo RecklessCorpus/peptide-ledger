@@ -370,7 +370,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.18';
+var APP_VERSION='1.18.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1210,9 +1210,9 @@ function vialForm(v){
   '<div class="field"><label for="vDays">Discard after (days)</label><input id="vDays" type="number" inputmode="numeric" min="1" value="'+esc(v.days||28)+'"></div></div>'+
   '<div class="grid2"><div class="field"><label for="vLot">Lot / batch</label><input id="vLot" value="'+esc(v.lot||'')+'" autocomplete="off"></div>'+
   '<div class="field"><label for="vSrc">Source</label><input id="vSrc" value="'+esc(v.source||'')+'" autocomplete="off"></div></div>'+
+  '<div class="field"><label for="vStore">Storage</label><select id="vStore">'+['','Fridge','Freezer','Room temp'].map(function(o){return '<option value="'+o+'"'+(v.storage===o?' selected':'')+'>'+(o||'Not set')+'</option>'}).join('')+'</select></div>'+
   '<div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="vCost" id="vCostL">Cost ('+esc(curSym())+')</label><div class="seg" role="group" aria-label="Cost is for" id="cMode"></div></div><input id="vCost" type="number" inputmode="decimal" step="any" value="'+esc(v.cost?+(+v.cost).toFixed(4):'')+'"><div class="hint" id="vCostHint"></div></div>'+
-  '<div class="grid2">'+
-  '<div class="field"><label for="vStore">Storage</label><select id="vStore">'+['','Fridge','Freezer','Room temp'].map(function(o){return '<option value="'+o+'"'+(v.storage===o?' selected':'')+'>'+(o||'Not set')+'</option>'}).join('')+'</select></div></div>'+
+  
   '<div class="field"><label for="vTest">Testing cost for this lot, total ('+esc(curSym())+')</label><input id="vTest" type="number" inputmode="decimal" step="any" min="0" value="'+esc(lotTest(v)||'')+'" placeholder="Optional, e.g. lab test fees"><div class="hint" id="vTestHint">'+testHint(v)+'</div></div>'+
   '<div class="field"><label for="vNotes">Notes</label><textarea id="vNotes">'+esc(v.notes||'')+'</textarea></div>';
   if(st&&st.ds.length){

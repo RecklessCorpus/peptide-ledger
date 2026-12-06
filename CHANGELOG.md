@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.18.1
+- Vial form: Storage moved above Cost so the vial cost and lot testing cost sit together.
+
 ## 1.18
 - Add a vial: count by Vials or Kits. Kits asks for the number of kits and vials per kit (default 10) and adds that many sealed vials (up to 100 at once).
 - Vial cost can be entered Per vial, Per kit or as a Total (Whole lot when editing). The app shows the per-vial price and saves the cost per vial, so spending and older data work the same.
