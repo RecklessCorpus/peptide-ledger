@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.14
+- Add reminders to my calendar (Plan → Schedules): creates repeating events with an alert for chosen schedules, in Apple, Google, Samsung or Outlook calendars. Choose alert time and whether the peptide name shows.
 ## 1.13.3
 - BETA tag next to the version in the header and the About card, with a line asking testers to report issues on GitHub. One switch (IS_BETA) removes it at launch.
 ## 1.13.2

@@ -358,7 +358,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.13.3';
+var APP_VERSION='1.14';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1587,6 +1587,7 @@ function renderPlan(){
     h+=S.schedules.length?'<div class="card list" style="padding:4px 16px">'+S.schedules.map(function(x){return '<button class="item" data-ss="'+esc(x.id)+'"><span class="l"><b>'+esc(x.name)+(x.example?' <span class="chip acc">Example</span>':'')+'</b><span class="muted small">'+fa(x.mcg,x.u==='iu')+' · '+esc(daysLabel(x.days))+' · '+t12(x.time)+'</span></span><span class="r">'+(x.active===false?'<span class="chip">Paused</span>':'')+'</span></button>'}).join('')+'</div>'
       :'<div class="card empty"><h3>No schedules yet</h3><p class="small">Set up a repeating dose with the days and time. It shows up as due on the home page and fills in the calendar.</p></div>';
     h+='<button class="btn primary block" data-ss="new">+ Add schedule</button>';
+    if(S.schedules.some(function(x){return x.active!==false}))h+='<button class="btn block" id="calBtn">Add reminders to my calendar</button>';
   }else{
     var b0=new Date();b0.setDate(1);b0.setMonth(b0.getMonth()+calOff);var y=b0.getFullYear(),m=b0.getMonth();
     var lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
@@ -1607,6 +1608,68 @@ function renderPlan(){
       (!sd.length&&!dl.length?'<div class="muted small">'+(isFut?'Nothing planned.':'Nothing scheduled or logged.')+'</div>':'')+'</div>';
   }
   box.innerHTML=h;
+}
+/* ---------- calendar export (.ics) ---------- */
+var ICS_DAYS=['SU','MO','TU','WE','TH','FR','SA'];
+function icsEsc(t){return String(t==null?'':t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function icsFold(line){var out=[],cur='',n=0;for(var ch of line){var b=unescape(encodeURIComponent(ch)).length;if(n+b>73){out.push(cur);cur=' '+ch;n=1+b}else{cur+=ch;n+=b}}out.push(cur);return out.join('\r\n')}
+function icsLocal(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'}
+function icsUTC(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')}
+function firstOccurrence(x){
+  var st=new Date((x.start||dayKey(Date.now()))+'T'+(x.time||'08:00')+':00');if(isNaN(st))st=new Date();
+  var today=new Date();today.setHours(0,0,0,0);if(st<today){var t=x.time||'08:00';st=new Date(dayKey(Date.now())+'T'+t+':00')}
+  for(var i=0;i<7;i++){if((x.days||[]).indexOf(st.getDay())>=0)return st;st.setDate(st.getDate()+1)}
+  return st;
+}
+function buildICS(list,o){
+  var now=icsUTC(new Date());var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Peptide Ledger//Dose reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Peptide Ledger doses'];
+  list.forEach(function(x){
+    var dose=fa(x.mcg,x.u==='iu')+(x.clicks>0?' ('+fmt(x.clicks,0)+(x.clicks===1?' click':' clicks')+')':'');
+    var title=o.named?x.name+' · '+dose:'Scheduled dose';
+    var desc=(o.named?x.name+' · '+dose+(x.note?'\n'+x.note:'')+'\n':'')+'Log it in Peptide Ledger: '+location.origin+'/';
+    var days=(x.days||[]).slice().sort().map(function(d){return ICS_DAYS[d]}).join(',');
+    L.push('BEGIN:VEVENT','UID:'+x.id+'@peptideledger','DTSTAMP:'+now,'DTSTART:'+icsLocal(firstOccurrence(x)),'DURATION:PT10M',
+      (x.days||[]).length===7?'RRULE:FREQ=DAILY':'RRULE:FREQ=WEEKLY;BYDAY='+days,
+      'SUMMARY:'+icsEsc(title),'DESCRIPTION:'+icsEsc(desc),'URL:'+location.origin+'/','TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:-PT'+o.before+'M','END:VALARM','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n')+'\r\n';
+}
+function openCalExport(){
+  var act=S.schedules.filter(function(x){return x.active!==false});
+  if(!act.length){toast('Add a schedule first');return}
+  var st={sel:act.map(function(x){return x.id}),named:true,before:0};
+  openSheet('<h2>Add reminders to your calendar</h2><p class="small">Creates repeating events with an alert at dose time in your phone\'s own calendar. Works offline and needs no account.</p>'+
+   '<div><div class="lbl">Schedules</div><div class="list" id="ceList"></div></div>'+
+   '<div class="field"><label>Alert</label><div class="seg" id="ceBefore" role="group" aria-label="Alert time"></div></div>'+
+   '<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ceNamed" checked> Show peptide name and dose in the reminder</label>'+
+   '<p class="hint" id="ceHint"></p>'+
+   '<div class="warnline err" id="ceErr" role="alert" hidden></div>'+
+   '<button class="btn primary block" id="ceGo">Add to my calendar</button>'+
+   '<p class="hint"><b>iPhone:</b> tap Add All when Calendar opens. <b>Android:</b> open the downloaded file with your calendar app. <b>Google Calendar on a computer:</b> Settings → Import. If you change a schedule later, remove the old events and add it again.</p>'+
+   '<button class="btn ghost block" id="ceClose">Close</button>',function(root){
+    var paint=function(){
+      $('#ceList').innerHTML=act.map(function(x){return '<label class="item" style="cursor:pointer"><span class="l"><b>'+esc(x.name)+'</b><span class="muted small">'+fa(x.mcg,x.u==='iu')+' · '+esc(daysLabel(x.days))+' · '+t12(x.time)+'</span></span><span class="r"><input type="checkbox" data-ce="'+esc(x.id)+'"'+(st.sel.indexOf(x.id)>=0?' checked':'')+' aria-label="Include '+esc(x.name)+'"></span></label>'}).join('');
+      $('#ceBefore').innerHTML=[[0,'At dose time'],[10,'10 min early'],[30,'30 min early']].map(function(r){return '<button type="button" data-cb="'+r[0]+'" aria-pressed="'+(st.before===r[0])+'">'+r[1]+'</button>'}).join('');
+      $('#ceHint').textContent=st.named?'Reminders will read like: '+(act[0].name)+' · '+fa(act[0].mcg,act[0].u==='iu')+'. Anyone who sees your lock screen can read them.':'Reminders will just say "Scheduled dose".';
+    };
+    paint();
+    root.addEventListener('change',function(e){var t=e.target;if(t.dataset.ce){var i=st.sel.indexOf(t.dataset.ce);if(t.checked&&i<0)st.sel.push(t.dataset.ce);if(!t.checked&&i>=0)st.sel.splice(i,1)}else if(t.id==='ceNamed'){st.named=t.checked;paint()}});
+    root.addEventListener('click',function(e){var b=e.target.closest('button[data-cb]');if(b){st.before=+b.dataset.cb;paint()}});
+    $('#ceClose').onclick=closeSheet;
+    $('#ceGo').onclick=function(){
+      var list=act.filter(function(x){return st.sel.indexOf(x.id)>=0});
+      if(!list.length){var er=$('#ceErr');er.textContent='Pick at least one schedule.';er.hidden=false;return}
+      var ics=buildICS(list,st);var name='peptide-ledger-reminders.ics';
+      var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      try{
+        if(ios){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)}
+        else{var blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500)}
+        toast(list.length===1?'Reminder file ready':list.length+' reminders ready');
+      }catch(x){var er2=$('#ceErr');er2.textContent='Could not create the calendar file here.';er2.hidden=false}
+    };
+  });
 }
 function openSched(id){
   var x=id&&id!=='new'?S.schedules.filter(function(q){return q.id===id})[0]:null;var isNew=!x;
@@ -1816,6 +1879,7 @@ document.addEventListener('click',function(e){
   else if(id==='emptyDemo'||id==='vDemo'||id==='dDemo'||id==='pDemo')loadDemo();
   else if(id==='dClearDemo')clearDemo();
   else if(id==='hMore'){prefs.histN+=150;renderHistory()}
+  else if(id==='calBtn')openCalExport();
 });
 $('#lVial').addEventListener('change',function(){prefillAmount(true);updateDraw();updateSiteHint()});
 $('#lAmt').addEventListener('input',function(){this.dataset.touched='1';updateDraw()});
