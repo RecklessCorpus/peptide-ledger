@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.14.2
+- Fixed: Pause and Delete on a saved schedule (and other buttons below the Save bar) were partly hidden behind the Save bar.
+- Install instructions on More now include Windows and Mac computers (Edge or Chrome), with Microsoft's guide.
 ## 1.14.1
 - Add to my calendar now opens Apple Calendar's Add All screen on iPhone (Safari, Brave and others). The site serves the reminder file from a real web address instead of an in-page link iPhones block. Nothing is stored.
 ## 1.14

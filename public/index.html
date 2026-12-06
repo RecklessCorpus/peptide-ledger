@@ -152,7 +152,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 .vwrap{display:flex;flex-direction:column;gap:6px}
 .vwrap>.btn{width:100%}
 .kcmp{grid-template-columns:repeat(3,1fr)!important;gap:6px}.kcmp div{padding:5px 8px!important}.kcmp b{font-size:14px!important}.kcmp .lbl{font-size:10px}
-.sticky-actions{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-20px - env(safe-area-inset-bottom,0px));background:var(--surface);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:2;border-top:1px solid var(--line)}
+.sticky-actions{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));background:var(--surface);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:2;border-top:1px solid var(--line)}
 .warnline.err{background:var(--crit-soft);color:var(--crit);padding:8px 10px;border-radius:10px;font-size:14px}
 .qc button.sug{border-style:dashed;border-color:var(--accent)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
@@ -193,6 +193,8 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 .sheet h2{font-size:19px;font-weight:700}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:var(--shadow);max-width:90%}
 .hint{font-size:13px;color:var(--muted)}
+.sticky-actions:last-child{margin-bottom:calc(-20px - env(safe-area-inset-bottom,0px))}
+.sticky-actions:not(:last-child){padding-bottom:10px}
 .kc{display:flex;flex-direction:column;gap:5px}
 .kc label{font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--muted)}
 .kc input{min-height:42px;padding:8px 12px}
@@ -321,9 +323,10 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div id="wipeBox" class="row" style="flex-wrap:wrap"><button class="btn sm danger" id="dWipe">Erase all data…</button></div>
     </div>
     <div class="card">
-      <h2>Add to your home screen</h2>
+      <h2>Install as an app</h2>
       <p class="hint"><b>iPhone:</b> open this page in Safari, tap the Share button, then Add to Home Screen. <a href="https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios" target="_blank" rel="noopener" style="color:var(--accent)">Apple's guide</a></p>
       <p class="hint"><b>Android:</b> open it in Chrome, tap the menu, then Install app or Add to Home screen. <a href="https://support.google.com/chrome/answer/15085120?hl=en&amp;co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener" style="color:var(--accent)">Google's guide</a></p>
+      <p class="hint"><b>Windows or Mac computer:</b> open it in Microsoft Edge or Chrome and click the install icon at the right end of the address bar, then <b>Install</b>. In Edge you can also use … → More tools → Apps → Install this site as an app. <a href="https://support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge" target="_blank" rel="noopener" style="color:var(--accent)">Microsoft's guide</a></p>
     </div>
     <div class="card" id="disclaimerCard">
       <h2>Disclaimer</h2>
@@ -358,7 +361,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.14.1';
+var APP_VERSION='1.14.2';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
