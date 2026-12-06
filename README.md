@@ -13,8 +13,8 @@ Developed by **Kris, aka [RecklessCorpus](https://github.com/RecklessCorpus)**. 
 - Track vials, including blends with several ingredients in one vial, and the bacteriostatic water you mix them with.
 - Log doses in mcg, IU or syringe units, and see exactly where to draw on a U-100 syringe or how many clicks to dial on a pen.
 - Plan repeating doses, see what is due today and review a calendar of what you took.
-- Record weight, waist, mood, energy and side effects, and see trends.
-- Track spending per vial and per source.
+- Record weight, waist, mood, energy and side effects, and see trends. Use kg or lb and cm or in.
+- Track spending per vial and per source, in your own currency.
 - Optional free account to sync across devices. Without an account, everything stays in your browser.
 - Backup and restore, plus a CSV export of your doses.
 

@@ -305,6 +305,15 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div class="seg" role="group" aria-label="Pen size" id="penSeg"><button type="button" data-pc="60">60 clicks</button><button type="button" data-pc="80">80 clicks</button></div>
     </div>
     <div class="card">
+      <h2>Units and currency</h2>
+      <p class="hint">Used in check-ins and spending. Saved numbers are not changed, only how they show. Changing currency does not convert amounts.</p>
+      <div class="lbl">Weight</div>
+      <div class="seg" role="group" aria-label="Weight unit" id="wuSeg"><button type="button" data-wu="lb">lb</button><button type="button" data-wu="kg">kg</button></div>
+      <div class="lbl">Waist</div>
+      <div class="seg" role="group" aria-label="Waist unit" id="luSeg"><button type="button" data-lu="in">in</button><button type="button" data-lu="cm">cm</button></div>
+      <div class="field"><label for="curSel">Currency</label><select id="curSel"></select></div>
+    </div>
+    <div class="card">
       <h2>Backup</h2>
       <p class="hint" id="syncNote"></p>
       <div class="row" style="flex-wrap:wrap">
@@ -361,7 +370,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.15.2';
+var APP_VERSION='1.16';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -378,6 +387,27 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var uid=function(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5)};
 var pad=function(x){return (x<10?'0':'')+x};
 var num=function(v){var x=parseFloat(v);return isFinite(x)?x:NaN};
+/* Units and currency. Check-ins are stored as lb and in (so older data and backups stay valid); only display and input convert. */
+var LB_PER_KG=2.2046226218,CM_PER_IN=2.54;
+var IMPERIAL_REGIONS={US:1,LR:1,MM:1};
+var REGION_CUR={US:'USD',CA:'CAD',GB:'GBP',AU:'AUD',NZ:'NZD',CH:'CHF',LI:'CHF',SE:'SEK',NO:'NOK',DK:'DKK',PL:'PLN',CZ:'CZK',HU:'HUF',RO:'RON',BG:'BGN',MX:'MXN',BR:'BRL',AR:'ARS',CL:'CLP',CO:'COP',IN:'INR',ZA:'ZAR',SG:'SGD',HK:'HKD',JP:'JPY',KR:'KRW',CN:'CNY',TW:'TWD',TH:'THB',PH:'PHP',ID:'IDR',MY:'MYR',VN:'VND',TR:'TRY',IL:'ILS',AE:'AED',SA:'SAR',UA:'UAH',IS:'ISK',EG:'EGP',NG:'NGN',KE:'KES'};
+var EUR_REGIONS='AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK'.split(' ');
+var CURRENCIES=['USD','EUR','GBP','CAD','AUD','NZD','CHF','SEK','NOK','DKK','PLN','CZK','HUF','RON','MXN','BRL','ARS','CLP','COP','INR','ZAR','SGD','HKD','JPY','KRW','CNY','TWD','THB','PHP','IDR','MYR','VND','TRY','ILS','AED','SAR','UAH','ISK','EGP','NGN','KES'];
+function locRegion(){try{var l=(navigator.languages&&navigator.languages[0])||navigator.language||'en-US';var o=new Intl.Locale(l);return o.region||(o.maximize&&o.maximize().region)||'US'}catch(e){return 'US'}}
+function locCur(){var r=locRegion();return REGION_CUR[r]||(EUR_REGIONS.indexOf(r)>=0?'EUR':'USD')}
+function hasCost(){return S.vials.some(function(v){return v.cost>0})||S.water.some(function(b){return b.cost>0})}
+function wUnit(){var u=S.settings.wUnit;if(u==='lb'||u==='kg')return u;return S.checkins.length?'lb':(IMPERIAL_REGIONS[locRegion()]?'lb':'kg')}
+function lUnit(){var u=S.settings.lUnit;if(u==='in'||u==='cm')return u;return S.checkins.length?'in':(IMPERIAL_REGIONS[locRegion()]?'in':'cm')}
+function cur(){var c=S.settings.cur;if(typeof c==='string'&&/^[A-Z]{3}$/.test(c))return c;return hasCost()?'USD':locCur()}
+function pinUnits(){var ch=false;if(!S.settings.wUnit){S.settings.wUnit=wUnit();ch=true}if(!S.settings.lUnit){S.settings.lUnit=lUnit();ch=true}if(!S.settings.cur){S.settings.cur=cur();ch=true}return ch}
+function wShow(lb){return wUnit()==='kg'?lb/LB_PER_KG:lb}
+function wStore(v){return wUnit()==='kg'?v*LB_PER_KG:v}
+function lShow(i){return lUnit()==='cm'?i*CM_PER_IN:i}
+function lStore(v){return lUnit()==='cm'?v/CM_PER_IN:v}
+function r4(x){return +x.toFixed(4)}
+function inVal(x,dp){return String(+x.toFixed(dp))}
+function curSymFor(k){try{var p=new Intl.NumberFormat(undefined,{style:'currency',currency:k,currencyDisplay:'narrowSymbol'}).formatToParts(0);for(var i=0;i<p.length;i++)if(p[i].type==='currency')return p[i].value}catch(e){}return k}
+function curSym(){try{var p=new Intl.NumberFormat(undefined,{style:'currency',currency:cur(),currencyDisplay:'narrowSymbol'}).formatToParts(0);for(var i=0;i<p.length;i++)if(p[i].type==='currency')return p[i].value}catch(e){}return cur()}
 function fmt(x,dp){if(!isFinite(x))return '–';dp=dp==null?1:dp;var p=Math.pow(10,dp);return (Math.round(x*p)/p).toLocaleString(undefined,{maximumFractionDigits:dp})}
 function fmtMcg(m){return m>=1000?fmt(m/1000,2)+' mg':fmt(m,m<100?1:0)+' mcg'}
 var vfUnit='mg';
@@ -864,7 +894,7 @@ function prefillAmount(force){
   if(!force&&inp.dataset.touched==='1')return;
   if(st.ds.length){
     var last=st.ds[0];
-    inp.value=prefs.mode==='units'?fmt(last.units!=null?last.units:unitsFor(last.mcg,st.conc),2).replace(/,/g,''):String(+last.mcg.toFixed(2));
+    inp.value=prefs.mode==='units'?String(+(last.units!=null?last.units:unitsFor(last.mcg,st.conc)).toFixed(2)):String(+last.mcg.toFixed(2));
   }else inp.value='';
   inp.dataset.touched='0';
 }
@@ -1090,7 +1120,7 @@ function openWater(id){
   (isNew?'<div class="field"><label for="wQty">Bottles</label><input id="wQty" type="number" inputmode="numeric" min="1" max="50" value="1"><div class="hint">Extra bottles are added sealed.</div></div>':'')+
   (!isNew&&k==='sealed'?'<div class="field"><label for="wCount">Bottles in stock</label><input id="wCount" type="number" inputmode="numeric" min="1" value="'+mem.length+'"><div class="hint">Changes to size, source, lot and cost apply to all sealed bottles of this item.</div></div>':'')+
   '<div class="grid2"><div class="field"><label for="wSrc">Source</label><input id="wSrc" value="'+esc(b?b.source||'':'')+'" autocomplete="off"></div><div class="field"><label for="wLot">Lot</label><input id="wLot" value="'+esc(b?b.lot||'':'')+'" autocomplete="off"></div></div>'+
-  '<div class="grid2"><div class="field"><label for="wCost">Cost per bottle ($)</label><input id="wCost" type="number" inputmode="decimal" step="any" value="'+esc(b?b.cost||'':'')+'"></div><div class="field"><label for="wDays">Discard after opening (days)</label><input id="wDays" type="number" inputmode="numeric" min="1" value="'+esc(b?b.days||28:28)+'"></div></div>'+
+  '<div class="grid2"><div class="field"><label for="wCost">Cost per bottle ('+esc(curSym())+')</label><input id="wCost" type="number" inputmode="decimal" step="any" value="'+esc(b?b.cost||'':'')+'"></div><div class="field"><label for="wDays">Discard after opening (days)</label><input id="wDays" type="number" inputmode="numeric" min="1" value="'+esc(b?b.days||28:28)+'"></div></div>'+
   '<div class="field"><label for="wOpen">Opened on (leave blank if sealed)</label><input id="wOpen" type="date" value="'+esc(b?b.opened||'':'')+'"></div>'+
   (b&&b.opened?'<div class="field"><label for="wAdj">Other water used (mL)</label><input id="wAdj" type="number" inputmode="decimal" step="any" value="'+esc(b.adj||'')+'" placeholder="Water drawn that is not a vial"><div class="hint">Added on top of the vials below, for flushes, spills or earlier mixes.</div></div>':'')+
   '<div class="field"><label for="wNotes">Notes</label><textarea id="wNotes">'+esc(b?b.notes||'':'')+'</textarea></div>';
@@ -1109,7 +1139,7 @@ function openWater(id){
       var o=b||{id:uid(),created:Date.now(),adj:0};var opened=$('#wOpen').value||'';
       var qty=$('#wQty')?Math.max(1,Math.min(50,parseInt($('#wQty').value,10)||1)):1;
       if(isNew&&opened&&qty>1){err('Open bottles are added one at a time. Clear the opened date or set Bottles to 1.','#wQty');return}
-      o.ml=ml;o.source=$('#wSrc').value.trim();o.lot=$('#wLot').value.trim();o.cost=num($('#wCost').value)||0;o.days=parseInt($('#wDays').value,10)||28;o.opened=opened;o.notes=$('#wNotes').value.trim();
+      pinUnits();o.ml=ml;o.source=$('#wSrc').value.trim();o.lot=$('#wLot').value.trim();o.cost=num($('#wCost').value)||0;o.days=parseInt($('#wDays').value,10)||28;o.opened=opened;o.notes=$('#wNotes').value.trim();
       if($('#wAdj'))o.adj=num($('#wAdj').value)||0;
       if(b&&mem.length>1){mem.forEach(function(m){if(m!==o){m.ml=o.ml;m.source=o.source;m.lot=o.lot;m.cost=o.cost;m.days=o.days}})}
       var want=$('#wCount')?parseInt($('#wCount').value,10):NaN;
@@ -1177,12 +1207,12 @@ function vialForm(v){
   '<div class="field"><label for="vDays">Discard after (days)</label><input id="vDays" type="number" inputmode="numeric" min="1" value="'+esc(v.days||28)+'"></div></div>'+
   '<div class="grid2"><div class="field"><label for="vLot">Lot / batch</label><input id="vLot" value="'+esc(v.lot||'')+'" autocomplete="off"></div>'+
   '<div class="field"><label for="vSrc">Source</label><input id="vSrc" value="'+esc(v.source||'')+'" autocomplete="off"></div></div>'+
-  '<div class="grid2"><div class="field"><label for="vCost">Cost per vial ($)</label><input id="vCost" type="number" inputmode="decimal" step="any" value="'+esc(v.cost||'')+'"></div>'+
+  '<div class="grid2"><div class="field"><label for="vCost">Cost per vial ('+esc(curSym())+')</label><input id="vCost" type="number" inputmode="decimal" step="any" value="'+esc(v.cost||'')+'"></div>'+
   '<div class="field"><label for="vStore">Storage</label><select id="vStore">'+['','Fridge','Freezer','Room temp'].map(function(o){return '<option value="'+o+'"'+(v.storage===o?' selected':'')+'>'+(o||'Not set')+'</option>'}).join('')+'</select></div></div>'+
   '<div class="field"><label for="vNotes">Notes</label><textarea id="vNotes">'+esc(v.notes||'')+'</textarea></div>';
   if(st&&st.ds.length){
     html+='<div class="stat"><div><span class="lbl">Doses logged</span><b>'+st.ds.length+'</b></div><div><span class="lbl">Used</span><b>'+fa(st.used,isIU(v))+'</b></div>'+
-    (v.cost>0&&st.used>0?'<div><span class="lbl">Cost / '+(isIU(v)?'IU':'mg')+' used</span><b>$'+fmt(v.cost/(st.total/mult(v)),2)+'</b></div>':'')+'</div>';
+    (v.cost>0&&st.used>0?'<div><span class="lbl">Cost / '+(isIU(v)?'IU':'mg')+' used</span><b>'+money(v.cost/(st.total/mult(v)))+'</b></div>':'')+'</div>';
   }
   html+='<div class="sticky-actions"><div class="warnline err" id="vErr" role="alert" hidden></div><div class="row"><button class="btn primary" id="vSave" style="flex:1">'+(isNew?'Add vial':'Save')+'</button><button class="btn ghost" id="vCancel">Cancel</button></div></div>';
   if(!isNew){
@@ -1276,7 +1306,7 @@ function openVial(id){
       if($('#vCount')&&!(wantN>=1)){vErr('Vials in stock must be at least 1. Use Delete to remove it.','#vCount');return}
       var o=v||{id:uid(),created:Date.now()};
       o.name=name;o.mg=mg;o.unit=(!cleanParts&&vfUnit==='iu')?'iu':'';if(cleanParts)o.parts=cleanParts;else delete o.parts;o.bac=ml>0?ml:null;o.mixed=ml>0?($('#vMixed').value||dayKey(Date.now())):'';o.days=parseInt($('#vDays').value,10)||28;
-      o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=num($('#vCost').value)||0;o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
+      pinUnits();o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=num($('#vCost').value)||0;o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
       if(v&&mem.length>1&&!(o.bac>0)){mem.forEach(function(m){if(m!==o){m.name=o.name;m.mg=o.mg;m.unit=o.unit;if(o.parts)m.parts=o.parts.map(function(q){return {name:q.name,mg:q.mg}});else delete m.parts;m.lot=o.lot;m.source=o.source;m.cost=o.cost;m.storage=o.storage;m.notes=o.notes;m.days=o.days}})}
       var resize=(v&&mem.length&&!(o.bac>0)&&isFinite(wantN)&&wantN!==mem.length)?wantN:null;
       var made=1;
@@ -1380,7 +1410,7 @@ function openDose(id){
 }
 
 /* ---------- MORE tab ---------- */
-function money(x){return '$'+(x||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function money(x){x=x||0;try{return x.toLocaleString(undefined,{style:'currency',currency:cur()})}catch(e){return curSym()+x.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}}
 function renderSpend(){
   var by=byVial();var testUsed=0,sealed=0,sealedN=0,mixed=0,mixedN=0,leftDone=0,purchased=0,used=0,anyCost=false;var src={},mon={};
   S.vials.forEach(function(v){
@@ -1405,8 +1435,8 @@ function renderSpend(){
   if(!anyCost||used<=0){el.innerHTML='';}
   else{
     var top=niceMax(max);var W=320,H=130,L=40,B=18,T=8,cw=(W-L-4)/12,ch=H-B-T;
-    var svg='<div class="lbl" style="margin-bottom:4px">Used per month</div><svg class="chart" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Money used per month, last 12 months">';
-    [0,.5,1].forEach(function(q){var y=T+ch-q*ch;svg+='<line class="gl" x1="'+L+'" x2="'+(W-2)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-5)+'" y="'+(y+3)+'" text-anchor="end">$'+fmt(top*q,top<10?1:0)+'</text>'});
+    var svg='<div class="lbl" style="margin-bottom:4px">Used per month ('+esc(cur())+')</div><svg class="chart" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Money used per month, last 12 months">';
+    [0,.5,1].forEach(function(q){var y=T+ch-q*ch;svg+='<line class="gl" x1="'+L+'" x2="'+(W-2)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-5)+'" y="'+(y+3)+'" text-anchor="end">'+fmt(top*q,top<10?1:0)+'</text>'});
     keys.forEach(function(k,i){var v=mon[k]||0;var h=v>0?Math.max(2,v/top*ch):1.5;var x=L+i*cw+2;
       svg+='<rect class="'+(v>0?'bar-r':'bar-z')+'" x="'+x+'" y="'+(T+ch-h)+'" width="'+Math.max(1,cw-4)+'" height="'+h+'" rx="2"><title>'+k+': '+money(v)+'</title></rect>';
       var mm=new Date(+k.slice(0,4),+k.slice(5)-1,1);
@@ -1496,7 +1526,7 @@ function importData(text,replace){
   S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});S.doses.forEach(function(d){months[monthOf(d.ts)]=1});
   persist({vials:true,checkins:true,months:Object.keys(months)});renderAll();msg('Imported '+o.vials.length+' vials and '+o.doses.length+' doses.');
 }
-function loadDemo(){
+function loadDemo(){pinUnits();
   var now=new Date();var iso=function(daysAgo,h,m){var d=new Date();d.setDate(d.getDate()-daysAgo);d.setHours(h,m,0,0);return d.toISOString()};
   var a={id:uid(),name:'Sample peptide A',mg:5,bac:2,mixed:dayKey(Date.now()-9*864e5),days:28,lot:'EX-0001',source:'Example',cost:60,storage:'Fridge',notes:'Example data',example:true,created:Date.now()};
   var b={id:uid(),name:'Sample peptide B',mg:10,bac:2.5,mixed:dayKey(Date.now()-24*864e5),days:28,lot:'EX-0002',source:'Example',cost:95,storage:'Fridge',notes:'Example data',example:true,created:Date.now()};
@@ -1530,7 +1560,7 @@ function clearDemo(){
 /* ---------- PLAN ---------- */
 var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DORD=[1,2,3,4,5,6,0];
 var calOff=0,calSel=null;
-function t12(t){var h=parseInt(t.slice(0,2),10),m=t.slice(3,5);return ((h+11)%12+1)+':'+m+(h<12?' AM':' PM')}
+function t12(t){var h=parseInt(t.slice(0,2),10),m=parseInt(t.slice(3,5),10);if(!isFinite(h)||!isFinite(m))return t;return new Date(2000,0,1,h,m).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 function dowOf(k){return new Date(k+'T00:00:00').getDay()}
 function schedEnded(x){return !!(x.end&&x.end<dayKey(Date.now()))}
 function endLabel(x){return x.end?new Date(x.end+'T00:00:00').toLocaleDateString([], {month:'short',day:'numeric',year:x.end.slice(0,4)===String(new Date().getFullYear())?undefined:'numeric'}):''}
@@ -1769,16 +1799,16 @@ function renderProgress(){
   var box=$('#progBody');var cs=S.checkins;
   if(!cs.length){box.innerHTML='<div class="card empty"><h3>Start tracking progress</h3><p class="small">Log weight, waist, mood, energy and side effects to see trends next to your doses.</p><div class="row"><button class="btn primary" data-ci="new">Add check-in</button></div></div>';return}
   var now=Date.now(),D=864e5;
-  var wpts=cs.filter(function(c){return c.weight!=null}).map(function(c){return {t:new Date(c.ts).getTime(),v:c.weight}}).sort(function(a,b){return a.t-b.t});
+  var wpts=cs.filter(function(c){return c.weight!=null}).map(function(c){return {t:new Date(c.ts).getTime(),v:wShow(c.weight)}}).sort(function(a,b){return a.t-b.t});
   var w90=wpts.filter(function(p){return p.t>=now-90*D});
   var tiles='';
   if(wpts.length){var last=wpts[wpts.length-1],first=wpts[0];var ch=last.v-first.v;
-    tiles+='<div><span class="lbl">Latest weight</span><b>'+fmt(last.v,1)+' lb</b></div><div><span class="lbl">Change</span><b>'+(wpts.length>1?(ch>0?'+':'')+fmt(ch,1)+' lb':'–')+'</b></div>'}
+    tiles+='<div><span class="lbl">Latest weight</span><b>'+fmt(last.v,1)+' '+wUnit()+'</b></div><div><span class="lbl">Change</span><b>'+(wpts.length>1?(ch>0?'+':'')+fmt(ch,1)+' '+wUnit():'–')+'</b></div>'}
   var w7=cs.filter(function(c){return new Date(c.ts).getTime()>=now-7*D});
   var am=avg(w7.filter(function(c){return c.mood}).map(function(c){return c.mood})),ae=avg(w7.filter(function(c){return c.energy}).map(function(c){return c.energy}));
   tiles+='<div><span class="lbl">Mood, 7 days</span><b>'+(am==null?'–':fmt(am,1)+' / 5')+'</b></div><div><span class="lbl">Energy, 7 days</span><b>'+(ae==null?'–':fmt(ae,1)+' / 5')+'</b></div>';
   var h='<div class="card"><div class="stat">'+tiles+'</div></div>';
-  if(w90.length){h+='<div class="card"><h2>Weight</h2>'+lineChart([{pts:w90}],{t0:Math.min(w90[0].t,now-14*D),t1:now,label:'Weight over time',dp:1})+'<div class="hint">Last 90 days, in lb</div></div>'}
+  if(w90.length){h+='<div class="card"><h2>Weight</h2>'+lineChart([{pts:w90}],{t0:Math.min(w90[0].t,now-14*D),t1:now,label:'Weight over time',dp:1})+'<div class="hint">Last 90 days, in '+wUnit()+'</div></div>'}
   var m30=cs.filter(function(c){return new Date(c.ts).getTime()>=now-30*D});
   var mp=m30.filter(function(c){return c.mood}).map(function(c){return {t:new Date(c.ts).getTime(),v:c.mood}}).sort(function(a,b){return a.t-b.t});
   var ep=m30.filter(function(c){return c.energy}).map(function(c){return {t:new Date(c.ts).getTime(),v:c.energy}}).sort(function(a,b){return a.t-b.t});
@@ -1787,7 +1817,7 @@ function renderProgress(){
   var tk=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a]});
   if(tk.length)h+='<div class="card"><h2>Side effects, last 30 days</h2><div class="chips">'+tk.map(function(k){return '<span class="chip warn">'+esc(k)+' · '+tally[k]+'</span>'}).join('')+'</div></div>';
   h+='<div class="card list" style="padding:4px 16px"><div class="lbl" style="padding:12px 0 4px">Check-ins</div>'+cs.slice(0,40).map(function(c){
-    var bits=[];if(c.weight!=null)bits.push(fmt(c.weight,1)+' lb');if(c.waist!=null)bits.push(fmt(c.waist,1)+' in waist');if(c.mood)bits.push('Mood '+c.mood);if(c.energy)bits.push('Energy '+c.energy);
+    var bits=[];if(c.weight!=null)bits.push(fmt(wShow(c.weight),1)+' '+wUnit());if(c.waist!=null)bits.push(fmt(lShow(c.waist),1)+' '+lUnit()+' waist');if(c.mood)bits.push('Mood '+c.mood);if(c.energy)bits.push('Energy '+c.energy);
     return '<button class="item" data-ci="'+esc(c.id)+'"><span class="l"><b>'+new Date(c.ts).toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+(c.example?' <span class="chip acc">Example</span>':'')+'</b><span class="muted small">'+esc(bits.join(' · ')||'Note only')+((c.side||[]).length?' · '+esc(c.side.join(', ')):'')+'</span></span><span class="r muted">'+timeStr(c.ts)+'</span></button>'}).join('')+'</div>';
   box.innerHTML=h;
 }
@@ -1796,7 +1826,7 @@ function openCheckin(id){
   var st={mood:c?c.mood||0:0,energy:c?c.energy||0:0,side:c?(c.side||[]).slice():[]};
   openSheet('<h2>'+(isNew?'Add check-in':'Edit check-in')+'</h2>'+
    '<div class="field"><label for="kTime">When</label><input id="kTime" type="datetime-local" value="'+localInput(c?new Date(c.ts):new Date())+'"></div>'+
-   '<div class="grid2"><div class="field"><label for="kW">Weight (lb)</label><input id="kW" type="number" inputmode="decimal" step="any" value="'+esc(c&&c.weight!=null?c.weight:'')+'"></div><div class="field"><label for="kWaist">Waist (in)</label><input id="kWaist" type="number" inputmode="decimal" step="any" value="'+esc(c&&c.waist!=null?c.waist:'')+'"></div></div>'+
+   '<div class="grid2"><div class="field"><label for="kW">Weight ('+wUnit()+')</label><input id="kW" type="number" inputmode="decimal" step="any" value="'+esc(c&&c.weight!=null?inVal(wShow(c.weight),2):'')+'" data-init="'+esc(c&&c.weight!=null?inVal(wShow(c.weight),2):'')+'"></div><div class="field"><label for="kWaist">Waist ('+lUnit()+')</label><input id="kWaist" type="number" inputmode="decimal" step="any" value="'+esc(c&&c.waist!=null?inVal(lShow(c.waist),2):'')+'" data-init="'+esc(c&&c.waist!=null?inVal(lShow(c.waist),2):'')+'"></div></div>'+
    '<div class="field"><label>Mood (1 low, 5 high)</label><div class="qc" id="kMood"></div></div>'+
    '<div class="field"><label>Energy (1 low, 5 high)</label><div class="qc" id="kEnergy"></div></div>'+
    '<div class="field"><label>Side effects</label><div class="qc names" id="kSide"></div></div>'+
@@ -1822,12 +1852,12 @@ function openCheckin(id){
     var kErr=function(m){var e=$('#kErr');e.textContent=m;e.hidden=false};
     $('#kSave').onclick=function(){
       try{
-        var w=num($('#kW').value),wa=num($('#kWaist').value),note=$('#kNote').value.trim();
+        var pinned=pinUnits();var wEl=$('#kW'),waEl=$('#kWaist'),note=$('#kNote').value.trim();var w=(c&&c.weight!=null&&wEl.value===wEl.dataset.init)?c.weight:r4(wStore(num(wEl.value)));var wa=(c&&c.waist!=null&&waEl.value===waEl.dataset.init)?c.waist:r4(lStore(num(waEl.value)));
         if(!isFinite(w)&&!isFinite(wa)&&!st.mood&&!st.energy&&!st.side.length&&!note){kErr('Add at least one thing: weight, waist, mood, energy, a side effect or a note.');return}
         var t=new Date($('#kTime').value);if(isNaN(t))t=new Date();
         var o=c||{id:uid()};o.ts=t.toISOString();o.weight=isFinite(w)?w:null;o.waist=isFinite(wa)?wa:null;o.mood=st.mood||null;o.energy=st.energy||null;o.side=st.side.slice();o.note=note;
         if(!c)S.checkins.push(o);S.checkins.sort(function(a,b){return a.ts<b.ts?1:-1});
-        persist({checkins:true});closeSheet();toast(isNew?'Check-in added':'Saved');renderAll();
+        persist({checkins:true,vials:pinned});closeSheet();toast(isNew?'Check-in added':'Saved');renderAll();
       }catch(err){kErr('Could not save: '+(err&&err.message||err))}
     };
     if(c)$('#kDel').onclick=function(){
@@ -1844,6 +1874,8 @@ function renderAll(){
   renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
   var sy=synCap();$$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===sy))});
   $$('#penSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.pc===penCap()))});
+  $$('#wuSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.wu===wUnit()))});$$('#luSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lu===lUnit()))});
+  var cs=$('#curSel'),cc=cur();if(cs){var have=$$('#curSel option').some(function(o){return o.value===cc});if(!cs.options.length||!have){cs.innerHTML=(CURRENCIES.indexOf(cc)<0?[cc].concat(CURRENCIES):CURRENCIES).map(function(k){return '<option value="'+k+'">'+k+' · '+esc(curSymFor(k))+'</option>'}).join('')}cs.value=cc}
   $('#syncNote').textContent=base?'Your data is saved to your account and syncs across your devices. A backup copy is still a good idea.':'Your data is saved in this browser only. Copy a backup now and then, because clearing website data erases it. Sign in under Account and sync to keep it across devices.';
   if(!base)setSync('','This device');
 }
@@ -1855,7 +1887,7 @@ function showTab(t){
   window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
-  var el=e.target.closest('[data-tab],[data-vial],[data-dose],[data-vt],[data-sy],[data-dc],[data-qn],[data-qm],[data-qw],[data-qq],[data-mix],[data-mw],[data-sl],[data-tk],[data-pt],[data-cd],[data-cm],[data-ss],[data-ci],[data-st],[data-adj],[data-cnt],[data-wb],[data-wopen],[data-vu],[data-pc]');
+  var el=e.target.closest('[data-tab],[data-vial],[data-dose],[data-vt],[data-sy],[data-wu],[data-lu],[data-dc],[data-qn],[data-qm],[data-qw],[data-qq],[data-mix],[data-mw],[data-sl],[data-tk],[data-pt],[data-cd],[data-cm],[data-ss],[data-ci],[data-st],[data-adj],[data-cnt],[data-wb],[data-wopen],[data-vu],[data-pc]');
   if(el){
     if(el.dataset.tab)showTab(el.dataset.tab);
     else if(el.dataset.vial)openVial(el.dataset.vial);
@@ -1863,6 +1895,8 @@ document.addEventListener('click',function(e){
     else if(el.dataset.vt){prefs.vt=el.dataset.vt;savePrefs();renderVials()}
     else if(el.dataset.pc){S.settings.penClicks=+el.dataset.pc;persist({vials:true});renderAll()}
     else if(el.dataset.sy){S.settings.syringe=+el.dataset.sy;S.settings.syringeSet=true;persist({vials:true});renderAll()}
+    else if(el.dataset.wu){pinUnits();S.settings.wUnit=el.dataset.wu;persist({vials:true});renderAll()}
+    else if(el.dataset.lu){pinUnits();S.settings.lUnit=el.dataset.lu;persist({vials:true});renderAll()}
     else if(el.dataset.dc){var am=$('#lAmt');am.value=el.dataset.dc;am.dataset.touched='1';updateDraw()}
     else if(el.dataset.qn){$('#vName').value=el.dataset.qn;paintVialChips()}
     else if(el.dataset.qm){setVal('#vMg',el.dataset.qm)}
@@ -1909,6 +1943,7 @@ $('#sync').onclick=openAccount;$('#signinBtn').onclick=function(){openAuth('in',
 $('#acctBtn').onclick=openAccount;
 $('#bSave').onclick=function(){saveFile('peptide-ledger-'+dayKey(Date.now())+'.json',backupText())};
 $('#bCsv').onclick=function(){saveFile('peptide-ledger-doses-'+dayKey(Date.now())+'.csv',csvText())};
+$('#curSel').onchange=function(){pinUnits();S.settings.cur=this.value;persist({vials:true});renderAll()};
 $('#bFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('#bText').value=String(r.result);msg('File loaded. Choose Merge or Replace.')};r.readAsText(f)});
 $('#bMerge').onclick=function(){importData($('#bText').value,false)};
 $('#bReplace').onclick=function(){

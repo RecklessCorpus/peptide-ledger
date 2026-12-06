@@ -2,6 +2,12 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.16
+- Units and currency: More → Units and currency lets you choose kg or lb, cm or in, and your currency. New users start with the units and currency of their device region. Existing accounts and backups keep lb, in and $ until changed. Check-ins are still saved as lb and in and converted for display, so no saved numbers change. Currency changes the symbol and number format only; amounts are not converted.
+- Spending and cost-per-mg use the chosen currency format (for example €1.234,50 or ¥1,500). The chart title names the currency.
+- Fixed: on devices that use a comma as the decimal mark, the Log form's quick-fill for the last dose in units could drop the decimal (1,5 became 15).
+- Schedule times follow the device's 12 or 24 hour setting.
+
 ## 1.15.2
 - Invite links: opening a Supabase invite email now shows a "Welcome! Set your password" screen so invited testers can finish setting up their account.
 - Added a branded Invite user email template (supabase/email-templates/invite-user.html).
