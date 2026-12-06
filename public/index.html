@@ -361,7 +361,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.15.1';
+var APP_VERSION='1.15.2';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -560,12 +560,13 @@ async function initCloud(){
     var r=await sb.auth.getSession();
     var s=r&&r.data&&r.data.session;
     if(s&&s.user&&curUid!==s.user.id)startSync(s.user);
-    if(!link&&s&&lsGet('vial-ledger-pwreset-v1')==='1')setTimeout(function(){openNewPassword(true)},300);
+    var pwf=lsGet('vial-ledger-pwreset-v1');if(!link&&s&&(pwf==='1'||pwf==='invite'))setTimeout(function(){openNewPassword(pwf==='invite'?'invite':true)},300);
     if(!s)lsDel('vial-ledger-pwreset-v1');
     if(link){
       if(link.err)openSheet('<h2>That link did not work</h2><p class="small">'+esc(/expired|invalid/i.test(link.err)?'The link has expired or was already used. Links only work once and for a limited time.':link.err)+'</p><button class="btn primary block" id="lkNew">Send a new link</button><button class="btn ghost block" id="lkClose">Close</button>',function(){$('#lkNew').onclick=function(){openForgot('')};$('#lkClose').onclick=closeSheet});
       else if(link.type==='recovery'&&s)setTimeout(function(){openNewPassword(true)},300);
       else if(link.type==='recovery'&&!s)lsDel('vial-ledger-pwreset-v1');
+      else if(link.type==='invite'&&s)setTimeout(function(){openNewPassword('invite')},300);
       else if(link.type==='signup'&&s)toast('Email confirmed. You are signed in.');
     }
   }catch(e){}
@@ -628,15 +629,16 @@ function openForgot(em){
   },'tap');
 }
 function openNewPassword(fromLink){
-  openSheet('<h2>'+(fromLink?'Choose a new password':'Change password')+'</h2>'+
-   (fromLink?'<p class="small">You opened a password reset link. Pick a new password for <b>'+esc((user&&user.email)||'your account')+'</b>.</p>':'')+
+  var inv=fromLink==='invite';
+  openSheet('<h2>'+(inv?'Welcome! Set your password':fromLink?'Choose a new password':'Change password')+'</h2>'+
+   (inv?'<p class="small">You\'re in the Peptide Ledger beta. Pick a password for <b>'+esc((user&&user.email)||'your account')+'</b> so you can sign in on any device.</p>':fromLink?'<p class="small">You opened a password reset link. Pick a new password for <b>'+esc((user&&user.email)||'your account')+'</b>.</p>':'')+
    '<div class="field"><label for="npPw">New password</label><input id="npPw" type="password" autocomplete="new-password" placeholder="At least 10 characters"></div>'+
    '<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="npShow" style="width:20px;height:20px;min-height:0;padding:0;flex:none;margin:0"> Show password</label>'+
    '<ul class="small" id="npRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>'+
    '<div class="warnline err" id="npErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="npGo">Save new password</button>'+
    (fromLink?'<button class="btn ghost block" id="npOut">Sign out instead</button><p class="hint" style="text-align:center">Your old password stays the same if you sign out.</p>':'<button class="btn ghost block" id="npClose">Cancel</button>'),function(){
-    if(fromLink)lsSet('vial-ledger-pwreset-v1','1');
+    if(fromLink)lsSet('vial-ledger-pwreset-v1',inv?'invite':'1');
     var paint=function(){$('#npRules').innerHTML=pwRules($('#npPw').value).map(function(r){return '<li style="color:'+(r[1]?'var(--ok)':'var(--muted)')+'">'+(r[1]?'✓ ':'○ ')+r[0]+'</li>'}).join('')};
     paint();$('#npPw').addEventListener('input',paint);
     $('#npShow').onchange=function(){$('#npPw').type=this.checked?'text':'password'};
@@ -648,7 +650,7 @@ function openNewPassword(fromLink){
       var b=this;b.disabled=true;b.textContent='Saving…';var r;
       try{r=await sb.auth.updateUser({password:pw})}catch(x){r={error:x}}
       if(r.error){var m=(r.error.message||'');er.textContent=/different from the old|same/i.test(m)?'Choose a password you have not used before.':authErr(r.error);er.hidden=false;b.disabled=false;b.textContent='Save new password';return}
-      lsDel('vial-ledger-pwreset-v1');closeSheet();toast('Password updated');
+      lsDel('vial-ledger-pwreset-v1');closeSheet();toast(inv?'Password set. Welcome aboard!':'Password updated');
     };
   },fromLink?true:'tap');
 }

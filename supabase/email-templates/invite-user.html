@@ -1,0 +1,30 @@
+<!-- Supabase: Authentication > Emails > Templates > Invite user
+     Subject: You're invited to the Peptide Ledger beta -->
+<div style="margin:0;padding:24px 12px;background:#ECF0ED;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14201A">
+  <div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #D0D9D3;border-radius:14px;padding:28px 24px">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px"><tr>
+      <td style="padding:0 12px 0 0;vertical-align:middle"><img src="https://peptideledger.recklesscorpus.com/icon-192.png" width="44" height="44" alt="Peptide Ledger" style="display:block;border:0;border-radius:10px"></td>
+      <td style="vertical-align:middle"><div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;margin:0">Peptide Ledger</div><div style="font-size:13px;color:#58665F;margin:0">Vial, dose and schedule tracker</div></td>
+    </tr></table>
+
+    <h1 style="font-size:22px;line-height:1.3;margin:0 0 10px">You're invited to try Peptide Ledger</h1>
+    <p style="font-size:15px;line-height:1.5;margin:0 0 20px">Kris invited you to the Peptide Ledger beta with <b>{{ .Email }}</b>. Peptide Ledger is a free app for tracking vials, doses and schedules. Tap the button below to accept and set your password.</p>
+
+    <p style="margin:0 0 22px">
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#2F5BEA;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:13px 22px;border-radius:12px">Accept invite</a>
+    </p>
+
+    <div style="background:#ECF0ED;border-radius:10px;padding:14px 16px;margin:0 0 20px">
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#58665F;margin:0 0 8px">What happens next</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 4px">1. Tap <b>Accept invite</b> above. The app opens.</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 4px">2. Choose a password when the app asks. You're signed in.</div>
+      <div style="font-size:14px;line-height:1.5;margin:0">3. Add it to your home screen (More → Install as an app), then report bugs or ideas on GitHub Issues.</div>
+    </div>
+
+    <p style="font-size:13px;line-height:1.5;color:#58665F;margin:0 0 6px">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#2F5BEA;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:13px;line-height:1.5;color:#58665F;margin:0 0 20px">Not expecting this? You can ignore this email. No account is set up unless the link is used, and the link works only once.</p>
+
+    <hr style="border:0;border-top:1px solid #D0D9D3;margin:0 0 14px">
+    <p style="font-size:12px;line-height:1.5;color:#58665F;margin:0">Peptide Ledger is a free record-keeping tool. It is not medical advice.<br><a href="https://peptideledger.recklesscorpus.com" style="color:#2F5BEA">Open the app</a> · <a href="https://github.com/RecklessCorpus/peptide-ledger" style="color:#2F5BEA">GitHub</a></p>
+  </div>
+</div>

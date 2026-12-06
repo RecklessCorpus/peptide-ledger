@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.15.2
+- Invite links: opening a Supabase invite email now shows a "Welcome! Set your password" screen so invited testers can finish setting up their account.
+- Added a branded Invite user email template (supabase/email-templates/invite-user.html).
+
 ## 1.15.1
 - Calendar export: the schedule end date is now written in UTC, so Apple Calendar fills in "End Repeat" instead of showing Never.
 
