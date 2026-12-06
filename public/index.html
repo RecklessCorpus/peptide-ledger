@@ -233,6 +233,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
             <div class="seg" role="group" aria-label="Dose unit"><button type="button" id="mMcg" aria-pressed="true">mcg</button><button type="button" id="mUnits" aria-pressed="false">units</button></div></div>
           <input id="lAmt" type="number" inputmode="decimal" step="any" min="0" placeholder="0">
           <div class="qc" id="doseChips"></div>
+          <div id="blendBy"></div>
         </div>
         <div class="draw" id="draw"></div>
         <div class="wrap" style="gap:12px">
@@ -370,7 +371,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.18.1';
+var APP_VERSION='1.19';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -417,6 +418,10 @@ function uLbl(v){return isIU(v)?'IU':'mcg'}
 function isBlend(v){return !!v&&Array.isArray(v.parts)&&v.parts.length>1}
 function strLabel(v){if(isBlend(v))return v.parts.map(function(p){return fmt(p.mg,2)}).join(' + ')+' mg';return fmt(v.mg,2)+(isIU(v)?' IU':' mg')}
 function splitDose(v,mcg){if(!isBlend(v))return null;var tot=v.parts.reduce(function(a,p){return a+p.mg},0);if(!(tot>0))return null;return v.parts.map(function(p){return {name:p.name,mcg:+(mcg*p.mg/tot).toFixed(3)}})}
+/* Blend dose basis: doses are entered as one ingredient (default the first) or the whole blend (doseBy -1). Stored doses stay whole-blend mcg. */
+function blendBy(v){if(!isBlend(v))return -1;var i=v.doseBy==null?0:v.doseBy;return i>=0&&i<v.parts.length&&v.parts[i].mg>0?i:-1}
+function bf(v){var i=blendBy(v);if(i<0)return 1;var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return tot/v.parts[i].mg}
+function byName(v){var i=blendBy(v);return i<0?'':v.parts[i].name}
 function partsTxt(parts){return (parts||[]).map(function(p){return p.name+' '+fmtMcg(p.mcg)}).join(' · ')}
 function fa(x,iu){return iu?fmt(x,x<10?2:1)+' IU':fmtMcg(x)}
 function remTxt(v,st){return isIU(v)?fmt(st.rem,1)+' IU':fmt(st.rem/1000,2)+' mg'}
@@ -894,7 +899,7 @@ function prefillAmount(force){
   if(!force&&inp.dataset.touched==='1')return;
   if(st.ds.length){
     var last=st.ds[0];
-    inp.value=prefs.mode==='units'?String(+(last.units!=null?last.units:unitsFor(last.mcg,st.conc)).toFixed(2)):String(+last.mcg.toFixed(2));
+    inp.value=prefs.mode==='units'?String(+(last.units!=null?last.units:unitsFor(last.mcg,st.conc)).toFixed(2)):String(+(last.mcg/bf(v)).toFixed(2));
   }else inp.value='';
   inp.dataset.touched='0';
 }
@@ -904,7 +909,7 @@ function capFor(v){return isPenV(v)?penCap():synCap()}
 function renderDoseChips(){
   var box=$('#doseChips');var v=currentVial();if(!v){box.innerHTML='';return}
   var u=prefs.mode==='units';var vals=u?[5,10,15,20,25,30]:(isIU(v)?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000]);
-  if(!u){var rm=stats(v).rem;var fv=vals.filter(function(x){return x<=rm+1e-6});if(fv.length)vals=fv}var cur=num($('#lAmt').value);
+  if(!u){var rm=stats(v).rem/bf(v);var fv=vals.filter(function(x){return x<=rm+1e-6});if(fv.length)vals=fv}var cur=num($('#lAmt').value);
   box.innerHTML=vals.map(function(x){return '<button type="button" data-dc="'+x+'" aria-pressed="'+(cur===x)+'">'+(u?x+(isPenV(v)?' clicks':' u'):fa(x,isIU(v)))+'</button>'}).join('');
 }
 function updateDraw(){
@@ -912,14 +917,16 @@ function updateDraw(){
   $('#mUnits').textContent=isPenV(v)?'clicks':'units';
   if(!v){box.innerHTML='';return}
   var st=stats(v);var a=num($('#lAmt').value);var mcg,units;
-  if(prefs.mode==='units'){units=a;mcg=isFinite(a)?a*st.conc/100:NaN}else{mcg=a;units=unitsFor(a,st.conc)}
-  var UL=uLbl(v);$('#mMcg').textContent=UL;var info=(isBlend(v)?'<b>Blend</b> · ':'')+(v.pen?'<b>'+esc(penLabel(v))+'</b> · ':'')+fmt(st.conc,isIU(v)?1:0)+' '+UL+'/mL · 1 unit = '+fmt(st.conc/100,isIU(v)?3:2)+' '+UL+' · '+fmt(st.rem,isIU(v)?1:0)+' '+UL+' left';
+  var B=bf(v);if(prefs.mode==='units'){units=a;mcg=isFinite(a)?a*st.conc/100:NaN}else{mcg=a*B;units=unitsFor(mcg,st.conc)}
+  $('#mMcg').textContent=uLbl(v)+(byName(v)?' '+byName(v):'');
+  $('#blendBy').innerHTML=isBlend(v)?'<div class="row" style="gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="small muted">Dose by</span><div class="seg" role="group" aria-label="Dose by">'+v.parts.map(function(q,i){return '<button type="button" data-dby="'+i+'" aria-pressed="'+(blendBy(v)===i)+'">'+esc(q.name)+'</button>'}).join('')+'<button type="button" data-dby="-1" aria-pressed="'+(blendBy(v)<0)+'">Whole blend</button></div></div>':'';
+  var UL=uLbl(v);var info=(isBlend(v)?'<b>Blend</b> · '+v.parts.map(function(q){var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return esc(q.name)+' '+fmt(st.conc*q.mg/tot,0)+' '+UL+'/mL'}).join(' · ')+'<br>Total ':'')+(v.pen?'<b>'+esc(penLabel(v))+'</b> · ':'')+fmt(st.conc,isIU(v)?1:0)+' '+UL+'/mL · 1 unit = '+fmt(st.conc/100,isIU(v)?3:2)+' '+UL+' · '+fmt(st.rem,isIU(v)?1:0)+' '+UL+' left';
   $('#lVialInfo').innerHTML=info;
   var warn='';
   if(isFinite(units)&&units>cap)warn='<div class="warnline">That is more than '+dev(cap).hold+'.</div>';
-  else if(isFinite(mcg)&&mcg>st.rem+1e-6)warn='<div class="warnline">That is more than the '+fmt(st.rem,isIU(v)?1:0)+' '+UL+' left in this vial.</div>';
+  else if(isFinite(mcg)&&mcg>st.rem+1e-6)warn='<div class="warnline">That is more than the '+fmt(st.rem/B,isIU(v)?1:0)+' '+UL+(byName(v)?' of '+esc(byName(v)):'')+' left in this vial.</div>';
   var big=isFinite(units)&&a>0
-    ?'<div class="big"><span class="lbl">'+dev(cap).act+'</span><b>'+fmt(units,1)+'</b><span class="muted">'+dev(cap).w+'</span><span class="muted mono small">'+fmt(units/100,3)+' mL</span>'+(prefs.mode==='units'?'<span class="muted mono small">= '+fmt(mcg,isIU(v)?2:1)+' '+UL+'</span>':'')+'</div>'
+    ?'<div class="big"><span class="lbl">'+dev(cap).act+'</span><b>'+fmt(units,1)+'</b><span class="muted">'+dev(cap).w+'</span><span class="muted mono small">'+fmt(units/100,3)+' mL</span>'+(prefs.mode==='units'?'<span class="muted mono small">= '+fmt(mcg/B,isIU(v)?2:1)+' '+UL+(byName(v)?' '+esc(byName(v)):'')+'</span>':'')+'</div>'
     :'<div class="big"><span class="lbl">'+dev(cap).act+'</span><b class="muted">–</b><span class="muted">enter a dose</span></div>';
   var bl='';
   if(isBlend(v)&&isFinite(mcg)&&a>0){var sp=splitDose(v,mcg);bl='<div class="small" style="margin-top:10px"><span class="lbl">This dose contains</span>'+sp.map(function(q){return '<div class="row" style="justify-content:space-between"><span>'+esc(q.name)+'</span><span class="mono">'+fmtMcg(q.mcg)+'</span></div>'}).join('')+'</div>'}
@@ -928,7 +935,7 @@ function updateDraw(){
 function setMode(m){
   var v=currentVial();var st=v?stats(v):null;var a=num($('#lAmt').value);
   if(m!==prefs.mode&&st&&st.conc&&isFinite(a)){
-    $('#lAmt').value=String(m==='units'?+(a/st.conc*100).toFixed(2):+(a*st.conc/100).toFixed(2));
+    var B=bf(v);$('#lAmt').value=String(m==='units'?+(a*B/st.conc*100).toFixed(2):+(a*st.conc/100/B).toFixed(2));
   }
   prefs.mode=m;savePrefs();
   $('#mMcg').setAttribute('aria-pressed',m==='mcg');$('#mUnits').setAttribute('aria-pressed',m==='units');
@@ -955,7 +962,7 @@ function updateSiteHint(){
 function logDose(){
   var v=currentVial();if(!v)return;var st=stats(v);var a=num($('#lAmt').value);
   if(!(a>0)){toast('Enter a dose first');$('#lAmt').focus();return}
-  var mcg=prefs.mode==='units'?a*st.conc/100:a;var units=unitsFor(mcg,st.conc);
+  var mcg=prefs.mode==='units'?a*st.conc/100:a*bf(v);var units=unitsFor(mcg,st.conc);
   var t=$('#lTime').value?new Date($('#lTime').value):new Date();if(isNaN(t))t=new Date();
   var d={id:uid(),vialId:v.id,name:v.name,mcg:+mcg.toFixed(3),units:+units.toFixed(2),ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim()};if(isIU(v))d.u='iu';if(isPenV(v))d.pen=1;var sp0=splitDose(v,d.mcg);if(sp0)d.parts=sp0;
   S.doses.unshift(d);S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
@@ -1256,7 +1263,7 @@ function openVial(id){
   openSheet(vialForm(v),function(root){
     var prev=function(){
       var mg=num($('#vMg').value),ml=num($('#vBac').value);var el=$('#vPrev');
-      if(mg>0&&ml>0){var fi=vfUnit==='iu';var c=mg*(fi?1:1000)/ml;el.innerHTML='<div class="small"><b class="mono">'+fmt(c,fi?1:0)+' '+(fi?'IU':'mcg')+'/mL</b> <span class="muted">· 1 unit = '+fmt(c/100,fi?3:2)+' '+(fi?'IU':'mcg')+' · '+fmt(ml*100,0)+' units of liquid in the vial</span></div>'}
+      if(mg>0&&ml>0){var fi=vfUnit==='iu';var c=mg*(fi?1:1000)/ml;var bp=(typeof bd!=='undefined'&&bd&&bd.on)?bd.parts.filter(function(q){return num(q.mg)>0}):[];var bsum=bp.reduce(function(a,q){return a+num(q.mg)},0);el.innerHTML=(bp.length&&bsum>0?'<div class="small" style="margin-bottom:6px">'+bp.map(function(q){var cc=c*num(q.mg)/bsum;return '<div class="row" style="justify-content:space-between"><span>'+esc(q.name||'Ingredient')+'</span><span class="mono">'+fmt(cc,0)+' mcg/mL · '+fmt(cc/100,2)+' mcg/unit</span></div>'}).join('')+'</div>':'')+'<div class="small">'+(bp.length?'Total ':'')+'<b class="mono">'+fmt(c,fi?1:0)+' '+(fi?'IU':'mcg')+'/mL</b> <span class="muted">· 1 unit = '+fmt(c/100,fi?3:2)+' '+(fi?'IU':'mcg')+' · '+fmt(ml*100,0)+' units of liquid in the vial</span></div>'}
       else el.innerHTML='<div class="small muted">Enter the amount and the water to see the concentration.</div>';
       if(ml>0&&!$('#vMixed').value)$('#vMixed').value=dayKey(Date.now());
       paintVialChips();
@@ -1639,7 +1646,7 @@ function takeNow(id){
   if(itemStates(dayKey(Date.now())).filter(function(q){return q.item.id===x.id})[0].done)return;
   if((x.u==='iu')!==isIU(v)){toast('Schedule is in '+(x.u==='iu'?'IU':'mcg')+' but the vial is in '+uLbl(v)+'. Edit the schedule.');return}
   var st=stats(v,by);var sg=suggestSite(v.name);
-  var d={id:uid(),vialId:v.id,name:v.name,mcg:+x.mcg.toFixed(3),units:+unitsFor(x.mcg,st.conc).toFixed(2),ts:new Date().toISOString(),site:sg?sg.site:'',note:''};if(isIU(v))d.u='iu';var sp1=splitDose(v,d.mcg);if(sp1)d.parts=sp1;
+  var xm=x.mcg*bf(v);var d={id:uid(),vialId:v.id,name:v.name,mcg:+xm.toFixed(3),units:+unitsFor(xm,st.conc).toFixed(2),ts:new Date().toISOString(),site:sg?sg.site:'',note:''};if(isIU(v))d.u='iu';var sp1=splitDose(v,d.mcg);if(sp1)d.parts=sp1;
   S.doses.unshift(d);S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
   persist({months:[monthOf(d.ts)]});
   toast('Logged '+x.name+' · '+fa(d.mcg,d.u==='iu')+(x.clicks>0?' · '+fmt(x.clicks,0)+' clicks':' · '+fmt(d.units,1)+' units')+(d.site?' · '+d.site:''));
@@ -1929,7 +1936,7 @@ function showTab(t){
   window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
-  var el=e.target.closest('[data-tab],[data-vial],[data-dose],[data-vt],[data-sy],[data-wu],[data-lu],[data-dc],[data-qn],[data-qm],[data-qw],[data-qq],[data-mix],[data-mw],[data-sl],[data-tk],[data-pt],[data-cd],[data-cm],[data-ss],[data-ci],[data-st],[data-adj],[data-cnt],[data-wb],[data-wopen],[data-vu],[data-pc]');
+  var el=e.target.closest('[data-tab],[data-vial],[data-dose],[data-vt],[data-sy],[data-wu],[data-lu],[data-dby],[data-dc],[data-qn],[data-qm],[data-qw],[data-qq],[data-mix],[data-mw],[data-sl],[data-tk],[data-pt],[data-cd],[data-cm],[data-ss],[data-ci],[data-st],[data-adj],[data-cnt],[data-wb],[data-wopen],[data-vu],[data-pc]');
   if(el){
     if(el.dataset.tab)showTab(el.dataset.tab);
     else if(el.dataset.vial)openVial(el.dataset.vial);
@@ -1937,6 +1944,7 @@ document.addEventListener('click',function(e){
     else if(el.dataset.vt){prefs.vt=el.dataset.vt;savePrefs();renderVials()}
     else if(el.dataset.pc){S.settings.penClicks=+el.dataset.pc;persist({vials:true});renderAll()}
     else if(el.dataset.sy){S.settings.syringe=+el.dataset.sy;S.settings.syringeSet=true;persist({vials:true});renderAll()}
+    else if(el.dataset.dby!=null){var bv=currentVial();if(bv){var a0=num($('#lAmt').value),ob=bf(bv);bv.doseBy=+el.dataset.dby;if(isFinite(a0)&&prefs.mode!=='units')$('#lAmt').value=String(+(a0*ob/bf(bv)).toFixed(2));persist({vials:true});updateDraw()}}
     else if(el.dataset.wu){pinUnits();S.settings.wUnit=el.dataset.wu;persist({vials:true});renderAll()}
     else if(el.dataset.lu){pinUnits();S.settings.lUnit=el.dataset.lu;persist({vials:true});renderAll()}
     else if(el.dataset.dc){var am=$('#lAmt');am.value=el.dataset.dc;am.dataset.touched='1';updateDraw()}
