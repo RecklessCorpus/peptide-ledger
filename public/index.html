@@ -61,6 +61,7 @@ button{font:inherit;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .wrap .wrap{margin:0;max-width:none;width:100%}
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+.beta{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font:700 10px var(--font-body);letter-spacing:.06em;vertical-align:1px}
 .ver{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
 .brand h1{font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .brand span{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
@@ -357,7 +358,9 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.13.2';
+var APP_VERSION='1.13.3';
+// Beta tag: set to false at public launch to remove it everywhere.
+var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 // Cloudflare Turnstile site key (public). Empty = no human check. Turn on CAPTCHA in Supabase only after this is set and deployed.
@@ -1846,7 +1849,8 @@ $('#dWipe').onclick=function(){
     $('#wipeBox').innerHTML='<button class="btn sm danger" id="dWipe3">Erase all data…</button>';$('#dWipe3').onclick=function(){location.reload()};
   };
 };
-$('#ver').textContent='v'+APP_VERSION;$('#aboutVer').textContent='v'+APP_VERSION;
+var betaTag=IS_BETA?'<span class="beta">BETA</span>':'';$('#ver').innerHTML='v'+APP_VERSION+betaTag;$('#aboutVer').innerHTML='v'+APP_VERSION+betaTag;
+if(IS_BETA)$('#aboutVer').parentNode.insertAdjacentHTML('afterend','<p class="small">Peptide Ledger is in beta. Please report anything odd on <a href="https://github.com/RecklessCorpus/peptide-ledger/issues" target="_blank" rel="noopener" style="color:var(--accent)">GitHub Issues</a>.</p>');
 
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 window.addEventListener('pageshow',function(){window.scrollTo(0,0)});

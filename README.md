@@ -1,5 +1,7 @@
 # Peptide Ledger
 
+> **Beta:** Peptide Ledger is being tested by a small group before its public launch. Please report anything odd on [GitHub Issues](https://github.com/RecklessCorpus/peptide-ledger/issues).
+
 A free vial, dose and schedule tracker for peptides. It works on any phone or computer browser and can be added to your home screen like an app.
 
 **Use it:** https://peptideledger.recklesscorpus.com

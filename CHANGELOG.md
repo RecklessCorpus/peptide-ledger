@@ -2,6 +2,8 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.13.3
+- BETA tag next to the version in the header and the About card, with a line asking testers to report issues on GitHub. One switch (IS_BETA) removes it at launch.
 ## 1.13.2
 - Password reset: the Choose a new password screen can no longer be skipped after opening a reset link. You either save a new password or sign out (old password unchanged). It reopens if the app was closed mid-reset.
 - Checkboxes (Show password and others) now visibly tick in light and dark mode.
