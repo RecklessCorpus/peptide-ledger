@@ -390,7 +390,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.23.1';
+var APP_VERSION='1.24';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1305,11 +1305,14 @@ function vialForm(v){
    '<div id="qKitBox" hidden><div class="grid2"><div class="field"><label for="vKits">Kits</label><input id="vKits" type="number" inputmode="numeric" min="1" max="10" value="1"></div><div class="field"><label for="vKitSize">Vials per kit</label><input id="vKitSize" type="number" inputmode="numeric" min="1" max="100" value="10"></div></div></div>'+
    '<div class="hint" id="qHint">Extra vials are added sealed. Mix each one when you open it.</div></div>':'')+
   (!isNew&&kind(v)==='sealed'?'<div class="field"><label for="vCount">Vials in stock</label><div class="stepper" style="width:100%"><button type="button" class="btn" id="cMinus" aria-label="One fewer">−</button><input id="vCount" type="number" inputmode="numeric" min="1" value="'+groupMembers(v.id).length+'" style="text-align:center;flex:1"><button type="button" class="btn" id="cPlus" aria-label="One more">+</button></div><div class="hint" id="vCountHint">Changes to name, amount, lot, source and cost apply to all sealed vials of this item. Entering water mixes just 1 vial.</div></div>':'')+
+  (isNew?'<div class="field"><label>Adding it</label><div class="seg" role="group" aria-label="Adding it" id="mixMode"><button type="button" data-mm="seal" aria-pressed="true">Sealed, to store</button><button type="button" data-mm="mix" aria-pressed="false">Mixing it now</button></div></div>':'')+
+  '<div id="mixBox"'+(isNew?' hidden':'')+'>'+
   '<div class="field"><label for="vBac">Water added (mL)</label><input id="vBac" type="number" inputmode="decimal" step="any" value="'+esc(v.bac||'')+'" placeholder="Leave blank if not mixed yet"><div class="qc" id="waterChips"></div></div>'+
   '<div class="draw" id="vPrev" style="padding:10px 12px"></div>'+
   waterPickHtml('vW')+penHtml('vp')+
-  '<div class="grid2"><div class="field"><label for="vMixed">Mixed on</label><input id="vMixed" type="date" value="'+esc(v.mixed||'')+'"></div>'+
-  '<div class="field"><label for="vDays">Discard after (days)</label><input id="vDays" type="number" inputmode="numeric" min="1" value="'+esc(v.days||28)+'"></div></div>'+
+  '<div class="field"><label for="vMixed">Mixed on</label><input id="vMixed" type="date" value="'+esc(v.mixed||'')+'"></div></div>'+
+  '<div class="grid2"><div class="field"><label for="vOrd">Ordered / made on</label><input id="vOrd" type="date" value="'+esc(v.ordered||'')+'"></div>'+
+  '<div class="field"><label for="vDays">Discard after mixing (days)</label><input id="vDays" type="number" inputmode="numeric" min="1" value="'+esc(v.days||28)+'"></div></div>'+
   '<div class="grid2"><div class="field"><label for="vLot">Lot / batch</label><input id="vLot" value="'+esc(v.lot||'')+'" autocomplete="off"></div>'+
   '<div class="field"><label for="vSrc">Source</label><input id="vSrc" value="'+esc(v.source||'')+'" autocomplete="off"></div></div>'+
   '<div class="field"><label for="vStore">Storage</label><select id="vStore">'+['','Fridge','Freezer','Room temp'].map(function(o){return '<option value="'+o+'"'+(v.storage===o?' selected':'')+'>'+(o||'Not set')+'</option>'}).join('')+'</select></div>'+
@@ -1418,6 +1421,8 @@ function openVial(id){
       bd.parts=p[1].map(function(n,i){return {name:n,mg:p[2]?p[2][i]:(old[n.toLowerCase()]||'')}});bdPaint();
       var f=$$('#bdBox .bdN').filter(function(x){return !x.value})[0]||$$('#bdBox .bdM').filter(function(x){return !x.value})[0];if(f)f.focus()});
     bdPaint();
+    if($('#mixMode'))$('#mixMode').onclick=function(e){var b=e.target.closest('[data-mm]');if(!b)return;var mix=b.dataset.mm==='mix';$$('#mixMode button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});$('#mixBox').hidden=!mix;
+      if(!mix){$('#vBac').value='';$('#vBac').dispatchEvent(new Event('input'))}else setTimeout(function(){var f=$('#vBac');if(f)f.focus()},50);};
     var penSt={on:!!(v&&v.pen),color:(v&&v.penColor)||''};penBind('vp',penSt);
     var wOwn=(v&&v.waterId&&v.bac>0)?{id:v.waterId,ml:v.bac}:null;
     var wVis=function(){var ml=num($('#vBac').value);waterHint('vW',ml,wOwn)};
@@ -1443,7 +1448,7 @@ function openVial(id){
       if($('#vCount')&&!(wantN>=1)){vErr('Vials in stock must be at least 1. Use Delete to remove it.','#vCount');return}
       var o=v||{id:uid(),created:Date.now()};
       o.name=name;o.mg=mg;o.unit=(!cleanParts&&vfUnit==='iu')?'iu':'';if(cleanParts)o.parts=cleanParts;else delete o.parts;o.bac=ml>0?ml:null;o.mixed=ml>0?($('#vMixed').value||dayKey(Date.now())):'';o.days=parseInt($('#vDays').value,10)||28;
-      pinUnits();o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=perVialCost();var tcv=Math.max(0,num($('#vTest').value)||0);o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
+      pinUnits();o.ordered=$('#vOrd').value||'';o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=perVialCost();var tcv=Math.max(0,num($('#vTest').value)||0);o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
       if(v&&mem.length>1&&!(o.bac>0)){mem.forEach(function(m){if(m!==o){m.name=o.name;m.mg=o.mg;m.unit=o.unit;if(o.parts)m.parts=o.parts.map(function(q){return {name:q.name,mg:q.mg}});else delete m.parts;m.lot=o.lot;m.source=o.source;m.cost=o.cost;m.storage=o.storage;m.notes=o.notes;m.days=o.days}})}
       var tcPrev=lotTest(o);
       var resize=(v&&mem.length&&!(o.bac>0)&&isFinite(wantN)&&wantN!==mem.length)?wantN:null;

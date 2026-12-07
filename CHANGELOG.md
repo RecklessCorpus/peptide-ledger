@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.24
+- Add a vial: choose "Sealed, to store" (default) or "Mixing it now". Sealed hides water, BAC bottle, pen and mixed date.
+- New "Ordered / made on" date for every vial. "Discard after" now reads "Discard after mixing".
+
 ## 1.23.1
 - More / Less chips are styled differently from the name chips (dashed accent outline, "+8 more ▾").
 
