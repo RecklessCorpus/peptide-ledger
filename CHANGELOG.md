@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.22.3
+- Added SS-31, KPV, Epitalon and Cagrilintide to the peptide name chips.
+
 ## 1.22.2
 - Blend presets: "Wolverine (BPC/TB)" is now just "Wolverine".
 

@@ -389,7 +389,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.22.2';
+var APP_VERSION='1.22.3';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1261,7 +1261,7 @@ function penBind(id,st){
     paint()});
   $('#'+id+'Oth').addEventListener('input',function(){st.color=this.value.trim();paint()});
 }
-var COMMON=['BPC-157','TB-500','Tirzepatide','Semaglutide','Retatrutide','CJC-1295','Ipamorelin','GHK-Cu','Sermorelin','Tesamorelin','NAD+','MOTS-c'];
+var COMMON=['BPC-157','TB-500','Tirzepatide','Semaglutide','Retatrutide','CJC-1295','Ipamorelin','GHK-Cu','Sermorelin','Tesamorelin','NAD+','MOTS-c','SS-31','KPV','Epitalon','Cagrilintide'];
 function chipRow(attr,vals,cur,lab){return vals.map(function(x){return '<button type="button" data-'+attr+'="'+esc(x)+'" aria-pressed="'+(String(cur)===String(x))+'">'+esc(lab?lab(x):x)+'</button>'}).join('')}
 /* Common blends: picking one fills the ingredient names (amounts vary, so they are left for you). Your own saved blends fill amounts too. */
 var BLENDS=[['KLOW',['GHK-Cu','BPC-157','TB-500','KPV']],['GLOW',['GHK-Cu','BPC-157','TB-500']],['Wolverine',['BPC-157','TB-500']],['CJC-1295/Ipamorelin',['CJC-1295 (no DAC)','Ipamorelin']],['Tesamorelin/Ipamorelin',['Tesamorelin','Ipamorelin']],['Deadpool',['BPC-157','TB-500','Cartalax']],['Tirzepatide + …',['Tirzepatide','']],['Semaglutide + …',['Semaglutide','']],['Retatrutide + …',['Retatrutide','']]];
