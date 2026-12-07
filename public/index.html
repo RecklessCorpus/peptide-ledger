@@ -124,6 +124,9 @@ input[type=datetime-local],input[type=date]{min-height:44px}
 .pn-num{font:700 15px var(--font-mono);fill:#111}
 .pn-over{fill:#c0392b}
 .pn-arrow{fill:#f7f7f2;opacity:.9}
+.pn-clear{fill:#fff;fill-opacity:.08;stroke:var(--ink);stroke-opacity:.35;stroke-width:1}
+.pn-tk{stroke:var(--ink);stroke-opacity:.55;stroke-width:.9}
+.pn-knurl{stroke:#000;stroke-opacity:.55;stroke-width:.8}
 .pn-grip{stroke:#000;stroke-opacity:.25;stroke-width:1}
 
 /* lists */
@@ -386,7 +389,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.20.1';
+var APP_VERSION='1.20.2';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -914,36 +917,40 @@ function syringeSVG(units,cap,penColor){
    '</svg>';
 }
 function penSVG(u,cap,color){
-  var k='p'+(++svgN),W=320,H=82,y=22,h=34,cy=y+h/2,c=PEN_HEX[color]||'#5b6cff';
+  var k='p'+(++svgN),W=320,H=84,y=24,h=32,cy=y+h/2,c=PEN_HEX[color]||'#2F6BFF';
   var clicks=Math.round(u),over=u>cap,frac=Math.min(u,cap)/cap;
-  var cx0=40,cx1=150,cw=cx1-cx0; /* cartridge window */
-  var liq=cw*(1-0.15*frac); /* liquid in the cartridge drops as you dial */
+  var t0=12,cx0=22,cx1=128,ring=128,b0=136,b1=284,kn=284,kw=30;
+  var liq=(cx1-cx0-6)*(1-0.15*frac),g='',i;
+  for(i=0;i<=8;i++){var tx=cx0+10+i*11;g+='<line x1="'+tx+'" x2="'+tx+'" y1="'+(y+4)+'" y2="'+(y+(i%2?8:11))+'" class="pn-tk"/>'}
+  var kr='';for(i=0;i<=14;i++){var kx=kn+2+i*2;kr+='<line x1="'+kx+'" x2="'+kx+'" y1="'+(y+1)+'" y2="'+(y+h-1)+'" class="pn-knurl"/>'}
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pen dialed to '+clicks+' clicks of '+cap+'">'+
-   '<defs><linearGradient id="'+k+'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".22" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>'+
-   '<linearGradient id="'+k+'m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#b9c0c8"/><stop offset="1" stop-color="#6b737c"/></linearGradient>'+
+   '<defs><linearGradient id="'+k+'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".1"/><stop offset=".65" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>'+
+   '<linearGradient id="'+k+'m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fa"/><stop offset=".4" stop-color="#c3c9cf"/><stop offset=".75" stop-color="#7d858d"/><stop offset="1" stop-color="#aab1b8"/></linearGradient>'+
+   '<linearGradient id="'+k+'k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55595f"/><stop offset=".35" stop-color="#2a2d31"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>'+
+   '<linearGradient id="'+k+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6066"/><stop offset="1" stop-color="#2b2e33"/></linearGradient>'+
    '<linearGradient id="'+k+'l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sy-l1"/><stop offset=".5" class="sy-l2"/><stop offset="1" class="sy-l3"/></linearGradient></defs>'+
-   /* needle and hub */
-   '<rect x="2" y="'+(cy-0.8)+'" width="16" height="1.6" rx=".8" fill="url(#'+k+'m)"/>'+
-   '<path d="M18 '+(cy-6)+' h10 l4 2 v8 l-4 2 h-10 z" fill="url(#'+k+'m)"/>'+
-   /* cartridge holder */
-   '<rect x="32" y="'+(y+3)+'" width="'+(cx1-32+6)+'" height="'+(h-6)+'" rx="7" class="pn-holder"/>'+
-   '<rect x="'+cx0+'" y="'+(y+7)+'" width="'+cw+'" height="'+(h-14)+'" rx="4" class="pn-win"/>'+
-   '<rect x="'+cx0+'" y="'+(y+8)+'" width="'+liq.toFixed(1)+'" height="'+(h-16)+'" rx="3" fill="url(#'+k+'l)"/>'+
-   '<rect x="'+(cx0+liq-3).toFixed(1)+'" y="'+(y+7.5)+'" width="5" height="'+(h-15)+'" rx="1.5" class="pn-stop"/>'+
-   '<rect x="32" y="'+(y+3)+'" width="'+(cx1-32+6)+'" height="'+(h-6)+'" rx="7" fill="url(#'+k+'c)"/>'+
-   /* body */
-   '<rect x="'+(cx1+4)+'" y="'+y+'" width="128" height="'+h+'" rx="10" fill="'+c+'"/>'+
-   
+   /* threaded tip */
+   '<rect x="'+t0+'" y="'+(cy-6)+'" width="'+(cx0-t0)+'" height="12" rx="2" fill="url(#'+k+'m)"/>'+
+   '<line x1="'+(t0+3)+'" x2="'+(t0+3)+'" y1="'+(cy-6)+'" y2="'+(cy+6)+'" class="pn-knurl"/><line x1="'+(t0+6)+'" x2="'+(t0+6)+'" y1="'+(cy-6)+'" y2="'+(cy+6)+'" class="pn-knurl"/>'+
+   /* clear cartridge holder with liquid and marks */
+   '<rect x="'+cx0+'" y="'+(y+1)+'" width="'+(cx1-cx0)+'" height="'+(h-2)+'" rx="6" class="pn-clear"/>'+
+   '<rect x="'+(cx0+3)+'" y="'+(y+7)+'" width="'+liq.toFixed(1)+'" height="'+(h-14)+'" rx="3" fill="url(#'+k+'l)"/>'+
+   '<rect x="'+(cx0+3+liq-2).toFixed(1)+'" y="'+(y+6.5)+'" width="5" height="'+(h-13)+'" rx="1.5" class="pn-stop"/>'+g+
+   '<rect x="'+cx0+'" y="'+(y+1)+'" width="'+(cx1-cx0)+'" height="'+(h-2)+'" rx="6" fill="url(#'+k+'c)" opacity=".8"/>'+
+   /* chrome ring */
+   '<rect x="'+ring+'" y="'+y+'" width="'+(b0-ring)+'" height="'+h+'" rx="1.5" fill="url(#'+k+'m)"/>'+
+   /* coloured body */
+   '<rect x="'+b0+'" y="'+y+'" width="'+(b1-b0+4)+'" height="'+h+'" rx="4" fill="'+c+'"/>'+
+   /* grip pad */
+   '<rect x="'+(b0+74)+'" y="'+(y+5)+'" width="30" height="'+(h-10)+'" rx="'+((h-10)/2)+'" fill="url(#'+k+'g)"/>'+
    /* dose window */
-   '<rect x="236" y="'+(y+6)+'" width="38" height="'+(h-12)+'" rx="5" class="pn-dwin"/>'+
-   '<text x="255" y="'+(cy+5)+'" text-anchor="middle" class="pn-num'+(over?' pn-over':'')+'">'+(over?cap:clicks)+'</text>'+
-   '<path d="M232 '+(cy-4)+' l4 4 l-4 4 z" class="pn-arrow"/>'+
-   '<rect x="'+(cx1+4)+'" y="'+y+'" width="128" height="'+h+'" rx="10" fill="url(#'+k+'c)"/>'+
-   /* dial knob with grip */
-   '<rect x="284" y="'+(y+2)+'" width="22" height="'+(h-4)+'" rx="6" fill="url(#'+k+'m)"/>'+
-   (function(){var g='';for(var i=0;i<6;i++)g+='<line x1="'+(287+i*3.4)+'" x2="'+(287+i*3.4)+'" y1="'+(y+5)+'" y2="'+(y+h-5)+'" class="pn-grip"/>';return g})()+
-   '<rect x="306" y="'+(y+9)+'" width="10" height="'+(h-18)+'" rx="3" fill="url(#'+k+'m)"/>'+
-   '<text x="255" y="'+(y-7)+'" text-anchor="middle" class="sy-txt">clicks</text>'+
+   '<rect x="'+(b1-34)+'" y="'+(y+6)+'" width="30" height="'+(h-12)+'" rx="3" class="pn-dwin"/>'+
+   '<text x="'+(b1-19)+'" y="'+(cy+5)+'" text-anchor="middle" class="pn-num'+(over?' pn-over':'')+'">'+(over?cap:clicks)+'</text>'+
+   '<rect x="'+b0+'" y="'+y+'" width="'+(b1-b0+4)+'" height="'+h+'" rx="4" fill="url(#'+k+'c)"/>'+
+   /* black knurled twist knob */
+   '<rect x="'+kn+'" y="'+(y-1)+'" width="'+kw+'" height="'+(h+2)+'" rx="4" fill="url(#'+k+'k)"/>'+kr+
+   '<rect x="'+kn+'" y="'+(y-1)+'" width="'+kw+'" height="'+(h+2)+'" rx="4" fill="url(#'+k+'c)" opacity=".6"/>'+
+   '<text x="'+(b1-19)+'" y="'+(y-7)+'" text-anchor="middle" class="sy-txt">clicks</text>'+
    '<text x="'+((cx0+cx1)/2)+'" y="'+(y+h+14)+'" text-anchor="middle" class="sy-txt">'+cap+'-click pen</text>'+
    '</svg>';
 }
