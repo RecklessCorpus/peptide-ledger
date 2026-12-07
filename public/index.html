@@ -124,6 +124,7 @@ input[type=datetime-local],input[type=date]{min-height:44px}
 .pn-num{font:700 15px var(--font-mono);fill:#111}
 .pn-over{fill:#c0392b}
 .pn-arrow{fill:#f7f7f2;opacity:.9}
+.qc button.chip-more{background:transparent;border:1.5px dashed var(--accent);color:var(--accent);font-weight:600}
 .pn-clear{fill:#fff;fill-opacity:.08;stroke:var(--ink);stroke-opacity:.35;stroke-width:1}
 .pn-tk{stroke:var(--ink);stroke-opacity:.55;stroke-width:.9}
 .pn-knurl{stroke:#000;stroke-opacity:.55;stroke-width:.8}
@@ -389,7 +390,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.23';
+var APP_VERSION='1.23.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1271,8 +1272,8 @@ function useScore(){var sc={};S.vials.forEach(function(v){if(!v.example){var k=v
 function chipLimit(items,nm,label){/* items: [{key,label}] → visible list plus a More/Less chip */
   var q=nm.toLowerCase(),exact=items.some(function(x){return x.label.toLowerCase()===q});
   if(q&&!exact){var f=items.filter(function(x){return x.label.toLowerCase().indexOf(q)>=0});return {list:f,more:''}}
-  if(vfMore||items.length<=CHIP_MAX+1)return {list:items,more:items.length>CHIP_MAX+1?'<button type="button" data-nmore="0">Less</button>':''};
-  return {list:items.slice(0,CHIP_MAX),more:'<button type="button" data-nmore="1">More ('+(items.length-CHIP_MAX)+')</button>'}}
+  if(vfMore||items.length<=CHIP_MAX+1)return {list:items,more:items.length>CHIP_MAX+1?'<button type="button" class="chip-more" data-nmore="0">Less ▴</button>':''};
+  return {list:items.slice(0,CHIP_MAX),more:'<button type="button" class="chip-more" data-nmore="1">+'+(items.length-CHIP_MAX)+' more ▾</button>'}}
 function blendPresets(){var out=[],seen={};S.vials.slice().sort(function(a,b){var sc=useScore();return (sc[b.name.toLowerCase()]||0)-(sc[a.name.toLowerCase()]||0)}).forEach(function(v){if(isBlend(v)&&!v.example&&!seen[v.name.toLowerCase()]){seen[v.name.toLowerCase()]=1;out.push([v.name,v.parts.map(function(q){return q.name}),v.parts.map(function(q){return q.mg})])}});
   BLENDS.forEach(function(b){if(!seen[b[0].toLowerCase()])out.push(b)});return out}
 function paintVialChips(){
