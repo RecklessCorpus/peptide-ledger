@@ -125,6 +125,15 @@ input[type=datetime-local],input[type=date]{min-height:44px}
 .pn-over{fill:#c0392b}
 .pn-arrow{fill:#f7f7f2;opacity:.9}
 .qc button.chip-more{background:transparent;border:1.5px dashed var(--accent);color:var(--accent);font-weight:600}
+.snack #snackTxt{white-space:nowrap}
+.snack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:15px;max-width:calc(100% - 32px)}
+.snack button{background:transparent;border:0;color:var(--accent);font:700 15px inherit;font-family:inherit;padding:6px 8px;cursor:pointer}
+@media (prefers-color-scheme:dark){.snack button{color:#2F5BEA}}
+.selbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:8px;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.vial.selectable{position:relative;padding-left:46px}
+.vial .selck{position:absolute;left:14px;top:16px;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.vial.selected{outline:2px solid var(--accent);outline-offset:-2px}
+.vial.selected .selck{background:var(--accent);border-color:var(--accent);color:#fff}
 .pn-clear{fill:#fff;fill-opacity:.08;stroke:var(--ink);stroke-opacity:.35;stroke-width:1}
 .pn-tk{stroke:var(--ink);stroke-opacity:.55;stroke-width:.9}
 .pn-knurl{stroke:#000;stroke-opacity:.55;stroke-width:.8}
@@ -317,6 +326,12 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div class="list" id="spendSrc"></div>
     </div>
     <div class="card">
+      <h2>Finished vials</h2>
+      <p class="hint">Archived vials are hidden from the Finished list but keep all their data. Show them with "Show archived" on the Finished tab.</p>
+      <label class="row" style="align-items:center;gap:10px"><input type="checkbox" id="aaOn"> <span>Auto-archive finished vials</span></label>
+      <div class="seg" role="group" aria-label="Archive after" id="aaSeg" style="margin-top:8px"><button type="button" data-aa="30">30 days</button><button type="button" data-aa="60">60 days</button><button type="button" data-aa="90">90 days</button><button type="button" data-aa="180">180 days</button></div>
+    </div>
+    <div class="card">
       <h2>Syringe and pen</h2>
       <p class="hint">Vials marked as in a pen use your pen. All other vials use your syringe.</p>
       <div class="lbl">Syringe (U-100: 30u = 0.3 mL, 50u = 0.5 mL, 100u = 1 mL)</div>
@@ -385,12 +400,13 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 </nav></div>
 <div class="back" id="back" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"><div class="grab"></div><div id="sheetBody" class="wrap" style="gap:12px"></div></div></div>
 <div class="toast" id="toast" hidden></div>
+<div class="snack" id="snack" hidden role="status"><span id="snackTxt"></span><button type="button" id="snackUndo">Undo</button></div>
 
 <script src="supabase.js"></script>
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.24.2';
+var APP_VERSION='1.25';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -399,7 +415,7 @@ var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_Ad
 var TURNSTILE_SITE_KEY='0x4AAAAAAGiBBIJB4fOM0LPZ';
 var SITES=['Abdomen L','Abdomen R','Thigh L','Thigh R','Glute L','Glute R','Shoulder L','Shoulder R','Other'];
 var TABS=['log','vials','plan','progress','history','more'];
-var S={vials:[],doses:[],schedules:[],checkins:[],water:[],settings:{syringe:100}};
+var S={vials:[],doses:[],schedules:[],checkins:[],water:[],settings:{syringe:100},tomb:{vials:{}}};
 var prefs={mode:'mcg',vt:'active',filter:'all',histN:150,pt:'today'};
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -459,7 +475,7 @@ function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 
 /* ---------- storage: this device always, plus the account when signed in ---------- */
 function loadLocal(){
-  try{var raw=lsGet(LS_KEY);if(raw){var o=JSON.parse(raw);S.vials=o.vials||[];S.doses=o.doses||[];S.schedules=o.schedules||[];S.checkins=o.checkins||[];S.water=o.water||[];S.settings=Object.assign({syringe:100},o.settings||{})}}catch(e){}
+  try{var raw=lsGet(LS_KEY);if(raw){var o=JSON.parse(raw);S.vials=o.vials||[];S.doses=o.doses||[];S.schedules=o.schedules||[];S.checkins=o.checkins||[];S.water=o.water||[];S.settings=Object.assign({syringe:100},o.settings||{});S.tomb=o.tomb||{vials:{}}}}catch(e){}
   try{var p=lsGet(PREF_KEY);if(p)Object.assign(prefs,JSON.parse(p))}catch(e){}
   try{var dq=lsGet(DIRTY_KEY);if(dq){var q=JSON.parse(dq);dirtyV=!!q.v;dirtyC=!!q.c;(q.m||[]).forEach(function(m){dirtyM[m]=1})}}catch(e){}
 }
@@ -500,7 +516,7 @@ async function flush(){
   flushing=true;
   var sv=dirtyV,sc=dirtyC,sm=Object.keys(dirtyM);
   try{
-    if(dirtyV){dirtyV=false;await base.set({v:1,vials:S.vials,schedules:S.schedules,water:S.water,settings:S.settings,updated:Date.now()})}
+    if(dirtyV){dirtyV=false;await base.set({v:1,vials:S.vials,schedules:S.schedules,water:S.water,settings:S.settings,tomb:S.tomb,updated:Date.now()})}
     if(dirtyC){dirtyC=false;await base.collection('progress').doc('checkins').set({items:S.checkins})}
     var ms=Object.keys(dirtyM);dirtyM={};
     for(var i=0;i<ms.length;i++){
@@ -537,7 +553,8 @@ function applyRemote(){
       synced=true;
       var cloudFirst=!pending;
       var mix=function(c,l){return cloudFirst?unionById(c,l):unionById(l,c)};
-      S.vials=mix(cp(rv.vials||[]),S.vials);
+      S.tomb={vials:Object.assign({},(rv.tomb&&rv.tomb.vials)||{},(S.tomb&&S.tomb.vials)||{})};
+      S.vials=mix(cp(rv.vials||[]),S.vials).filter(function(v){return !S.tomb.vials[v.id]});
       S.doses=mix(cp(rd),S.doses).sort(byTsDesc);
       S.schedules=mix(cp(rv.schedules||[]),S.schedules);
       S.water=mix(cp(rv.water||[]),S.water);
@@ -552,10 +569,10 @@ function applyRemote(){
   }
   synced=true;
   // cloud data arrives as plain JSON; copy so we can edit it freely
-  S.vials=cp(rv.vials||[]);S.doses=cp(rd).sort(byTsDesc);
+  S.tomb={vials:Object.assign({},(rv.tomb&&rv.tomb.vials)||{})};S.vials=cp(rv.vials||[]).filter(function(v){return !S.tomb.vials[v.id]});S.doses=cp(rd).sort(byTsDesc);
   if(rv.settings)S.settings=Object.assign({syringe:100},cp(rv.settings));
   S.schedules=cp(rv.schedules||[]);S.water=cp(rv.water||[]);S.checkins=cp(remoteC||[]).sort(byTsDesc);
-  saveLocal();setSync('ok','Synced');renderAll();
+  saveLocal();setSync('ok','Synced');renderAll();setTimeout(runAutoArchive,0);
 }
 async function loadAll(){
   if(!sb||!base)return;
@@ -1102,18 +1119,66 @@ function renderStock(){
   $('#stockList').innerHTML=sg.map(function(g){return '<button class="item" data-mix="'+esc(g.v.id)+'"><span class="l"><b>'+esc(g.v.name)+' '+strLabel(g.v)+'</b><span class="muted small">'+esc(kitSub(g))+'</span></span><span class="r" style="color:var(--accent)">Mix 1 →</span></button>'}).join('');
 }
 function stockChips(){return sealedGroups().map(function(g){return '<button type="button" data-mix="'+esc(g.v.id)+'">'+esc(g.v.name)+' '+strLabel(g.v)+' · '+esc(g.v.source||'No source')+' · '+g.n+'</button>'}).join('')}
+/* ---------- Finished vials: select, delete with undo, archive ---------- */
+/* Deleting removes vials and leaves a tombstone so sync never brings them back. Dose logs stay; each gets its vial's lot copied on. */
+function removeVials(ids){
+  var set={};ids.forEach(function(i){set[i]=1});if(!S.tomb)S.tomb={vials:{}};var now=Date.now(),months={};
+  S.vials.forEach(function(v){if(set[v.id])S.doses.forEach(function(d){if(d.vialId===v.id){var ch=false;if(!d.name){d.name=v.name;ch=true}if(v.lot&&!d.lot){d.lot=v.lot;ch=true}if(ch)months[monthOf(d.ts)]=1}})});
+  ids.forEach(function(i){S.tomb.vials[i]=now});
+  S.vials=S.vials.filter(function(v){return !set[v.id]});
+  persist({vials:true,months:Object.keys(months)});
+}
+var selMode=false,selIds={},pendDel=null,showArch=false,lpT=null,lpFired=false;
+function exitSel(){if(!selMode)return;selMode=false;selIds={};renderVials()}
+function commitPending(){if(!pendDel)return;var p=pendDel;pendDel=null;clearTimeout(p.t);$('#snack').hidden=true;removeVials(p.ids);renderAll()}
+function undoPending(){if(!pendDel)return;clearTimeout(pendDel.t);pendDel=null;$('#snack').hidden=true;renderAll();toast('Restored')}
+function startDelete(ids){
+  commitPending();
+  pendDel={ids:ids.slice(),t:setTimeout(commitPending,6000)};
+  selMode=false;selIds={};
+  $('#snackTxt').textContent='Deleted '+ids.length+(ids.length===1?' vial':' vials');$('#snack').hidden=false;renderAll();
+}
+function isPend(id){return !!(pendDel&&pendDel.ids.indexOf(id)>=0)}
+function doneList(){return S.vials.filter(function(v){return kind(v)==='done'&&!isPend(v.id)&&(showArch?true:!v.shelvedAt)})}
+function confirmDelete(){
+  var ids=Object.keys(selIds);if(!ids.length)return;var n=ids.length;
+  openSheet('<h2>Delete '+n+' finished '+(n===1?'vial':'vials')+'?</h2><p class="small">They are removed from your inventory. Dose history is kept: past doses still show with their peptide name and lot.</p><p class="small muted">You can undo for a few seconds after deleting.</p><div class="row"><button class="btn danger" id="fdYes" style="flex:1">Delete</button><button class="btn ghost" id="fdNo">Cancel</button></div>',function(){
+    $('#fdNo').onclick=closeSheet;$('#fdYes').onclick=function(){closeSheet();startDelete(ids)};
+  });
+}
+function runAutoArchive(){
+  var n=+(S.settings.autoArch||0);if(!(n>0))return;var cut=Date.now()-n*864e5,ch=false;
+  S.vials.forEach(function(v){if(kind(v)==='done'&&v.finishedAt&&!v.shelvedAt&&v.finishedAt<=cut){v.shelvedAt=Date.now();ch=true}});
+  if(ch){persist({vials:true});renderAll()}
+}
+function finishedBar(list){
+  var arch=S.vials.filter(function(v){return kind(v)==='done'&&v.shelvedAt&&!isPend(v.id)}).length;
+  var n=Object.keys(selIds).length;
+  if(selMode)return '<div class="selbar"><b>'+n+' selected</b><span style="flex:1"></span><button class="btn sm ghost" id="fSelAll">'+(n===list.length&&n?'Select none':'Select all')+'</button><button class="btn sm danger" id="fDel"'+(n?'':' disabled')+'>Delete'+(n?' ('+n+')':'')+'</button><button class="btn sm" id="fDone">Done</button></div>';
+  return '<div class="row" style="align-items:center;gap:8px"><span class="hint" style="flex:1">'+list.length+(list.length===1?' vial':' vials')+(arch&&!showArch?' · '+arch+' archived':'')+'</span>'+
+    (arch?'<button class="btn sm ghost" id="fArch" aria-pressed="'+showArch+'">'+(showArch?'Hide archived':'Show archived')+'</button>':'')+
+    (list.length?'<button class="btn sm" id="fSel">Select</button>':'')+'</div>';
+}
+function bindFinished(list){
+  if($('#fSel'))$('#fSel').onclick=function(){selMode=true;selIds={};renderVials()};
+  if($('#fDone'))$('#fDone').onclick=exitSel;
+  if($('#fArch'))$('#fArch').onclick=function(){showArch=!showArch;selMode=false;selIds={};renderVials()};
+  if($('#fSelAll'))$('#fSelAll').onclick=function(){var all=Object.keys(selIds).length===list.length;selIds={};if(!all)list.forEach(function(v){selIds[v.id]=1});renderVials()};
+  if($('#fDel'))$('#fDel').onclick=confirmDelete;
+}
 function renderVials(){
   var by=byVial();$$('[data-vt]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.vt===prefs.vt)});
   $('#fab').textContent=prefs.vt==='water'?'+ Add water':'+ Add vial';
   if(prefs.vt==='water'){renderWater();return}
-  var list=S.vials.filter(function(v){return kind(v)===prefs.vt});
+  if(prefs.vt!=='done'&&selMode){selMode=false;selIds={}}
+  var list=prefs.vt==='done'?doneList():S.vials.filter(function(v){return kind(v)===prefs.vt});
   var nOf={};
   if(prefs.vt==='sealed'){var first={},g=[];list.forEach(function(v){var k=gKey(v);if(first[k]){nOf[first[k]]++}else{first[k]=v.id;nOf[v.id]=1;g.push(v)}});list=g}
-  var stock='';
+  var stock=prefs.vt==='done'&&(list.length||S.vials.some(function(v){return kind(v)==='done'&&v.shelvedAt&&!isPend(v.id)}))?finishedBar(list):'';
   var box=$('#vialList');
   if(!list.length){
     var msg={active:['No active vials','Mixed vials appear here with how much is left and when to discard them.'],sealed:['No sealed vials','Add sealed vials you have not mixed yet. Tap Mix when you start using one.'],done:['Nothing finished yet','Vials you mark as finished move here. Their dose history stays.']}[prefs.vt];
-    box.innerHTML=stock+'<div class="card empty"><h3>'+msg[0]+'</h3><p class="small">'+msg[1]+'</p>'+'</div>';return;
+    box.innerHTML=stock+'<div class="card empty"><h3>'+msg[0]+'</h3><p class="small">'+msg[1]+'</p>'+'</div>';if(prefs.vt==='done')bindFinished(list);return;
   }
   if(prefs.vt==='sealed'){
     var totalV=Object.keys(nOf).reduce(function(a,k){return a+nOf[k]},0);
@@ -1134,12 +1199,23 @@ function renderVials(){
     if(isBlend(v))chips='<span class="chip acc">Blend</span>'+v.parts.map(function(q){return '<span class="chip">'+esc(q.name)+' '+esc(fmt(q.mg,2))+' mg</span>'}).join('')+chips;
     if(v.pen)chips+='<span class="chip">'+penDot(v.penColor)+esc(penLabel(v))+'</span>';
     if(v.storage)chips+='<span class="chip">'+esc(v.storage)+'</span>';
-    var card='<button class="vial" data-vial="'+esc(v.id)+'"><div class="hd"><div><b>'+esc(v.name)+'</b><div class="muted small">'+sub+'</div></div><div class="mono" style="text-align:right;white-space:nowrap">'+(nOf[v.id]>1?'<b>'+nOf[v.id]+'</b> × '+strLabel(v)+'':'<b>'+(isIU(v)?fmt(st.rem,1):fmt(st.rem/1000,2))+'</b> '+(isIU(v)?'IU':'mg'))+'<div class="muted small">'+(kind(v)==='sealed'?'':(v.consumed?'used up':pc+'% left'))+'</div></div></div>'+
+    var sel=selMode&&prefs.vt==='done';if(v.shelvedAt)chips+='<span class="chip">Archived</span>';
+    var card='<button class="vial'+(sel?' selectable':'')+(sel&&selIds[v.id]?' selected':'')+'" data-vial="'+esc(v.id)+'"'+(sel?' aria-pressed="'+!!selIds[v.id]+'"':'')+'>'+(sel?'<span class="selck" aria-hidden="true">'+(selIds[v.id]?'✓':'')+'</span>':'')+'<div class="hd"><div><b>'+esc(v.name)+'</b><div class="muted small">'+sub+'</div></div><div class="mono" style="text-align:right;white-space:nowrap">'+(nOf[v.id]>1?'<b>'+nOf[v.id]+'</b> × '+strLabel(v)+'':'<b>'+(isIU(v)?fmt(st.rem,1):fmt(st.rem/1000,2))+'</b> '+(isIU(v)?'IU':'mg'))+'<div class="muted small">'+(kind(v)==='sealed'?'':(v.consumed?'used up':pc+'% left'))+'</div></div></div>'+
       (kind(v)==='sealed'||v.consumed?'':'<div class="bar '+cls+'"><div style="width:'+pc+'%"></div></div>')+
       (chips?'<div class="chips">'+chips+'</div>':'')+'</button>';
     return kind(v)==='sealed'?'<div class="vwrap">'+card+stepper(v.id,nOf[v.id]||1)+'<button class="btn primary" data-mix="'+esc(v.id)+'">Mix 1 vial'+(nOf[v.id]>1?' (keeps '+(nOf[v.id]-1)+' sealed)':'')+'</button></div>':card;
   }).join('');
+  if(prefs.vt==='done')bindFinished(list);
 }
+
+(function(){var lpEl=null,x0=0,y0=0;
+  var cancel=function(){clearTimeout(lpT);lpEl=null};
+  document.addEventListener('pointerdown',function(e){if(prefs.vt!=='done'||selMode)return;var c=e.target.closest('#vialList button.vial[data-vial]');if(!c)return;lpEl=c;x0=e.clientX;y0=e.clientY;
+    lpT=setTimeout(function(){if(!lpEl)return;selMode=true;selIds={};selIds[lpEl.dataset.vial]=1;lpFired=true;lpEl=null;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}renderVials()},500)});
+  document.addEventListener('pointermove',function(e){if(lpEl&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10))cancel()});
+  ['pointerup','pointercancel','scroll'].forEach(function(t){document.addEventListener(t,cancel,true)});
+  document.addEventListener('contextmenu',function(e){if(e.target.closest('#vialList button.vial')&&prefs.vt==='done')e.preventDefault()});
+})();
 
 /* ---------- BAC WATER ---------- */
 function waterById(id){return S.water.filter(function(b){return b.id===id})[0]}
@@ -1471,13 +1547,13 @@ function openVial(id){
         paint();$('#uGo').scrollIntoView({block:'center'});
         $('#vUseBox').onclick=function(e){var b=e.target.closest('[data-ur]');if(b){reason=b.dataset.ur;paint()}};
         $('#uNo').onclick=function(){$('#vUseBox').innerHTML=''};
-        $('#uGo').onclick=function(){v.archived=true;v.consumed={reason:reason,date:$('#uDate').value||dayKey(Date.now()),note:$('#uNote').value.trim()};persist({vials:true});closeSheet();toast('1 vial used for '+reason.toLowerCase()+(nLeft>1?' · '+(nLeft-1)+' left in stock':''));renderAll()};
+        $('#uGo').onclick=function(){v.archived=true;v.finishedAt=Date.now();delete v.shelvedAt;v.consumed={reason:reason,date:$('#uDate').value||dayKey(Date.now()),note:$('#uNote').value.trim()};persist({vials:true});closeSheet();toast('1 vial used for '+reason.toLowerCase()+(nLeft>1?' · '+(nLeft-1)+' left in stock':''));renderAll()};
       };
-      $('#vDone').onclick=function(){v.archived=!v.archived;if(!v.archived)v.consumed=null;persist({vials:true});closeSheet();toast(v.archived?'Marked finished':'Reopened');renderAll()};
+      $('#vDone').onclick=function(){v.archived=!v.archived;if(v.archived)v.finishedAt=Date.now();else{v.consumed=null;delete v.finishedAt;delete v.shelvedAt}persist({vials:true});closeSheet();toast(v.archived?'Marked finished':'Reopened');renderAll()};
       $('#vDel').onclick=function(){
         $('#vDelBox').innerHTML='<div class="card" style="background:var(--crit-soft);border-color:transparent"><p class="small">Delete this vial? Its logged doses stay in History.</p><div class="row"><button class="btn danger" id="vDelYes">Delete vial</button><button class="btn ghost" id="vDelNo">Keep</button></div></div>';
         $('#vDelNo').onclick=function(){$('#vDelBox').innerHTML=''};
-        $('#vDelYes').onclick=function(){S.vials=S.vials.filter(function(x){return x.id!==v.id});persist({vials:true});closeSheet();toast('Vial deleted');renderAll()};
+        $('#vDelYes').onclick=function(){removeVials([v.id]);closeSheet();toast('Vial deleted');renderAll()};
       };
     }
   });
@@ -1664,13 +1740,14 @@ function csvText(){
   var q=function(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   var lotOf={};S.vials.forEach(function(v){lotOf[v.id]=v.lot||''});
   var rows=[['date','time','peptide','amount','amount_unit','syringe_units','site','note','lot','components']];
-  S.doses.slice().reverse().forEach(function(d){var t=new Date(d.ts);rows.push([dayKey(d.ts),pad(t.getHours())+':'+pad(t.getMinutes()),d.name,d.mcg,d.u==='iu'?'IU':'mcg',d.units==null?'':d.units,d.site,d.note,lotOf[d.vialId]||'',partsTxt(d.parts)])});
+  S.doses.slice().reverse().forEach(function(d){var t=new Date(d.ts);rows.push([dayKey(d.ts),pad(t.getHours())+':'+pad(t.getMinutes()),d.name,d.mcg,d.u==='iu'?'IU':'mcg',d.units==null?'':d.units,d.site,d.note,(lotOf[d.vialId]||d.lot||''),partsTxt(d.parts)])});
   return rows.map(function(r){return r.map(q).join(',')}).join('\n');
 }
 function importData(text,replace){
   var o;try{o=JSON.parse(text)}catch(e){msg('That is not a valid backup.',true);return}
   if(!o||!Array.isArray(o.vials)||!Array.isArray(o.doses)){msg('That file is not a Peptide Ledger backup.',true);return}
   var months={};S.doses.forEach(function(d){months[monthOf(d.ts)]=1});
+  if(S.tomb)o.vials.forEach(function(v){if(v&&v.id)delete S.tomb.vials[v.id]}); /* restoring a backup brings deleted vials back on purpose */
   if(replace){S.vials=o.vials;S.doses=o.doses;S.schedules=o.schedules||[];S.checkins=o.checkins||[];S.water=o.water||[];if(o.settings)S.settings=Object.assign({syringe:100},o.settings)}
   else{
     var ids={};S.vials.forEach(function(v){ids[v.id]=1});o.vials.forEach(function(v){if(!ids[v.id])S.vials.push(v)});
@@ -2030,12 +2107,14 @@ function renderAll(){
   renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
   var sy=synCap();$$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===sy))});
   $$('#penSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.pc===penCap()))});
+  var aaD=+S.settings.autoArchDays||90,aaOn=+S.settings.autoArch>0;$('#aaOn').checked=aaOn;$$('#aaSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.aa===aaD));b.disabled=!aaOn});
   $$('#wuSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.wu===wUnit()))});$$('#luSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lu===lUnit()))});
   var cs=$('#curSel'),cc=cur();if(cs){var have=$$('#curSel option').some(function(o){return o.value===cc});if(!cs.options.length||!have){cs.innerHTML=(CURRENCIES.indexOf(cc)<0?[cc].concat(CURRENCIES):CURRENCIES).map(function(k){return '<option value="'+k+'">'+k+' · '+esc(curSymFor(k))+'</option>'}).join('')}cs.value=cc}
   $('#syncNote').textContent=base?'Your data is saved to your account and syncs across your devices. A backup copy is still a good idea.':'Your data is saved in this browser only. Copy a backup now and then, because clearing website data erases it. Sign in under Account and sync to keep it across devices.';
   if(!base)setSync('','This device');
 }
 function showTab(t){
+  if(t!=='vials'){var wasSel=selMode;selMode=false;selIds={};commitPending();if(wasSel)renderVials()}
   TABS.forEach(function(n){$('#tab-'+n).hidden=n!==t});
   $$('.tabbar button').forEach(function(b){if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#fab').hidden=t!=='vials';
@@ -2043,12 +2122,14 @@ function showTab(t){
   window.scrollTo(0,0);
 }
 document.addEventListener('click',function(e){
+  if(lpFired){lpFired=false;var lv=e.target.closest('#vialList [data-vial]');if(lv){e.preventDefault();return}}
+  if(selMode&&prefs.vt==='done'){var sv=e.target.closest('#vialList [data-vial]');if(sv){var id=sv.dataset.vial;if(selIds[id])delete selIds[id];else selIds[id]=1;renderVials();return}}
   var el=e.target.closest('[data-tab],[data-vial],[data-dose],[data-vt],[data-sy],[data-wu],[data-lu],[data-dby],[data-dc],[data-qn],[data-qm],[data-qw],[data-qq],[data-mix],[data-mw],[data-sl],[data-tk],[data-pt],[data-cd],[data-cm],[data-ss],[data-ci],[data-st],[data-adj],[data-cnt],[data-wb],[data-wopen],[data-vu],[data-pc]');
   if(el){
     if(el.dataset.tab)showTab(el.dataset.tab);
     else if(el.dataset.vial)openVial(el.dataset.vial);
     else if(el.dataset.dose)openDose(el.dataset.dose);
-    else if(el.dataset.vt){prefs.vt=el.dataset.vt;savePrefs();renderVials()}
+    else if(el.dataset.vt){if(el.dataset.vt!==prefs.vt){selMode=false;selIds={};showArch=false}prefs.vt=el.dataset.vt;savePrefs();renderVials()}
     else if(el.dataset.pc){S.settings.penClicks=+el.dataset.pc;persist({vials:true});renderAll()}
     else if(el.dataset.sy){S.settings.syringe=+el.dataset.sy;S.settings.syringeSet=true;persist({vials:true});renderAll()}
     else if(el.dataset.dby!=null){var bv=currentVial();if(bv){var a0=num($('#lAmt').value),ob=bf(bv);bv.doseBy=+el.dataset.dby;if(isFinite(a0)&&prefs.mode!=='units')$('#lAmt').value=String(+(a0*ob/bf(bv)).toFixed(2));persist({vials:true});updateDraw()}}
@@ -2098,6 +2179,11 @@ $('#bCopy').onclick=async function(){
 $('#calcBtn').onclick=openCalc;
 $('#sync').onclick=openAccount;$('#signinBtn').onclick=function(){openAuth('in','')};$('#bnUp').onclick=function(){openAuth('up','')};$('#bnIn').onclick=function(){openAuth('in','')};$('#bnX').onclick=function(){try{localStorage.setItem('vial-ledger-banner-v1','1')}catch(e){}$('#syncBanner').hidden=true};
 $('#acctBtn').onclick=openAccount;
+$('#snackUndo').onclick=undoPending;
+document.addEventListener('visibilitychange',function(){if(document.hidden)commitPending();else runAutoArchive()});
+window.addEventListener('pagehide',commitPending);
+$('#aaOn').onchange=function(){S.settings.autoArch=this.checked?(+S.settings.autoArchDays||90):0;if(this.checked)S.settings.autoArchDays=S.settings.autoArch;persist({vials:true});renderAll();runAutoArchive()};
+$('#aaSeg').onclick=function(e){var b=e.target.closest('[data-aa]');if(!b)return;S.settings.autoArchDays=+b.dataset.aa;if(S.settings.autoArch)S.settings.autoArch=+b.dataset.aa;persist({vials:true});renderAll();runAutoArchive()};
 $('#bSave').onclick=function(){saveFile('peptide-ledger-'+dayKey(Date.now())+'.json',backupText())};
 $('#bCsv').onclick=function(){saveFile('peptide-ledger-doses-'+dayKey(Date.now())+'.csv',csvText())};
 $('#curSel').onchange=function(){pinUnits();S.settings.cur=this.value;persist({vials:true});renderAll()};
@@ -2126,7 +2212,7 @@ var authLink=handleAuthLink();
 loadLocal();
 $('#lTime').value=localInput(new Date());
 $('#mMcg').setAttribute('aria-pressed',prefs.mode==='mcg');$('#mMg').setAttribute('aria-pressed',prefs.mode==='mg');$('#mUnits').setAttribute('aria-pressed',prefs.mode==='units');
-renderAll();prefillAmount(true);updateDraw();
+renderAll();prefillAmount(true);updateDraw();runAutoArchive();
 var h0=(location.hash||'').slice(1);showTab(TABS.indexOf(h0)>=0?h0:'log');
 window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(1);if(TABS.indexOf(h)>=0)showTab(h)});
 (function(){

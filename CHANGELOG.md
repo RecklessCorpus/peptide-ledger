@@ -2,6 +2,14 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.25
+- Finished tab: Select (or long-press a card) to pick several finished vials, with Select all, a count and Delete (N). A confirm dialog says dose history is kept.
+- Deleting shows "Deleted N vials · Undo" for about 6 seconds. Nothing is saved or synced until that window ends, the app is backgrounded or closed, or another delete starts. Undo puts the vials back exactly as they were.
+- Deleted vials now leave a sync tombstone so they cannot come back from another device. This also applies to deleting a single vial.
+- Dose logs are never deleted with a vial. Each log keeps its peptide name and gets the vial's lot copied onto it; the CSV export uses that lot.
+- New setting, More → Finished vials: auto-archive finished vials after 30, 60, 90 or 180 days (off by default). Archived vials are hidden from Finished but keep all their data and sync; "Show archived" on the Finished tab shows them, and they can be selected and deleted there.
+- Marking a vial finished (or used for testing) now records when it was finished; reopening clears it. Vials finished before this version have no date and are never auto-archived.
+
 ## 1.24.2
 - Privacy policy: a Close button at the top and a clear "Back to Peptide Ledger" button at the bottom. Both return to the app (or close the tab it opened in).
 
