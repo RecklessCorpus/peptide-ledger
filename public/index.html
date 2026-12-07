@@ -389,7 +389,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.21';
+var APP_VERSION='1.22';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1263,12 +1263,19 @@ function penBind(id,st){
 }
 var COMMON=['BPC-157','TB-500','Tirzepatide','Semaglutide','Retatrutide','CJC-1295','Ipamorelin','GHK-Cu','Sermorelin','Tesamorelin','NAD+','MOTS-c'];
 function chipRow(attr,vals,cur,lab){return vals.map(function(x){return '<button type="button" data-'+attr+'="'+esc(x)+'" aria-pressed="'+(String(cur)===String(x))+'">'+esc(lab?lab(x):x)+'</button>'}).join('')}
+/* Common blends: picking one fills the ingredient names (amounts vary, so they are left for you). Your own saved blends fill amounts too. */
+var BLENDS=[['KLOW',['GHK-Cu','BPC-157','TB-500','KPV']],['GLOW',['GHK-Cu','BPC-157','TB-500']],['Wolverine (BPC/TB)',['BPC-157','TB-500']],['CJC-1295/Ipamorelin',['CJC-1295 (no DAC)','Ipamorelin']],['Tesamorelin/Ipamorelin',['Tesamorelin','Ipamorelin']],['Tirzepatide/Glycine',['Tirzepatide','Glycine']],['Semaglutide/B12',['Semaglutide','Vitamin B12']]];
+var vfBlend=false;
+function blendPresets(){var out=[],seen={};S.vials.forEach(function(v){if(isBlend(v)&&!v.example&&!seen[v.name.toLowerCase()]){seen[v.name.toLowerCase()]=1;out.push([v.name,v.parts.map(function(q){return q.name}),v.parts.map(function(q){return q.mg})])}});
+  BLENDS.forEach(function(b){if(!seen[b[0].toLowerCase()])out.push(b)});return out}
 function paintVialChips(){
   if(!$('#nameChips'))return;
   var nm=$('#vName').value.trim();var mine=[];
-  S.vials.forEach(function(v){if(!v.example&&mine.indexOf(v.name)<0)mine.push(v.name)});
+  if(vfBlend){var bp=blendPresets();$('#nameChips').innerHTML=bp.map(function(b,i){return '<button type="button" data-bp="'+i+'" aria-pressed="'+(b[0]===nm)+'">'+esc(b[0])+'</button>'}).join('')}
+  else{
+  S.vials.forEach(function(v){if(!v.example&&!isBlend(v)&&mine.indexOf(v.name)<0)mine.push(v.name)});
   var names=mine.concat(COMMON.filter(function(c){return mine.indexOf(c)<0}));
-  $('#nameChips').innerHTML=chipRow('qn',names,nm);
+  $('#nameChips').innerHTML=chipRow('qn',names,nm);}
   $('#mgChips').innerHTML=vfUnit==='iu'?chipRow('qm',[5,10,15,24,36],num($('#vMg').value),function(x){return x+' IU'}):chipRow('qm',[1,2,2.5,3,5,7.5,10,12.5,15,20,30,50],num($('#vMg').value),function(x){return x+' mg'});
   $('#waterChips').innerHTML=chipRow('qw',[1,2,3,5],num($('#vBac').value),function(x){return x+' mL'});
   if($('#qtyChips'))$('#qtyChips').innerHTML=chipRow('qq',[1,5,10,20],num($('#vQty').value),function(x){return '×'+x});
@@ -1278,8 +1285,8 @@ function vialForm(v){
   v=v||{};var isNew=!v.id;var today=dayKey(Date.now());vfUnit=isIU(v)?'iu':'mg';
   var st=!isNew?stats(v):null;
   var html='<h2>'+(isNew?'Add a vial':'Edit vial')+'</h2>'+
-  '<div class="field"><label for="vName" id="vNameLbl">Name</label><input id="vName" value="'+esc(v.name||'')+'" placeholder="Peptide name" autocomplete="off"><div class="qc names" id="nameChips"></div></div>'+
-  '<div class="field" id="bdField"><label>What is in the vial</label><div class="qc names" id="bdTog"></div><div id="bdBox"></div><datalist id="pepNames"></datalist></div>'+
+  '<div class="field" id="bdField"><label>What is in the vial</label><div class="qc names" id="bdTog"></div><datalist id="pepNames"></datalist></div>'+
+  '<div class="field"><label for="vName" id="vNameLbl">Name</label><input id="vName" value="'+esc(v.name||'')+'" placeholder="Peptide name" autocomplete="off"><div class="qc names" id="nameChips"></div><div id="bdBox"></div></div>'+
   '<div class="field" id="vUnitField"><label>Vial strength is measured in</label><div class="qc names" id="vUnitTog"><button type="button" data-vu="mg" aria-pressed="'+(!isIU(v))+'">mg (most peptides, GLP-1)</button><button type="button" data-vu="iu" aria-pressed="'+isIU(v)+'">IU (HGH and similar)</button></div></div>'+
   '<div class="field"><label for="vMg" id="vMgLbl">Amount in vial ('+(isIU(v)?'IU':'mg')+')</label><input id="vMg" type="number" inputmode="decimal" step="any" value="'+esc(v.mg||'')+'" placeholder="Tap an amount or type one"><div class="qc" id="mgChips"></div></div>'+
   (isNew?'<div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="vQty" id="vQtyL">Vials in stock</label><div class="seg" role="group" aria-label="Count by" id="qMode"><button type="button" data-qmode="vial" aria-pressed="true">Vials</button><button type="button" data-qmode="kit" aria-pressed="false">Kits</button></div></div>'+
@@ -1376,24 +1383,28 @@ function openVial(id){
     var bdPaint=function(){
       $('#bdTog').innerHTML='<button type="button" data-bd="one" aria-pressed="'+(!bd.on)+'">Single peptide</button><button type="button" data-bd="blend" aria-pressed="'+bd.on+'">Blend of several</button>';
       $('#vUnitField').hidden=bd.on;$('#mgChips').hidden=bd.on;$('#vMg').readOnly=bd.on;
-      $('#vNameLbl').textContent=bd.on?'Blend name':'Name';$('#vName').placeholder=bd.on?'e.g. KLOW or your own label':'Peptide name';
+      vfBlend=bd.on;paintVialChips();$('#vNameLbl').textContent=bd.on?'Blend name':'Name';$('#vName').placeholder=bd.on?'e.g. KLOW or your own label':'Peptide name';
       $('#vMgLbl').textContent=bd.on?'Total in vial (mg), added up for you':'Amount in vial ('+(vfUnit==='iu'?'IU':'mg')+')';
       if(!bd.on){$('#bdBox').innerHTML='';return}
       var mine=[];S.vials.forEach(function(x){if(isBlend(x))x.parts.forEach(function(q){if(mine.indexOf(q.name)<0)mine.push(q.name)});else if(!x.example&&mine.indexOf(x.name)<0)mine.push(x.name)});
       $('#pepNames').innerHTML=mine.concat(COMMON.filter(function(c){return mine.indexOf(c)<0})).map(function(n){return '<option value="'+esc(n)+'">'}).join('');
-      $('#bdBox').innerHTML='<div class="hint">Add each ingredient and how many mg of it is in the vial. Doses are logged as the whole blend, and each log shows how much of every ingredient it contains.</div>'+
+      $('#bdBox').innerHTML='<div class="hint">Pick a common blend above to fill in the ingredients, or type your own. Then enter how many mg of each is in the vial. On Log you can dose by one ingredient, and each log shows every ingredient.</div>'+
         bd.parts.map(function(q,i){return '<div class="row" style="gap:8px;align-items:center;margin-top:8px"><input class="bdN" data-bi="'+i+'" list="pepNames" value="'+esc(q.name)+'" placeholder="Ingredient '+(i+1)+'" autocomplete="off" style="flex:1;min-width:0"><input class="bdM" data-bi="'+i+'" type="number" inputmode="decimal" step="any" value="'+esc(q.mg)+'" placeholder="mg" style="width:92px;flex:none"><button type="button" class="btn sm ghost" data-bdrm="'+i+'" aria-label="Remove ingredient '+(i+1)+'" style="flex:none">✕</button></div>'}).join('')+
         '<div class="row" style="justify-content:space-between;align-items:center;margin-top:10px"><button type="button" class="btn sm" data-bdadd="1">+ Add ingredient</button><span class="small">Total <b class="mono" id="bdTotal"></b></span></div>';
       bdSync();
     };
-    $('#bdField').addEventListener('click',function(e){
+    var bdClick=function(e){
       var b=e.target.closest('button');if(!b)return;var d=b.dataset;
       if(d.bd){bd.on=d.bd==='blend';if(bd.on){vfUnit='mg';$$('[data-vu]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.vu==='mg')})}bdPaint();if(!bd.on)prev()}
       else if(d.bdadd){bd.parts.push({name:'',mg:''});bdPaint()}
       else if(d.bdrm!=null){if(bd.parts.length>2){bd.parts.splice(+d.bdrm,1);bdPaint()}else toast('A blend needs at least two ingredients')}
-    });
-    $('#bdField').addEventListener('input',function(e){var t=e.target;if(t.dataset.bi==null)return;var i=+t.dataset.bi;
+    };$('#bdField').addEventListener('click',bdClick);$('#bdBox').addEventListener('click',bdClick);
+    $('#bdBox').addEventListener('input',function(e){var t=e.target;if(t.dataset.bi==null)return;var i=+t.dataset.bi;
       if(t.classList.contains('bdN'))bd.parts[i].name=t.value;else{bd.parts[i].mg=t.value;bdSync()}$('#vErr').hidden=true});
+    $('#nameChips').addEventListener('click',function(e){var b=e.target.closest('[data-bp]');if(!b)return;e.stopPropagation();var p=blendPresets()[+b.dataset.bp];if(!p)return;
+      $('#vName').value=p[0];var old={};bd.parts.forEach(function(q){if(q.name)old[q.name.toLowerCase()]=q.mg});
+      bd.parts=p[1].map(function(n,i){return {name:n,mg:p[2]?p[2][i]:(old[n.toLowerCase()]||'')}});bdPaint();
+      var f=$$('#bdBox .bdM').filter(function(x){return !x.value})[0];if(f)f.focus()});
     bdPaint();
     var penSt={on:!!(v&&v.pen),color:(v&&v.penColor)||''};penBind('vp',penSt);
     var wOwn=(v&&v.waterId&&v.bac>0)?{id:v.waterId,ml:v.bac}:null;

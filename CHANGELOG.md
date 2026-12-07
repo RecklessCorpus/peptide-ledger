@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.22
+- Add a vial: "Single peptide or Blend" now comes first. Choosing Blend swaps the name chips for common blends (KLOW, GLOW, Wolverine, CJC-1295/Ipamorelin, Tesamorelin/Ipamorelin, Tirzepatide/Glycine, Semaglutide/B12) plus your own saved blends. Tapping one fills in the ingredient names (and amounts for your own blends).
+
 ## 1.21
 - Doses can be entered in mg as well as mcg: Log has mcg | mg | units (or clicks), and the schedule and edit-dose screens have an mg option. Doses are still saved in mcg, so nothing changes in your history. Not shown for IU vials.
 
