@@ -105,12 +105,26 @@ input[type=datetime-local],input[type=date]{min-height:44px}
 .draw .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .draw .big b{font-family:var(--font-mono);font-size:30px;letter-spacing:-.03em;font-weight:600}
 .draw svg{width:100%;height:auto;display:block;overflow:visible}
-.sy-glass{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
-.sy-fill{fill:var(--accent);opacity:.88}
-.sy-tick{stroke:var(--ink);stroke-width:1}
+.sy-barrel{fill:var(--surface);opacity:.6}
+.sy-edge{fill:none;stroke:var(--ink);stroke-opacity:.55;stroke-width:1.2}
+.sy-gloss{pointer-events:none}
+.sy-l1{stop-color:var(--accent);stop-opacity:.75}.sy-l2{stop-color:var(--accent);stop-opacity:.95}.sy-l3{stop-color:var(--accent);stop-opacity:.7}
+.sy-men{fill:var(--accent);opacity:.55}
+.sy-tick{stroke:var(--ink);stroke-width:.9;stroke-opacity:.8}
 .sy-txt{fill:var(--muted);font:500 9px var(--font-mono)}
-.sy-plunger{fill:var(--ink)}
-.sy-needle{stroke:var(--muted);stroke-width:1.5}
+.sy-rod{fill:var(--muted);opacity:.75}
+.sy-rod-in{opacity:.3}
+.sy-flange{fill:var(--muted);opacity:.55}
+.sy-rib{stroke:#000;stroke-opacity:.35;stroke-width:1}
+.sy-hub{fill:var(--muted);opacity:.5}
+.pn-holder{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.pn-win{fill:var(--bg);stroke:var(--line)}
+.pn-stop{fill:#22262b}
+.pn-dwin{fill:#f7f7f2;stroke:#000;stroke-opacity:.35}
+.pn-num{font:700 15px var(--font-mono);fill:#111}
+.pn-over{fill:#c0392b}
+.pn-arrow{fill:#f7f7f2;opacity:.9}
+.pn-grip{stroke:#000;stroke-opacity:.25;stroke-width:1}
 
 /* lists */
 .list{display:flex;flex-direction:column}
@@ -372,7 +386,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.19.2';
+var APP_VERSION='1.20';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -864,23 +878,74 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#back')
 function isPenCap(c){return c===60||c===80}
 function penCap(){return S.settings.penClicks===80?80:60}
 function dev(cap){return isPenCap(cap)?{w:'clicks',act:'Dial to',hold:'the '+cap+' clicks the pen dials'}:{w:'units',act:'Draw to',hold:'a '+cap+'-unit syringe holds'}}
-function syringeSVG(units,cap){
-  var W=300,x0=30,x1=250,y=8,h=26;var bw=x1-x0;
-  var u=isFinite(units)?Math.max(0,units):0;var fill=Math.min(u,cap)/cap*bw;
-  var step=cap<=30?1:cap<=50?2:isPenCap(cap)?2:5; var lab=cap<=30?5:10;
-  var ticks='';
-  for(var i=0;i<=cap;i+=step){
-    var x=x0+i/cap*bw;var major=(i%lab===0);
-    ticks+='<line class="sy-tick" x1="'+x+'" x2="'+x+'" y1="'+(y+h)+'" y2="'+(y+h+(major?9:5))+'"/>';
-    if(major)ticks+='<text class="sy-txt" x="'+x+'" y="'+(y+h+20)+'" text-anchor="middle">'+i+'</text>';
-  }
-  return '<svg viewBox="0 0 '+W+' 66" role="img" aria-label="'+(isPenCap(cap)?'Pen dialed to ':'Syringe filled to ')+fmt(u,1)+' '+dev(cap).w+' of '+cap+'">'+
-    '<rect class="sy-plunger" x="2" y="'+(y+h/2-1.5)+'" width="'+(x0-2)+'" height="3" rx="1.5"/>'+
-    '<rect class="sy-plunger" x="0" y="'+(y+4)+'" width="4" height="'+(h-8)+'" rx="2"/>'+
-    '<rect class="sy-glass" x="'+x0+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="3"/>'+
-    '<rect class="sy-fill sy-fill-r" x="'+(x0+1)+'" y="'+(y+1.5)+'" width="'+Math.max(0,fill-1)+'" height="'+(h-3)+'" rx="2"/>'+
-    '<line class="sy-needle" x1="'+x1+'" x2="'+(x1+44)+'" y1="'+(y+h/2)+'" y2="'+(y+h/2)+'"/>'+
-    ticks+'</svg>';
+var svgN=0;
+function syringeSVG(units,cap,penColor){
+  var u=isFinite(units)?Math.max(0,units):0;if(isPenCap(cap))return penSVG(u,cap,penColor);
+  var k='g'+(++svgN),W=320,H=78,x0=46,x1=262,y=14,h=30,bw=x1-x0,cy=y+h/2;
+  var fill=Math.min(u,cap)/cap*bw,fx=x1-fill;
+  var step=cap<=30?1:cap<=50?1:2, lab=cap<=30?5:10, ticks='';
+  for(var i=0;i<=cap;i+=step){var x=x1-i/cap*bw,major=i%lab===0,mid=!major&&cap>50?(i%5===0):false;
+    ticks+='<line class="sy-tick" x1="'+x.toFixed(2)+'" x2="'+x.toFixed(2)+'" y1="'+y+'" y2="'+(y+(major?11:mid?8:5))+'"/>';
+    if(major)ticks+='<text class="sy-txt" x="'+x.toFixed(2)+'" y="'+(y+h+12)+'" text-anchor="middle">'+i+'</text>'}
+  var pr=Math.max(x0,fx)-8; /* stopper position: plunger pulled back to the fill line */
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Syringe filled to '+fmt(u,1)+' units of '+cap+'">'+
+   '<defs><linearGradient id="'+k+'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>'+
+   '<linearGradient id="'+k+'l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sy-l1"/><stop offset=".5" class="sy-l2"/><stop offset="1" class="sy-l3"/></linearGradient>'+
+   '<linearGradient id="'+k+'n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset=".5" stop-color="#9aa3ad"/><stop offset="1" stop-color="#5f6872"/></linearGradient>'+
+   '<linearGradient id="'+k+'r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f57"/><stop offset=".5" stop-color="#22262b"/><stop offset="1" stop-color="#0e1013"/></linearGradient></defs>'+
+   /* plunger rod and thumb press */
+   '<rect class="sy-rod" x="2" y="'+(cy-2.5)+'" width="'+(x0-2)+'" height="5" rx="1.5"/><rect class="sy-rod sy-rod-in" x="'+x0+'" y="'+(cy-2)+'" width="'+Math.max(0,pr-x0)+'" height="4" rx="1.5"/>'+
+   '<rect class="sy-rod" x="0" y="'+(y-2)+'" width="7" height="'+(h+4)+'" rx="3"/>'+
+   /* finger flange */
+   '<rect class="sy-flange" x="'+(x0-6)+'" y="'+(y-9)+'" width="6" height="'+(h+18)+'" rx="2.5"/>'+
+   /* barrel */
+   '<rect class="sy-barrel" x="'+x0+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="5"/>'+
+   (fill>0.5?'<rect x="'+fx.toFixed(2)+'" y="'+(y+2)+'" width="'+Math.max(0,fill-1.5).toFixed(2)+'" height="'+(h-4)+'" rx="3" fill="url(#'+k+'l)"/><ellipse class="sy-men" cx="'+(fx+1.2).toFixed(2)+'" cy="'+cy+'" rx="2.2" ry="'+(h/2-2.5)+'"/>':'')+
+   /* rubber stopper */
+   '<rect x="'+(Math.max(x0,fx)-8).toFixed(2)+'" y="'+(y+1.5)+'" width="8" height="'+(h-3)+'" rx="2.5" fill="url(#'+k+'r)"/>'+
+   '<line class="sy-rib" x1="'+(Math.max(x0,fx)-5.5).toFixed(2)+'" x2="'+(Math.max(x0,fx)-5.5).toFixed(2)+'" y1="'+(y+2)+'" y2="'+(y+h-2)+'"/>'+
+   ticks+
+   '<rect x="'+x0+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="5" fill="url(#'+k+'b)" class="sy-gloss"/>'+
+   '<rect class="sy-edge" x="'+x0+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="5"/>'+
+   /* hub and needle */
+   '<path class="sy-hub" d="M'+x1+' '+(y+6)+' h10 l8 5 v'+(h-22)+' l-8 5 h-10 z"/>'+
+   '<rect x="'+(x1+18)+'" y="'+(cy-1)+'" width="'+(W-x1-20)+'" height="2" rx="1" fill="url(#'+k+'n)"/>'+
+   '<path d="M'+(W-2)+' '+(cy-1)+' l2 1 l-2 1 z" fill="#9aa3ad"/>'+
+   '</svg>';
+}
+function penSVG(u,cap,color){
+  var k='p'+(++svgN),W=320,H=82,y=22,h=34,cy=y+h/2,c=PEN_HEX[color]||'#5b6cff';
+  var clicks=Math.round(u),over=u>cap,frac=Math.min(u,cap)/cap;
+  var cx0=40,cx1=150,cw=cx1-cx0; /* cartridge window */
+  var liq=cw*(1-0.15*frac); /* liquid in the cartridge drops as you dial */
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pen dialed to '+clicks+' clicks of '+cap+'">'+
+   '<defs><linearGradient id="'+k+'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".22" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>'+
+   '<linearGradient id="'+k+'m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#b9c0c8"/><stop offset="1" stop-color="#6b737c"/></linearGradient>'+
+   '<linearGradient id="'+k+'l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sy-l1"/><stop offset=".5" class="sy-l2"/><stop offset="1" class="sy-l3"/></linearGradient></defs>'+
+   /* needle and hub */
+   '<rect x="2" y="'+(cy-0.8)+'" width="16" height="1.6" rx=".8" fill="url(#'+k+'m)"/>'+
+   '<path d="M18 '+(cy-6)+' h10 l4 2 v8 l-4 2 h-10 z" fill="url(#'+k+'m)"/>'+
+   /* cartridge holder */
+   '<rect x="32" y="'+(y+3)+'" width="'+(cx1-32+6)+'" height="'+(h-6)+'" rx="7" class="pn-holder"/>'+
+   '<rect x="'+cx0+'" y="'+(y+7)+'" width="'+cw+'" height="'+(h-14)+'" rx="4" class="pn-win"/>'+
+   '<rect x="'+cx0+'" y="'+(y+8)+'" width="'+liq.toFixed(1)+'" height="'+(h-16)+'" rx="3" fill="url(#'+k+'l)"/>'+
+   '<rect x="'+(cx0+liq-3).toFixed(1)+'" y="'+(y+7.5)+'" width="5" height="'+(h-15)+'" rx="1.5" class="pn-stop"/>'+
+   '<rect x="32" y="'+(y+3)+'" width="'+(cx1-32+6)+'" height="'+(h-6)+'" rx="7" fill="url(#'+k+'c)"/>'+
+   /* body */
+   '<rect x="'+(cx1+4)+'" y="'+y+'" width="128" height="'+h+'" rx="10" fill="'+c+'"/>'+
+   
+   /* dose window */
+   '<rect x="236" y="'+(y+6)+'" width="38" height="'+(h-12)+'" rx="5" class="pn-dwin"/>'+
+   '<text x="255" y="'+(cy+5)+'" text-anchor="middle" class="pn-num'+(over?' pn-over':'')+'">'+(over?cap:clicks)+'</text>'+
+   '<path d="M232 '+(cy-4)+' l4 4 l-4 4 z" class="pn-arrow"/>'+
+   '<rect x="'+(cx1+4)+'" y="'+y+'" width="128" height="'+h+'" rx="10" fill="url(#'+k+'c)"/>'+
+   /* dial knob with grip */
+   '<rect x="284" y="'+(y+2)+'" width="22" height="'+(h-4)+'" rx="6" fill="url(#'+k+'m)"/>'+
+   (function(){var g='';for(var i=0;i<6;i++)g+='<line x1="'+(287+i*3.4)+'" x2="'+(287+i*3.4)+'" y1="'+(y+5)+'" y2="'+(y+h-5)+'" class="pn-grip"/>';return g})()+
+   '<rect x="306" y="'+(y+9)+'" width="10" height="'+(h-18)+'" rx="3" fill="url(#'+k+'m)"/>'+
+   '<text x="255" y="'+(y-7)+'" text-anchor="middle" class="sy-txt">clicks</text>'+
+   '<text x="'+((cx0+cx1)/2)+'" y="'+(y+h+14)+'" text-anchor="middle" class="sy-txt">'+cap+'-click pen</text>'+
+   '</svg>';
 }
 
 /* ---------- LOG tab ---------- */
@@ -931,7 +996,7 @@ function updateDraw(){
     :'<div class="big"><span class="lbl">'+dev(cap).act+'</span><b class="muted">–</b><span class="muted">enter a dose</span></div>';
   var bl='';
   if(isBlend(v)&&isFinite(mcg)&&a>0){var sp=splitDose(v,mcg);bl='<div class="small" style="margin-top:10px"><span class="lbl">This dose contains</span>'+sp.map(function(q){return '<div class="row" style="justify-content:space-between"><span>'+esc(q.name)+'</span><span class="mono">'+fmtMcg(q.mcg)+'</span></div>'}).join('')+'</div>'}
-  box.innerHTML=big+syringeSVG(units,cap)+bl+warn;
+  box.innerHTML=big+syringeSVG(units,cap,isPenV(v)?v.penColor:'')+bl+warn;
 }
 function setMode(m){
   var v=currentVial();var st=v?stats(v):null;var a=num($('#lAmt').value);

@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.20
+- Log: pen vials show a pen drawing in your pen colour, with the clicks to dial in a dose window by the dial knob and the cartridge level in its window.
+- Log: the syringe drawing is redrawn with a glass barrel, plunger and rubber stopper, finer unit marks and a needle hub.
+
 ## 1.19.2
 - Vials: extra space at the bottom of the list so you can scroll the last vial (and its Mix button) above the Add vial button.
 
