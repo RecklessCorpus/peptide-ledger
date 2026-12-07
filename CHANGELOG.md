@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.24.2
+- Privacy policy: a Close button at the top and a clear "Back to Peptide Ledger" button at the bottom. Both return to the app (or close the tab it opened in).
+
 ## 1.24.1
 - Vial form: "Discard after (days)" label shortened again, with a "Counted from the mixed date" hint, so it lines up with Ordered / made on.
 

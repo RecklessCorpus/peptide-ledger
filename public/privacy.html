@@ -23,11 +23,15 @@ a{color:var(--accent)}
 table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
 th,td{text-align:left;border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
 th{color:var(--muted);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 15px system-ui,-apple-system,sans-serif;text-decoration:none;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#0D1411}}
+header .btn{margin-left:auto;padding:8px 14px}
+.backrow{margin-top:22px;text-align:center}
 </style>
 </head>
 <body>
 <main>
-<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 5, 2026</div></div></header>
+<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 5, 2026</div></div><a class="btn pl-close" href="./">Close</a></header>
 
 <p>Peptide Ledger is a free tracker for vials, doses, schedules and check-ins. It is built and run by Kris (RecklessCorpus). This page explains what data the app keeps, where it goes, and what control you have.</p>
 
@@ -77,7 +81,8 @@ th{color:var(--muted);font-weight:600}
 <h2>Contact</h2>
 <p>Questions or a written data request: <a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a>. Bug reports: <a href="https://github.com/RecklessCorpus/peptide-ledger/issues">GitHub Issues</a>.</p>
 
-<p class="muted"><a href="./">← Back to Peptide Ledger</a></p>
+<div class="backrow"><a class="btn pl-close" href="./">← Back to Peptide Ledger</a></div>
+<script>document.querySelectorAll('.pl-close').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(history.length>1&&document.referrer.indexOf(location.origin)===0){history.back();return}try{window.close()}catch(x){}setTimeout(function(){location.href='./'},150)})});</script>
 </main>
 </body>
 </html>
