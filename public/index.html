@@ -390,7 +390,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.24';
+var APP_VERSION='1.24.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1312,7 +1312,7 @@ function vialForm(v){
   waterPickHtml('vW')+penHtml('vp')+
   '<div class="field"><label for="vMixed">Mixed on</label><input id="vMixed" type="date" value="'+esc(v.mixed||'')+'"></div></div>'+
   '<div class="grid2"><div class="field"><label for="vOrd">Ordered / made on</label><input id="vOrd" type="date" value="'+esc(v.ordered||'')+'"></div>'+
-  '<div class="field"><label for="vDays">Discard after mixing (days)</label><input id="vDays" type="number" inputmode="numeric" min="1" value="'+esc(v.days||28)+'"></div></div>'+
+  '<div class="field"><label for="vDays">Discard after (days)</label><input id="vDays" type="number" inputmode="numeric" min="1" value="'+esc(v.days||28)+'"><div class="hint">Counted from the mixed date</div></div></div>'+
   '<div class="grid2"><div class="field"><label for="vLot">Lot / batch</label><input id="vLot" value="'+esc(v.lot||'')+'" autocomplete="off"></div>'+
   '<div class="field"><label for="vSrc">Source</label><input id="vSrc" value="'+esc(v.source||'')+'" autocomplete="off"></div></div>'+
   '<div class="field"><label for="vStore">Storage</label><select id="vStore">'+['','Fridge','Freezer','Room temp'].map(function(o){return '<option value="'+o+'"'+(v.storage===o?' selected':'')+'>'+(o||'Not set')+'</option>'}).join('')+'</select></div>'+
