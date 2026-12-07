@@ -389,7 +389,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.22.3';
+var APP_VERSION='1.23';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1265,17 +1265,27 @@ var COMMON=['BPC-157','TB-500','Tirzepatide','Semaglutide','Retatrutide','CJC-12
 function chipRow(attr,vals,cur,lab){return vals.map(function(x){return '<button type="button" data-'+attr+'="'+esc(x)+'" aria-pressed="'+(String(cur)===String(x))+'">'+esc(lab?lab(x):x)+'</button>'}).join('')}
 /* Common blends: picking one fills the ingredient names (amounts vary, so they are left for you). Your own saved blends fill amounts too. */
 var BLENDS=[['KLOW',['GHK-Cu','BPC-157','TB-500','KPV']],['GLOW',['GHK-Cu','BPC-157','TB-500']],['Wolverine',['BPC-157','TB-500']],['CJC-1295/Ipamorelin',['CJC-1295 (no DAC)','Ipamorelin']],['Tesamorelin/Ipamorelin',['Tesamorelin','Ipamorelin']],['Deadpool',['BPC-157','TB-500','Cartalax']],['Tirzepatide + …',['Tirzepatide','']],['Semaglutide + …',['Semaglutide','']],['Retatrutide + …',['Retatrutide','']]];
-var vfBlend=false;
-function blendPresets(){var out=[],seen={};S.vials.forEach(function(v){if(isBlend(v)&&!v.example&&!seen[v.name.toLowerCase()]){seen[v.name.toLowerCase()]=1;out.push([v.name,v.parts.map(function(q){return q.name}),v.parts.map(function(q){return q.mg})])}});
+var vfBlend=false,vfMore=false,CHIP_MAX=8;
+/* Your own names first, most used first (doses logged, then vials). */
+function useScore(){var sc={};S.vials.forEach(function(v){if(!v.example){var k=v.name.toLowerCase();sc[k]=(sc[k]||0)+1}});S.doses.forEach(function(d){if(!d.example&&d.name){var k=d.name.toLowerCase();sc[k]=(sc[k]||0)+3}});return sc}
+function chipLimit(items,nm,label){/* items: [{key,label}] → visible list plus a More/Less chip */
+  var q=nm.toLowerCase(),exact=items.some(function(x){return x.label.toLowerCase()===q});
+  if(q&&!exact){var f=items.filter(function(x){return x.label.toLowerCase().indexOf(q)>=0});return {list:f,more:''}}
+  if(vfMore||items.length<=CHIP_MAX+1)return {list:items,more:items.length>CHIP_MAX+1?'<button type="button" data-nmore="0">Less</button>':''};
+  return {list:items.slice(0,CHIP_MAX),more:'<button type="button" data-nmore="1">More ('+(items.length-CHIP_MAX)+')</button>'}}
+function blendPresets(){var out=[],seen={};S.vials.slice().sort(function(a,b){var sc=useScore();return (sc[b.name.toLowerCase()]||0)-(sc[a.name.toLowerCase()]||0)}).forEach(function(v){if(isBlend(v)&&!v.example&&!seen[v.name.toLowerCase()]){seen[v.name.toLowerCase()]=1;out.push([v.name,v.parts.map(function(q){return q.name}),v.parts.map(function(q){return q.mg})])}});
   BLENDS.forEach(function(b){if(!seen[b[0].toLowerCase()])out.push(b)});return out}
 function paintVialChips(){
   if(!$('#nameChips'))return;
   var nm=$('#vName').value.trim();var mine=[];
-  if(vfBlend){var bp=blendPresets();$('#nameChips').innerHTML=bp.map(function(b,i){return '<button type="button" data-bp="'+i+'" aria-pressed="'+(b[0]===nm)+'">'+esc(b[0])+'</button>'}).join('')}
+  if(vfBlend){var bp=blendPresets().map(function(b,i){return {key:i,label:b[0]}});var L=chipLimit(bp,nm);$('#nameChips').innerHTML=L.list.map(function(b){return '<button type="button" data-bp="'+b.key+'" aria-pressed="'+(b.label===nm)+'">'+esc(b.label)+'</button>'}).join('')+L.more}
   else{
-  S.vials.forEach(function(v){if(!v.example&&!isBlend(v)&&mine.indexOf(v.name)<0)mine.push(v.name)});
-  var names=mine.concat(COMMON.filter(function(c){return mine.indexOf(c)<0}));
-  $('#nameChips').innerHTML=chipRow('qn',names,nm);}
+  var sc=useScore();S.vials.forEach(function(v){if(!v.example&&!isBlend(v)&&mine.indexOf(v.name)<0)mine.push(v.name)});
+  mine.sort(function(a,b){return (sc[b.toLowerCase()]||0)-(sc[a.toLowerCase()]||0)});
+  var low=mine.map(function(x){return x.toLowerCase()});
+  var names=mine.concat(COMMON.filter(function(c){return low.indexOf(c.toLowerCase())<0}));
+  var L2=chipLimit(names.map(function(n){return {key:n,label:n}}),nm);
+  $('#nameChips').innerHTML=chipRow('qn',L2.list.map(function(x){return x.label}),nm)+L2.more;}
   $('#mgChips').innerHTML=vfUnit==='iu'?chipRow('qm',[5,10,15,24,36],num($('#vMg').value),function(x){return x+' IU'}):chipRow('qm',[1,2,2.5,3,5,7.5,10,12.5,15,20,30,50],num($('#vMg').value),function(x){return x+' mg'});
   $('#waterChips').innerHTML=chipRow('qw',[1,2,3,5],num($('#vBac').value),function(x){return x+' mL'});
   if($('#qtyChips'))$('#qtyChips').innerHTML=chipRow('qq',[1,5,10,20],num($('#vQty').value),function(x){return '×'+x});
@@ -1401,7 +1411,8 @@ function openVial(id){
     };$('#bdField').addEventListener('click',bdClick);$('#bdBox').addEventListener('click',bdClick);
     $('#bdBox').addEventListener('input',function(e){var t=e.target;if(t.dataset.bi==null)return;var i=+t.dataset.bi;
       if(t.classList.contains('bdN')){var autoNm=bd.parts.map(function(q){return q.name.trim()}).filter(Boolean).join('/'),cn=$('#vName').value.trim();bd.parts[i].name=t.value;if(!cn||cn===autoNm||cn===bd.parts[0].name.trim())$('#vName').value=bd.parts.map(function(q){return q.name.trim()}).filter(Boolean).join('/')}else{bd.parts[i].mg=t.value;bdSync()}$('#vErr').hidden=true});
-    $('#nameChips').addEventListener('click',function(e){var b=e.target.closest('[data-bp]');if(!b)return;e.stopPropagation();var p=blendPresets()[+b.dataset.bp];if(!p)return;
+    vfMore=false;
+    $('#nameChips').addEventListener('click',function(e){var m=e.target.closest('[data-nmore]');if(m){e.stopPropagation();vfMore=m.dataset.nmore==='1';paintVialChips();return}var b=e.target.closest('[data-bp]');if(!b)return;e.stopPropagation();var p=blendPresets()[+b.dataset.bp];if(!p)return;
       $('#vName').value=p[0].replace(/ \+ …$/,'');var old={};bd.parts.forEach(function(q){if(q.name)old[q.name.toLowerCase()]=q.mg});
       bd.parts=p[1].map(function(n,i){return {name:n,mg:p[2]?p[2][i]:(old[n.toLowerCase()]||'')}});bdPaint();
       var f=$$('#bdBox .bdN').filter(function(x){return !x.value})[0]||$$('#bdBox .bdM').filter(function(x){return !x.value})[0];if(f)f.focus()});

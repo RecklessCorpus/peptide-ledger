@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.23
+- Add a vial: name and blend chips show 8 at a time with a More button for the rest. Your own peptides and blends come first, most used first. Typing a name filters the chips.
+
 ## 1.22.3
 - Added SS-31, KPV, Epitalon and Cagrilintide to the peptide name chips.
 
