@@ -386,7 +386,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.20';
+var APP_VERSION='1.20.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -886,7 +886,7 @@ function syringeSVG(units,cap,penColor){
   var step=cap<=30?1:cap<=50?1:2, lab=cap<=30?5:10, ticks='';
   for(var i=0;i<=cap;i+=step){var x=x1-i/cap*bw,major=i%lab===0,mid=!major&&cap>50?(i%5===0):false;
     ticks+='<line class="sy-tick" x1="'+x.toFixed(2)+'" x2="'+x.toFixed(2)+'" y1="'+y+'" y2="'+(y+(major?11:mid?8:5))+'"/>';
-    if(major)ticks+='<text class="sy-txt" x="'+x.toFixed(2)+'" y="'+(y+h+12)+'" text-anchor="middle">'+i+'</text>'}
+    if(major)ticks+='<text class="sy-txt" x="'+x.toFixed(2)+'" y="'+(y+h+14)+'" text-anchor="middle">'+i+'</text>'}
   var pr=Math.max(x0,fx)-8; /* stopper position: plunger pulled back to the fill line */
   return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Syringe filled to '+fmt(u,1)+' units of '+cap+'">'+
    '<defs><linearGradient id="'+k+'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>'+
@@ -897,7 +897,7 @@ function syringeSVG(units,cap,penColor){
    '<rect class="sy-rod" x="2" y="'+(cy-2.5)+'" width="'+(x0-2)+'" height="5" rx="1.5"/><rect class="sy-rod sy-rod-in" x="'+x0+'" y="'+(cy-2)+'" width="'+Math.max(0,pr-x0)+'" height="4" rx="1.5"/>'+
    '<rect class="sy-rod" x="0" y="'+(y-2)+'" width="7" height="'+(h+4)+'" rx="3"/>'+
    /* finger flange */
-   '<rect class="sy-flange" x="'+(x0-6)+'" y="'+(y-9)+'" width="6" height="'+(h+18)+'" rx="2.5"/>'+
+   '<rect class="sy-flange" x="'+(x0-7)+'" y="'+(y-8)+'" width="6" height="'+(h+12)+'" rx="2.5"/>'+
    /* barrel */
    '<rect class="sy-barrel" x="'+x0+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="5"/>'+
    (fill>0.5?'<rect x="'+fx.toFixed(2)+'" y="'+(y+2)+'" width="'+Math.max(0,fill-1.5).toFixed(2)+'" height="'+(h-4)+'" rx="3" fill="url(#'+k+'l)"/><ellipse class="sy-men" cx="'+(fx+1.2).toFixed(2)+'" cy="'+cy+'" rx="2.2" ry="'+(h/2-2.5)+'"/>':'')+
