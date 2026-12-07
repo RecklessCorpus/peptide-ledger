@@ -389,7 +389,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.22';
+var APP_VERSION='1.22.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -1264,7 +1264,7 @@ function penBind(id,st){
 var COMMON=['BPC-157','TB-500','Tirzepatide','Semaglutide','Retatrutide','CJC-1295','Ipamorelin','GHK-Cu','Sermorelin','Tesamorelin','NAD+','MOTS-c'];
 function chipRow(attr,vals,cur,lab){return vals.map(function(x){return '<button type="button" data-'+attr+'="'+esc(x)+'" aria-pressed="'+(String(cur)===String(x))+'">'+esc(lab?lab(x):x)+'</button>'}).join('')}
 /* Common blends: picking one fills the ingredient names (amounts vary, so they are left for you). Your own saved blends fill amounts too. */
-var BLENDS=[['KLOW',['GHK-Cu','BPC-157','TB-500','KPV']],['GLOW',['GHK-Cu','BPC-157','TB-500']],['Wolverine (BPC/TB)',['BPC-157','TB-500']],['CJC-1295/Ipamorelin',['CJC-1295 (no DAC)','Ipamorelin']],['Tesamorelin/Ipamorelin',['Tesamorelin','Ipamorelin']],['Tirzepatide/Glycine',['Tirzepatide','Glycine']],['Semaglutide/B12',['Semaglutide','Vitamin B12']]];
+var BLENDS=[['KLOW',['GHK-Cu','BPC-157','TB-500','KPV']],['GLOW',['GHK-Cu','BPC-157','TB-500']],['Wolverine (BPC/TB)',['BPC-157','TB-500']],['CJC-1295/Ipamorelin',['CJC-1295 (no DAC)','Ipamorelin']],['Tesamorelin/Ipamorelin',['Tesamorelin','Ipamorelin']],['Deadpool',['BPC-157','TB-500','Cartalax']],['Tirzepatide + …',['Tirzepatide','']],['Semaglutide + …',['Semaglutide','']],['Retatrutide + …',['Retatrutide','']]];
 var vfBlend=false;
 function blendPresets(){var out=[],seen={};S.vials.forEach(function(v){if(isBlend(v)&&!v.example&&!seen[v.name.toLowerCase()]){seen[v.name.toLowerCase()]=1;out.push([v.name,v.parts.map(function(q){return q.name}),v.parts.map(function(q){return q.mg})])}});
   BLENDS.forEach(function(b){if(!seen[b[0].toLowerCase()])out.push(b)});return out}
@@ -1400,11 +1400,11 @@ function openVial(id){
       else if(d.bdrm!=null){if(bd.parts.length>2){bd.parts.splice(+d.bdrm,1);bdPaint()}else toast('A blend needs at least two ingredients')}
     };$('#bdField').addEventListener('click',bdClick);$('#bdBox').addEventListener('click',bdClick);
     $('#bdBox').addEventListener('input',function(e){var t=e.target;if(t.dataset.bi==null)return;var i=+t.dataset.bi;
-      if(t.classList.contains('bdN'))bd.parts[i].name=t.value;else{bd.parts[i].mg=t.value;bdSync()}$('#vErr').hidden=true});
+      if(t.classList.contains('bdN')){var autoNm=bd.parts.map(function(q){return q.name.trim()}).filter(Boolean).join('/'),cn=$('#vName').value.trim();bd.parts[i].name=t.value;if(!cn||cn===autoNm||cn===bd.parts[0].name.trim())$('#vName').value=bd.parts.map(function(q){return q.name.trim()}).filter(Boolean).join('/')}else{bd.parts[i].mg=t.value;bdSync()}$('#vErr').hidden=true});
     $('#nameChips').addEventListener('click',function(e){var b=e.target.closest('[data-bp]');if(!b)return;e.stopPropagation();var p=blendPresets()[+b.dataset.bp];if(!p)return;
-      $('#vName').value=p[0];var old={};bd.parts.forEach(function(q){if(q.name)old[q.name.toLowerCase()]=q.mg});
+      $('#vName').value=p[0].replace(/ \+ …$/,'');var old={};bd.parts.forEach(function(q){if(q.name)old[q.name.toLowerCase()]=q.mg});
       bd.parts=p[1].map(function(n,i){return {name:n,mg:p[2]?p[2][i]:(old[n.toLowerCase()]||'')}});bdPaint();
-      var f=$$('#bdBox .bdM').filter(function(x){return !x.value})[0];if(f)f.focus()});
+      var f=$$('#bdBox .bdN').filter(function(x){return !x.value})[0]||$$('#bdBox .bdM').filter(function(x){return !x.value})[0];if(f)f.focus()});
     bdPaint();
     var penSt={on:!!(v&&v.pen),color:(v&&v.penColor)||''};penBind('vp',penSt);
     var wOwn=(v&&v.waterId&&v.bac>0)?{id:v.waterId,ml:v.bac}:null;

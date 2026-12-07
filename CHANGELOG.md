@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.22.1
+- Blend presets: added Deadpool (BPC-157, TB-500, Cartalax). Replaced the fixed Tirzepatide/Glycine and Semaglutide/B12 presets with Tirzepatide + …, Semaglutide + … and Retatrutide + …, which fill the main peptide and leave the second ingredient for you to type. The blend name fills in as you type (e.g. Tirzepatide/Glycine).
+
 ## 1.22
 - Add a vial: "Single peptide or Blend" now comes first. Choosing Blend swaps the name chips for common blends (KLOW, GLOW, Wolverine, CJC-1295/Ipamorelin, Tesamorelin/Ipamorelin, Tirzepatide/Glycine, Semaglutide/B12) plus your own saved blends. Tapping one fills in the ingredient names (and amounts for your own blends).
 
