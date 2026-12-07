@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.20.3
+- Added the Cloudflare Web Analytics snippet so page views and visits are counted (no cookies, no personal data).
+
 ## 1.20.2
 - Pen drawing restyled after a real reusable pen: clear cartridge holder with marks, chrome ring, coloured body with grip pad, dose window, and a black knurled twist knob.
 
