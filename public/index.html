@@ -134,6 +134,10 @@ input[type=datetime-local],input[type=date]{min-height:44px}
 .vial .selck{position:absolute;left:14px;top:16px;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 .vial.selected{outline:2px solid var(--accent);outline-offset:-2px}
 .vial.selected .selck{background:var(--accent);border-color:var(--accent);color:#fff}
+.ab-hd{display:flex;gap:12px;align-items:center;margin-bottom:6px}.ab-hd img{border-radius:10px}.ab-hd b{font-size:17px}
+.ab-list{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:4px 0 10px;font-size:14px}
+.ab-list dt{color:var(--muted);margin:0}.ab-list dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.ab-list a,#aboutCard .hint a{color:var(--accent);text-decoration:none}
 .pn-clear{fill:#fff;fill-opacity:.08;stroke:var(--ink);stroke-opacity:.35;stroke-width:1}
 .pn-tk{stroke:var(--ink);stroke-opacity:.55;stroke-width:.9}
 .pn-knurl{stroke:#000;stroke-opacity:.55;stroke-width:.8}
@@ -379,12 +383,16 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <p class="hint"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By using this app, you acknowledge this.</p>
     </div>
     <div class="card" id="aboutCard">
-      <h2>About</h2>
-      <p class="small"><b>Peptide Ledger</b> <span class="mono muted" id="aboutVer"></span></p>
-      <p class="small">Developed by <b>Kris</b>, aka <a href="https://github.com/RecklessCorpus" target="_blank" rel="noopener" style="color:var(--accent)">RecklessCorpus</a>. Built with the help of Claude by Anthropic. The dose math is tested and reviewed.</p>
-      <p class="small">Bug reports and feature requests: <a href="https://github.com/RecklessCorpus/peptide-ledger/issues" target="_blank" rel="noopener" style="color:var(--accent)">GitHub Issues</a>. Source code: <a href="https://github.com/RecklessCorpus/peptide-ledger" target="_blank" rel="noopener" style="color:var(--accent)">github.com/RecklessCorpus/peptide-ledger</a> (AGPL-3.0).</p>
-      <p class="small">Account help: <a href="mailto:kris@recklesscorpus.com" style="color:var(--accent)">kris@recklesscorpus.com</a>. Requests to access or restore your account data must come from you, in writing, to this address.</p>
-      <p class="hint">Free to use. A record-keeping tool only, not medical advice. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy policy</a></p>
+      <div class="ab-hd"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Peptide Ledger</b><div class="mono muted small" id="aboutVer"></div></div></div>
+      <p class="small muted" id="aboutBeta" hidden>Beta: thanks for testing. Please report anything that looks off.</p>
+      <dl class="ab-list">
+        <dt>Developer</dt><dd>Kris (<a href="https://github.com/RecklessCorpus" target="_blank" rel="noopener">RecklessCorpus</a>)</dd>
+        <dt>Feedback</dt><dd><a href="https://github.com/RecklessCorpus/peptide-ledger/issues" target="_blank" rel="noopener">Report a bug or request a feature</a></dd>
+        <dt>Support</dt><dd><a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a></dd>
+        <dt>Source</dt><dd><a href="https://github.com/RecklessCorpus/peptide-ledger" target="_blank" rel="noopener">GitHub</a> · AGPL-3.0</dd>
+        <dt>Privacy</dt><dd><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></dd>
+      </dl>
+      <p class="hint">Account data is only accessed or restored at your written request from your account email. Built with the help of Claude by Anthropic. Free to use; a record-keeping tool, not medical advice.</p>
     </div>
   </section>
 </div>
@@ -406,7 +414,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.25';
+var APP_VERSION='1.25.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -2204,7 +2212,7 @@ $('#dWipe').onclick=function(){
   };
 };
 var betaTag=IS_BETA?'<span class="beta">BETA</span>':'';$('#ver').innerHTML='v'+APP_VERSION+betaTag;$('#aboutVer').innerHTML='v'+APP_VERSION+betaTag;
-if(IS_BETA)$('#aboutVer').parentNode.insertAdjacentHTML('afterend','<p class="small">Peptide Ledger is in beta. Please report anything odd on <a href="https://github.com/RecklessCorpus/peptide-ledger/issues" target="_blank" rel="noopener" style="color:var(--accent)">GitHub Issues</a>.</p>');
+if(IS_BETA)$('#aboutBeta').hidden=false;
 
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 window.addEventListener('pageshow',function(){window.scrollTo(0,0)});

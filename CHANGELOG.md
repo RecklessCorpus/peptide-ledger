@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.25.1
+- About card redesigned: app icon and version, then a short list (Developer, Feedback, Support, Source, Privacy) and one line of fine print.
+
 ## 1.25
 - Finished tab: Select (or long-press a card) to pick several finished vials, with Select all, a count and Delete (N). A confirm dialog says dose history is kept.
 - Deleting shows "Deleted N vials · Undo" for about 6 seconds. Nothing is saved or synced until that window ends, the app is backgrounded or closed, or another delete starts. Undo puts the vials back exactly as they were.
