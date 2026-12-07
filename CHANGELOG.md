@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.21
+- Doses can be entered in mg as well as mcg: Log has mcg | mg | units (or clicks), and the schedule and edit-dose screens have an mg option. Doses are still saved in mcg, so nothing changes in your history. Not shown for IU vials.
+
 ## 1.20.3
 - Added the Cloudflare Web Analytics snippet so page views and visits are counted (no cookies, no personal data).
 

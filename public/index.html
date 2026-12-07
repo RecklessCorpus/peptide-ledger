@@ -248,7 +248,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
         <div class="field"><label for="lVial">Vial</label><select id="lVial"></select><div class="hint" id="lVialInfo"></div></div>
         <div class="field">
           <div class="row" style="justify-content:space-between"><label for="lAmt">Dose</label>
-            <div class="seg" role="group" aria-label="Dose unit"><button type="button" id="mMcg" aria-pressed="true">mcg</button><button type="button" id="mUnits" aria-pressed="false">units</button></div></div>
+            <div class="seg" role="group" aria-label="Dose unit"><button type="button" id="mMcg" aria-pressed="true">mcg</button><button type="button" id="mMg" aria-pressed="false">mg</button><button type="button" id="mUnits" aria-pressed="false">units</button></div></div>
           <input id="lAmt" type="number" inputmode="decimal" step="any" min="0" placeholder="0">
           <div class="qc" id="doseChips"></div>
           <div id="blendBy"></div>
@@ -389,7 +389,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.20.3';
+var APP_VERSION='1.21';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
@@ -437,6 +437,8 @@ function isBlend(v){return !!v&&Array.isArray(v.parts)&&v.parts.length>1}
 function strLabel(v){if(isBlend(v))return v.parts.map(function(p){return fmt(p.mg,2)}).join(' + ')+' mg';return fmt(v.mg,2)+(isIU(v)?' IU':' mg')}
 function splitDose(v,mcg){if(!isBlend(v))return null;var tot=v.parts.reduce(function(a,p){return a+p.mg},0);if(!(tot>0))return null;return v.parts.map(function(p){return {name:p.name,mcg:+(mcg*p.mg/tot).toFixed(3)}})}
 /* Blend dose basis: doses are entered as one ingredient (default the first) or the whole blend (doseBy -1). Stored doses stay whole-blend mcg. */
+/* Entered amount scale: mg mode is 1000 mcg per unit typed (not for IU vials). */
+function kf(v){return prefs.mode==='mg'&&v&&!isIU(v)?1000:1}
 function blendBy(v){if(!isBlend(v))return -1;var i=v.doseBy==null?0:v.doseBy;return i>=0&&i<v.parts.length&&v.parts[i].mg>0?i:-1}
 function bf(v){var i=blendBy(v);if(i<0)return 1;var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return tot/v.parts[i].mg}
 function byName(v){var i=blendBy(v);return i<0?'':v.parts[i].name}
@@ -972,7 +974,7 @@ function prefillAmount(force){
   if(!force&&inp.dataset.touched==='1')return;
   if(st.ds.length){
     var last=st.ds[0];
-    inp.value=prefs.mode==='units'?String(+(last.units!=null?last.units:unitsFor(last.mcg,st.conc)).toFixed(2)):String(+(last.mcg/bf(v)).toFixed(2));
+    inp.value=prefs.mode==='units'?String(+(last.units!=null?last.units:unitsFor(last.mcg,st.conc)).toFixed(2)):String(+(last.mcg/bf(v)/kf(v)).toFixed(prefs.mode==='mg'?3:2));
   }else inp.value='';
   inp.dataset.touched='0';
 }
@@ -981,23 +983,25 @@ function synCap(){var c=S.settings.syringe;return c===30||c===50?c:100}
 function capFor(v){return isPenV(v)?penCap():synCap()}
 function renderDoseChips(){
   var box=$('#doseChips');var v=currentVial();if(!v){box.innerHTML='';return}
-  var u=prefs.mode==='units';var vals=u?[5,10,15,20,25,30]:(isIU(v)?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000]);
-  if(!u){var rm=stats(v).rem/bf(v);var fv=vals.filter(function(x){return x<=rm+1e-6});if(fv.length)vals=fv}var cur=num($('#lAmt').value);
-  box.innerHTML=vals.map(function(x){return '<button type="button" data-dc="'+x+'" aria-pressed="'+(cur===x)+'">'+(u?x+(isPenV(v)?' clicks':' u'):fa(x,isIU(v)))+'</button>'}).join('');
+  var u=prefs.mode==='units';var vals=u?[5,10,15,20,25,30]:(isIU(v)?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000]);var K=kf(v);if(!u&&K>1)vals=vals.map(function(x){return x/K});
+  if(!u){var rm=stats(v).rem/bf(v)/K;var fv=vals.filter(function(x){return x<=rm+1e-6});if(fv.length)vals=fv}var cur=num($('#lAmt').value);
+  box.innerHTML=vals.map(function(x){return '<button type="button" data-dc="'+x+'" aria-pressed="'+(cur===x)+'">'+(u?x+(isPenV(v)?' clicks':' u'):K>1?x+' mg':fa(x,isIU(v)))+'</button>'}).join('');
 }
 function updateDraw(){
   renderDoseChips();var v=currentVial();var cap=capFor(v);var box=$('#draw');
   $('#mUnits').textContent=isPenV(v)?'clicks':'units';
   if(!v){box.innerHTML='';return}
   var st=stats(v);var a=num($('#lAmt').value);var mcg,units;
-  var B=bf(v);if(prefs.mode==='units'){units=a;mcg=isFinite(a)?a*st.conc/100:NaN}else{mcg=a*B;units=unitsFor(mcg,st.conc)}
+  var B=bf(v);if(prefs.mode==='units'){units=a;mcg=isFinite(a)?a*st.conc/100:NaN}else{mcg=a*B*kf(v);units=unitsFor(mcg,st.conc)}
+  if(prefs.mode==='mg'&&isIU(v)){prefs.mode='mcg';savePrefs();$('#mMcg').setAttribute('aria-pressed','true');$('#mMg').setAttribute('aria-pressed','false')}
+  $('#mMg').hidden=isIU(v);$('#mMg').textContent='mg'+(byName(v)?' '+byName(v):'');
   $('#mMcg').textContent=uLbl(v)+(byName(v)?' '+byName(v):'');
   $('#blendBy').innerHTML=isBlend(v)?'<div class="row" style="gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="small muted">Dose by</span><div class="seg" role="group" aria-label="Dose by">'+v.parts.map(function(q,i){return '<button type="button" data-dby="'+i+'" aria-pressed="'+(blendBy(v)===i)+'">'+esc(q.name)+'</button>'}).join('')+'<button type="button" data-dby="-1" aria-pressed="'+(blendBy(v)<0)+'">Whole blend</button></div></div>':'';
   var UL=uLbl(v);var info=(isBlend(v)?'<b>Blend</b> · '+v.parts.map(function(q){var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return esc(q.name)+' '+fmt(st.conc*q.mg/tot,0)+' '+UL+'/mL'}).join(' · ')+'<br>Total ':'')+(v.pen?'<b>'+esc(penLabel(v))+'</b> · ':'')+fmt(st.conc,isIU(v)?1:0)+' '+UL+'/mL · 1 unit = '+fmt(st.conc/100,isIU(v)?3:2)+' '+UL+' · '+fmt(st.rem,isIU(v)?1:0)+' '+UL+' left';
   $('#lVialInfo').innerHTML=info;
   var warn='';
   if(isFinite(units)&&units>cap)warn='<div class="warnline">That is more than '+dev(cap).hold+'.</div>';
-  else if(isFinite(mcg)&&mcg>st.rem+1e-6)warn='<div class="warnline">That is more than the '+fmt(st.rem/B,isIU(v)?1:0)+' '+UL+(byName(v)?' of '+esc(byName(v)):'')+' left in this vial.</div>';
+  else if(isFinite(mcg)&&mcg>st.rem+1e-6)warn='<div class="warnline">That is more than the '+(kf(v)>1?fmt(st.rem/B/1000,2)+' mg':fmt(st.rem/B,isIU(v)?1:0)+' '+UL)+(byName(v)?' of '+esc(byName(v)):'')+' left in this vial.</div>';
   var big=isFinite(units)&&a>0
     ?'<div class="big"><span class="lbl">'+dev(cap).act+'</span><b>'+fmt(units,1)+'</b><span class="muted">'+dev(cap).w+'</span><span class="muted mono small">'+fmt(units/100,3)+' mL</span>'+(prefs.mode==='units'?'<span class="muted mono small">= '+fmt(mcg/B,isIU(v)?2:1)+' '+UL+(byName(v)?' '+esc(byName(v)):'')+'</span>':'')+'</div>'
     :'<div class="big"><span class="lbl">'+dev(cap).act+'</span><b class="muted">–</b><span class="muted">enter a dose</span></div>';
@@ -1008,10 +1012,10 @@ function updateDraw(){
 function setMode(m){
   var v=currentVial();var st=v?stats(v):null;var a=num($('#lAmt').value);
   if(m!==prefs.mode&&st&&st.conc&&isFinite(a)){
-    var B=bf(v);$('#lAmt').value=String(m==='units'?+(a*B/st.conc*100).toFixed(2):+(a*st.conc/100/B).toFixed(2));
+    var B=bf(v),K0=kf(v),mc0=prefs.mode==='units'?a*st.conc/100:a*B*K0,K1=(m==='mg'&&!isIU(v))?1000:1;$('#lAmt').value=String(m==='units'?+(mc0/st.conc*100).toFixed(2):+(mc0/B/K1).toFixed(m==='mg'?3:2));
   }
   prefs.mode=m;savePrefs();
-  $('#mMcg').setAttribute('aria-pressed',m==='mcg');$('#mUnits').setAttribute('aria-pressed',m==='units');
+  $('#mMcg').setAttribute('aria-pressed',m==='mcg');$('#mMg').setAttribute('aria-pressed',m==='mg');$('#mUnits').setAttribute('aria-pressed',m==='units');
   updateDraw();
 }
 function lastUse(name){var m={};S.doses.forEach(function(d){if(d.site&&(!name||d.name===name)&&(!(d.site in m)||d.ts>m[d.site]))m[d.site]=d.ts});return m}
@@ -1035,7 +1039,7 @@ function updateSiteHint(){
 function logDose(){
   var v=currentVial();if(!v)return;var st=stats(v);var a=num($('#lAmt').value);
   if(!(a>0)){toast('Enter a dose first');$('#lAmt').focus();return}
-  var mcg=prefs.mode==='units'?a*st.conc/100:a*bf(v);var units=unitsFor(mcg,st.conc);
+  var mcg=prefs.mode==='units'?a*st.conc/100:a*bf(v)*kf(v);var units=unitsFor(mcg,st.conc);
   var t=$('#lTime').value?new Date($('#lTime').value):new Date();if(isNaN(t))t=new Date();
   var d={id:uid(),vialId:v.id,name:v.name,mcg:+mcg.toFixed(3),units:+units.toFixed(2),ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim()};if(isIU(v))d.u='iu';if(isPenV(v))d.pen=1;var sp0=splitDose(v,d.mcg);if(sp0)d.parts=sp0;
   S.doses.unshift(d);S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
@@ -1497,15 +1501,16 @@ function niceMax(m){var p=Math.pow(10,Math.floor(Math.log10(m)));var r=m/p;var s
 function openDose(id){
   var d=S.doses.filter(function(x){return x.id===id})[0];if(!d)return;
   openSheet('<h2>'+esc(d.name||'Dose')+'</h2>'+(d.parts?'<p class="hint">'+esc(partsTxt(d.parts))+'</p>':'')+
-   '<div class="grid2"><div class="field"><label for="eAmt">Dose ('+(d.u==='iu'?'IU':'mcg')+')</label><input id="eAmt" type="number" inputmode="decimal" step="any" value="'+d.mcg+'"></div>'+
+   '<div class="grid2"><div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="eAmt" id="eAmtL">Dose ('+(d.u==='iu'?'IU':'mcg')+')</label>'+(d.u==='iu'?'':'<div class="seg" role="group" aria-label="Dose unit" id="eU"><button type="button" data-eu="mcg" aria-pressed="true">mcg</button><button type="button" data-eu="mg" aria-pressed="false">mg</button></div>')+'</div><input id="eAmt" type="number" inputmode="decimal" step="any" value="'+d.mcg+'"></div>'+
    '<div class="field"><label for="eTime">When</label><input id="eTime" type="datetime-local" value="'+localInput(new Date(d.ts))+'"></div></div>'+
    '<div class="field"><label for="eSite">Site</label><input id="eSite" list="sites" value="'+esc(d.site||'')+'" autocomplete="off"></div>'+
    '<div class="field"><label for="eNote">Note</label><input id="eNote" value="'+esc(d.note||'')+'" autocomplete="off"></div>'+
    '<div class="row" style="flex-wrap:wrap"><button class="btn primary" id="eSave" style="flex:1">Save</button><button class="btn ghost" id="eCancel">Cancel</button></div>'+
    '<div id="eDelBox"><button class="btn sm danger" id="eDel">Delete dose…</button></div>',function(){
-    $('#eCancel').onclick=closeSheet;
+    $('#eCancel').onclick=closeSheet;var eMg=false;
+    if($('#eU'))$('#eU').onclick=function(e){var b=e.target.closest('[data-eu]');if(!b)return;var to=b.dataset.eu==='mg';if(to===eMg)return;var cv=num($('#eAmt').value);if(isFinite(cv))$('#eAmt').value=String(+(to?cv/1000:cv*1000).toFixed(4));eMg=to;$$('#eU button').forEach(function(x){x.setAttribute('aria-pressed',String((x.dataset.eu==='mg')===eMg))});$('#eAmtL').textContent='Dose ('+(eMg?'mg':'mcg')+')'};
     $('#eSave').onclick=function(){
-      var a=num($('#eAmt').value);if(!(a>0)){toast('Enter a dose');return}
+      var a=num($('#eAmt').value)*(eMg?1000:1);if(!(a>0)){toast('Enter a dose');return}
       var oldM=monthOf(d.ts);var v=S.vials.filter(function(x){return x.id===d.vialId})[0];
       var t=new Date($('#eTime').value);if(isNaN(t))t=new Date(d.ts);
       var oldM2=d.mcg;d.mcg=a;if(d.parts){d.parts=(v&&isBlend(v))?splitDose(v,a):d.parts.map(function(q){return {name:q.name,mcg:+(q.mcg*a/oldM2).toFixed(3)}})}d.ts=t.toISOString();d.site=$('#eSite').value.trim();d.note=$('#eNote').value.trim();
@@ -1852,8 +1857,8 @@ function openSched(id){
     var paint=function(){
       var nm=$('#sName').value.trim();var mc=num($('#sMcg').value);var dsorted=st.days.slice().sort().join();
       $('#sNames').innerHTML=chipRow('sn',chipNames,nm);
-      var siu=st.u==='iu';$('#sUnit').innerHTML='<button type="button" data-su="" aria-pressed="'+!siu+'">mcg</button><button type="button" data-su="iu" aria-pressed="'+siu+'">IU</button>';$('#sMcgLbl').textContent='Dose ('+(siu?'IU':'mcg')+')';
-      $('#sDoses').innerHTML=chipRow('sd',siu?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000],mc,function(v){return fa(v,siu)});
+      var siu=st.u==='iu',smg=!siu&&!!st.mg;$('#sUnit').innerHTML='<button type="button" data-su="" aria-pressed="'+(!siu&&!smg)+'">mcg</button><button type="button" data-su="mg" aria-pressed="'+smg+'">mg</button><button type="button" data-su="iu" aria-pressed="'+siu+'">IU</button>';$('#sMcgLbl').textContent='Dose ('+(siu?'IU':smg?'mg':'mcg')+')';
+      $('#sDoses').innerHTML=chipRow('sd',siu?[0.5,1,1.5,2,3,4,5]:smg?[0.1,0.25,0.5,1,2.5,5,7.5,10,12.5,15]:[100,250,500,1000,2500,5000,7500,10000,12500,15000],mc,function(v){return smg?v+' mg':fa(v,siu)});
       var pre=[['all','Every day',[0,1,2,3,4,5,6]],['wk','Weekdays',[1,2,3,4,5]],['mwf','Mon Wed Fri',[1,3,5]]];
       $('#sPresets').innerHTML=pre.map(function(r){return '<button type="button" data-dp="'+r[0]+'" aria-pressed="'+(r[2].slice().sort().join()===dsorted)+'">'+r[1]+'</button>'}).join('');
       $('#sDays').innerHTML=DORD.map(function(d){return '<button type="button" data-dy="'+d+'" aria-pressed="'+(st.days.indexOf(d)>=0)+'">'+DOW[d]+'</button>'}).join('');
@@ -1862,7 +1867,7 @@ function openSched(id){
     $('#sName').addEventListener('input',paint);$('#sMcg').addEventListener('input',paint);
     root.onclick=function(e){
       var b=e.target.closest('button[data-sn],button[data-sd],button[data-dy],button[data-dp],button[data-su]');if(!b)return;
-      if(b.dataset.su!=null)st.u=b.dataset.su;else
+      if(b.dataset.su!=null){var wasMg=!!st.mg,cv=num($('#sMcg').value),toMg=b.dataset.su==='mg';if(isFinite(cv)&&st.u!=='iu'&&b.dataset.su!=='iu'&&wasMg!==toMg)$('#sMcg').value=String(+(toMg?cv/1000:cv*1000).toFixed(4));st.mg=toMg;st.u=toMg?'':b.dataset.su}else
       if(b.dataset.sn!=null)$('#sName').value=b.dataset.sn;
       else if(b.dataset.sd!=null)$('#sMcg').value=b.dataset.sd;
       else if(b.dataset.dy!=null){var d=+b.dataset.dy;var i=st.days.indexOf(d);if(i>=0)st.days.splice(i,1);else st.days.push(d)}
@@ -1875,7 +1880,7 @@ function openSched(id){
     var sErr=function(m){var e=$('#sErr');e.textContent=m;e.hidden=false};
     $('#sSave').onclick=function(){
       try{
-        var nm=$('#sName').value.trim(),mc=num($('#sMcg').value);
+        var nm=$('#sName').value.trim(),mc=num($('#sMcg').value)*(st.mg&&st.u!=='iu'?1000:1);
         if(!nm){sErr('Enter the peptide name.');return}
         if(!(mc>0)){sErr('Enter the dose.');return}
         if(!st.days.length){sErr('Pick at least one day.');return}
@@ -2054,7 +2059,7 @@ document.addEventListener('click',function(e){
 $('#lVial').addEventListener('change',function(){prefillAmount(true);updateDraw();updateSiteHint()});
 $('#lAmt').addEventListener('input',function(){this.dataset.touched='1';updateDraw()});
 $('#lSite').addEventListener('input',renderSiteChips);
-$('#mMcg').onclick=function(){setMode('mcg')};$('#mUnits').onclick=function(){setMode('units')};
+$('#mMcg').onclick=function(){setMode('mcg')};$('#mMg').onclick=function(){setMode('mg')};$('#mUnits').onclick=function(){setMode('units')};
 $('#lGo').onclick=logDose;
 $('#hFilter').addEventListener('change',function(){prefs.filter=this.value;savePrefs();renderHistory()});
 $('#bCopy').onclick=async function(){
@@ -2092,7 +2097,7 @@ window.addEventListener('pageshow',function(){window.scrollTo(0,0)});
 var authLink=handleAuthLink();
 loadLocal();
 $('#lTime').value=localInput(new Date());
-$('#mMcg').setAttribute('aria-pressed',prefs.mode==='mcg');$('#mUnits').setAttribute('aria-pressed',prefs.mode==='units');
+$('#mMcg').setAttribute('aria-pressed',prefs.mode==='mcg');$('#mMg').setAttribute('aria-pressed',prefs.mode==='mg');$('#mUnits').setAttribute('aria-pressed',prefs.mode==='units');
 renderAll();prefillAmount(true);updateDraw();
 var h0=(location.hash||'').slice(1);showTab(TABS.indexOf(h0)>=0?h0:'log');
 window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(1);if(TABS.indexOf(h)>=0)showTab(h)});
