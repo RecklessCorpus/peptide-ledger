@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.25.4
+- Added SECURITY.md: how to report a security problem privately (GitHub private reporting or email).
+
 ## 1.25.3
 - About card has its "About" heading back, matching the guide's More → About directions.
 
