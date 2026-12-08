@@ -4,7 +4,7 @@
 
 A free vial, dose and schedule tracker for peptides. It works on any phone or computer browser and can be added to your home screen like an app.
 
-**Use it:** https://peptideledger.recklesscorpus.com
+**Use it:** TBA
 
 Developed by **Kris, aka [RecklessCorpus](https://github.com/RecklessCorpus)**. Built with the help of Claude by Anthropic.
 
