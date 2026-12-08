@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.25.2
+- The quick start guide now lives inside the app (guide.html). Open it from More → About → Help, with Close and Back buttons and section links.
+
 ## 1.25.1
 - About card redesigned: app icon and version, then a short list (Developer, Feedback, Support, Source, Privacy) and one line of fine print.
 

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quick start guide · Peptide Ledger</title>
+<meta name="theme-color" content="#2B5FE0">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#ECF0ED;--surface:#FAFBFA;--ink:#14201A;--muted:#58665F;--line:#D0D9D3;--accent:#2F5BEA}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1411;--surface:#151E19;--ink:#E6EEE9;--muted:#8FA098;--line:#27352D;--accent:#8AA3FF}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:20px max(16px,env(safe-area-inset-left)) 48px}
+main{max-width:680px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 22px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+header img{width:44px;height:44px;border-radius:10px}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:26px 0 6px}
+p,li{margin:0 0 10px}
+ul{padding-left:20px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:14px}
+a{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+th,td{text-align:left;border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 15px system-ui,-apple-system,sans-serif;text-decoration:none;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#0D1411}}
+header .btn{margin-left:auto;padding:8px 14px}
+.backrow{margin-top:22px;text-align:center}
+ol,ul{padding-left:22px}
+ol ul{margin-top:6px}
+.lead{font-size:15px;color:var(--muted);margin:0 0 6px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+nav.toc a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;text-decoration:none}
+h2{scroll-margin-top:12px}
+.note{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon-192.png" alt=""><div><h1>Quick start guide</h1><div class="muted">Peptide Ledger · for v1.25.2</div></div><a class="btn pl-close" href="./">Close</a></header>
+<nav class="toc"><a href="#setup">Set up</a><a href="#vials">Vials</a><a href="#log">Log a dose</a><a href="#plan">Schedules</a><a href="#more">Other tabs</a><a href="#faq">Questions</a></nav>
+
+<h2 id="setup">1. Getting set up</h2>
+<p>Peptide Ledger is a free web app. There is nothing to download from an app store: open the link from your invite email in your phone's browser.</p>
+<p><b>Add it to your home screen</b> so it opens like a normal app:</p>
+<ul>
+<li><b>iPhone (Safari):</b> tap Share → <b>Add to Home Screen</b>.</li>
+<li><b>Android (Chrome):</b> tap ⋮ → <b>Add to Home screen</b> or <b>Install app</b>.</li>
+<li><b>Windows or Mac (Edge or Chrome):</b> click the install icon in the address bar.</li>
+</ul>
+<p>The same steps are in the app under <b>More → Install as an app</b>.</p>
+<p><b>Account or no account?</b></p>
+<ul>
+<li><b>No account:</b> everything is saved in that browser only. Clearing website data erases it, so use <b>More → Backup</b> now and then.</li>
+<li><b>Free account:</b> tap <b>Sign in</b> at the top. Your data syncs to every phone and computer you sign in on. The green <b>Synced</b> pill means you're up to date.</li>
+<li><b>Beta testers:</b> open the invite email, tap <b>Accept invite</b> and set a password. Then add the app to your home screen and sign in there.</li>
+</ul>
+<p><b>Want to look around first?</b> Go to <b>More → Data → Load example data</b>. Remove it from the same place when you're done.</p>
+
+<h2 id="vials">2. Adding vials</h2>
+<p>Go to <b>Vials → + Add vial</b>. Fill in what you know; everything except the name and amount is optional.</p>
+<ol>
+<li><b>Single peptide or Blend.</b> Pick this first.
+<ul>
+<li><b>Single:</b> tap a name chip or type your own. Your own peptides show first, most used first. Tap <b>+ more</b> for the full list; typing filters the chips.</li>
+<li><b>Blend:</b> tap a common blend (KLOW, GLOW, Wolverine, Deadpool, CJC-1295/Ipamorelin…) to fill in the ingredients, then type the mg of each. <b>Tirzepatide + …</b>, <b>Semaglutide + …</b> and <b>Retatrutide + …</b> fill the main peptide and leave the second ingredient for you.</li>
+</ul></li>
+<li><b>Amount in vial.</b> mg for most peptides; switch to <b>IU</b> for HGH and similar.</li>
+<li><b>How many.</b> Count by <b>Vials</b> or <b>Kits</b> (number of kits × vials per kit). Extra vials are added sealed.</li>
+<li><b>Sealed or mixing.</b> Choose <b>Sealed, to store</b> (the default) or <b>Mixing it now</b>. Sealed hides the water, bottle, pen and mixed-date fields. When mixing, enter the water added and the app shows the concentration and how much is in 1 unit. Every vial also has an optional <b>Ordered / made on</b> date.</li>
+<li><b>BAC water bottle.</b> Optional. Pick an open bottle to track how much water you've used. It stays <b>Not tracked</b> until you enter water.</li>
+<li><b>Peptide pen.</b> Choose <b>In a pen</b> if you load it into a reusable pen, and pick the pen color.</li>
+<li><b>Cost.</b> Enter it <b>Per vial</b>, <b>Per kit</b> or as a <b>Total</b>. The app works out the per-vial price.</li>
+<li><b>Testing cost for this lot.</b> Optional. Enter the total lab fee once and it's split evenly across every vial with the same name, source and lot number.</li>
+</ol>
+<p><b>Mixing a sealed vial later:</b> go to <b>Vials → Sealed</b> and tap <b>Mix</b> next to it, then enter the water.</p>
+<p><b>Tabs on the Vials screen:</b> <b>Active</b> (mixed, in use), <b>Sealed</b> (in stock), <b>Finished</b>, and <b>Water</b> (your BAC bottles).</p>
+<p><b>Cleaning up Finished vials:</b> on the <b>Finished</b> tab, tap <b>Select</b> (or press and hold a card), tick the vials, then <b>Delete (N)</b>. You get about 6 seconds to tap <b>Undo</b>. Past doses from deleted vials stay in your history with their peptide name and lot.</p>
+<p><b>Auto-archive (optional):</b> in <b>More → Finished vials</b>, turn on auto-archive and pick 30, 60, 90 or 180 days. Archived vials are hidden from Finished but not deleted; tap <b>Show archived</b> to see them.</p>
+
+<h2 id="log">3. Logging a dose</h2>
+<p>The <b>Log</b> tab is the home screen.</p>
+<ol>
+<li><b>Pick the vial.</b> Only mixed (active) vials show here.</li>
+<li><b>Pick how you enter the dose:</b> <b>mcg</b>, <b>mg</b>, or <b>units</b> (syringe) / <b>clicks</b> (pen). The app converts between them, and the dose chips change to match.</li>
+<li><b>Type the dose</b> or tap a chip. The last dose for that vial is filled in for you.</li>
+<li><b>Read the drawing.</b>
+<ul>
+<li><b>Syringe:</b> "Draw to 10 units" with the syringe filled to that line (U-100 by default).</li>
+<li><b>Pen:</b> "Dial to 25 clicks" with the number shown in the pen's dose window.</li>
+</ul></li>
+<li><b>Pick the injection site.</b> The app suggests the next site so you rotate.</li>
+<li>Tap <b>Log dose</b>.</li>
+</ol>
+<p><b>Blends:</b> a <b>Dose by</b> switch appears under the dose. Pick the main ingredient (say Tirzepatide) and type that amount; the app works out the full draw and lists how much of every other ingredient is in it. Pick <b>Whole blend</b> to enter the combined amount instead.</p>
+<p><b>Warnings:</b> the app warns you if a dose is more than what's left in the vial or more than the syringe or pen holds.</p>
+<p><b>Fix a mistake:</b> go to <b>History</b>, tap the dose and edit or delete it.</p>
+
+<h2 id="plan">4. Schedules and calendar reminders</h2>
+<p>The <b>Plan</b> tab has three views: <b>Today</b> (what's due), <b>Schedules</b> (your repeating doses) and <b>Calendar</b> (what you took each day).</p>
+<p><b>Add a schedule:</b> <b>Plan → Schedules → Add schedule</b>.</p>
+<ol>
+<li>Peptide name, dose (mcg, mg or IU) and time.</li>
+<li>Days: tap them, or use <b>Every day</b>, <b>Weekdays</b> or <b>Mon Wed Fri</b>.</li>
+<li>Start date and, optionally, an <b>end date</b>. Leave it on <b>No end</b> to repeat forever.</li>
+<li>Save. Due doses show on <b>Today</b>; tap <b>Done</b> to log it in one tap.</li>
+</ol>
+<p><b>Pause or delete</b> a schedule by tapping it in the Schedules list.</p>
+<p><b>Phone reminders (no push notifications):</b></p>
+<ol>
+<li><b>Plan → Schedules → Add to calendar</b>.</li>
+<li>Tick the schedules, pick an alert (at the time, 10 or 30 minutes before) and whether to show the peptide name and dose.</li>
+<li>Tap <b>Add to my calendar</b> and confirm on your phone.</li>
+</ol>
+<p class="note">The events repeat on their own until the end date. They don't update when you change a schedule: delete the old events in your calendar, then add them again. iPhone puts them in your <b>default calendar</b>. To keep them separate, make a calendar called "Peptide Ledger", set it as the default before adding, then switch back. Deleting that calendar removes every reminder at once.</p>
+
+<h2 id="more">5. Calculator, Progress, History and More</h2>
+<table>
+<tr><th>Where</th><th>What it's for</th></tr>
+<tr><td><b>Calc</b> (top bar)</td><td>Quick reconstitution math without adding a vial: vial mg, water mL and target dose give you the units to draw and doses per vial. Close it or swipe down.</td></tr>
+<tr><td><b>Progress</b></td><td>Tap <b>+ Check-in</b> to record weight, waist, mood, energy, side effects and a note. Shows weight and mood trends.</td></tr>
+<tr><td><b>History</b></td><td>Doses per day, active days, injection-site rotation, and every dose you've logged. Tap a dose to edit or delete it. Filter by peptide at the top.</td></tr>
+<tr><td><b>More → Syringe and pen</b></td><td>Syringe size (30, 50 or 100 units; U-100 by default) and pen size (60 or 80 clicks).</td></tr>
+<tr><td><b>More → Units and currency</b></td><td>kg or lb, cm or in, and your currency. Changing units converts how everything shows; changing currency only changes the symbol.</td></tr>
+<tr><td><b>More → Spending</b></td><td>On hand, used so far, total bought, lab testing, a monthly chart and spending by source.</td></tr>
+<tr><td><b>More → Backup</b></td><td>Save a backup file or a CSV of your doses, and restore from a backup.</td></tr>
+<tr><td><b>More → Account and sync</b></td><td>Sign in, sign out, change your password or delete your account.</td></tr>
+<tr><td><b>More → About</b></td><td>Version, this guide, bug reports, contact email and the privacy policy.</td></tr>
+</table>
+
+<h2 id="faq">6. Common questions</h2>
+<table>
+<tr><th>If…</th><th>Try this</th></tr>
+<tr><td>My vial isn't in the Log list</td><td>It's still sealed. Go to <b>Vials → Sealed</b> and tap <b>Mix</b>.</td></tr>
+<tr><td>Data is missing on my other device</td><td>Make sure you're signed in to the same account on both, and look for the green <b>Synced</b> pill.</td></tr>
+<tr><td>I lost data after clearing my browser</td><td>Without an account, data lives only in that browser. Restore from <b>More → Backup</b>, or sign up so it syncs.</td></tr>
+<tr><td>I don't get push notifications</td><td>The app doesn't send them. Use <b>Add to calendar</b> for reminders.</td></tr>
+<tr><td>Calendar reminders show the old schedule</td><td>Calendar events don't update themselves. Delete them in your calendar and add them again.</td></tr>
+<tr><td>The app looks out of date</td><td>Close and reopen it. The version number next to the title shows which build you have.</td></tr>
+<tr><td>I didn't get an email from the app</td><td>Check spam, and look for mail from noreply@recklesscorpus.com.</td></tr>
+<tr><td>I want to start over</td><td><b>More → Data</b> clears example data; <b>More → Account and sync → Manage Account</b> can delete your account and its data.</td></tr>
+</table>
+<p><b>Found a bug or have an idea?</b> Email <a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a> or open an issue report on GitHub (<a href="https://github.com/RecklessCorpus/peptide-ledger/issues" target="_blank" rel="noopener">Report a bug or request a feature</a>). Include your device, the app version, what you did and any numbers/symbols you entered. Screenshots help a lot too!</p>
+<p class="muted"><b>Disclaimer:</b> Peptide Ledger is a record-keeping and math tool only, not medical advice. Double-check every dose yourself, follow your healthcare provider's directions for prescribed peptides, and note that research-use-only (RUO) products aren't approved for human use. For adults 18+.</p>
+<div class="backrow"><a class="btn pl-close" href="./">← Back to Peptide Ledger</a></div>
+<script>document.querySelectorAll('.pl-close').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(history.length>1&&document.referrer.indexOf(location.origin)===0){history.back();return}try{window.close()}catch(x){}setTimeout(function(){location.href='./'},150)})});</script>
+</main>
+</body>
+</html>
