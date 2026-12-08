@@ -1,6 +1,7 @@
 // Peptide Ledger backup + keep-alive worker.
 // Runs on a schedule only: there is no public URL that returns data.
 const BACKUP_CRON = "17 7 * * 1";
+const TEST_CRON = "25 3 * * 2"; // TEMPORARY one-off test run (Tue 03:25 UTC); remove after the test
 
 async function sbFetch(env, path, init = {}) {
   const res = await fetch(env.SUPABASE_URL + path, {
@@ -75,7 +76,7 @@ async function backup(env) {
 export default {
   async scheduled(event, env, ctx) {
     if (!env.SUPABASE_SERVICE_KEY) throw new Error("SUPABASE_SERVICE_KEY secret is not set");
-    if (event.cron === BACKUP_CRON) {
+    if (event.cron === BACKUP_CRON || event.cron === TEST_CRON) {
       const r = await backup(env);
       console.log("backup ok", JSON.stringify(r));
     } else {
