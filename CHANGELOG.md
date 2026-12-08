@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.25.3
+- About card has its "About" heading back, matching the guide's More → About directions.
+
 ## 1.25.2
 - The quick start guide now lives inside the app (guide.html). Open it from More → About → Help, with Close and Back buttons and section links.
 
