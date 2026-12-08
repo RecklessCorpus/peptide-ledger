@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.25.5
+- Install as an app: added Mac (Safari) steps, Share → Add to Dock, with a link to Apple's guide. Also in the quick start guide.
+
 ## 1.25.4
 - Added SECURITY.md: how to report a security problem privately (GitHub private reporting or email).
 
