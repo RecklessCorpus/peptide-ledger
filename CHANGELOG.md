@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.25.6
+- Closed beta: "Create account" now explains that new accounts are invite-only for now, and offers using the app without an account. Invited testers still set their password from the invite email. Controlled by SIGNUPS_OPEN.
+
 ## 1.25.5
 - Install as an app: added Mac (Safari) steps, Share → Add to Dock, with a link to Apple's guide. Also in the quick start guide.
 

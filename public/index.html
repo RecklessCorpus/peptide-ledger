@@ -417,9 +417,11 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.25.5';
+var APP_VERSION='1.25.6';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
+// Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
+var SIGNUPS_OPEN=false;
 var LS_KEY='vial-ledger-v1', PREF_KEY='vial-ledger-prefs-v1', OWNER_KEY='vial-ledger-owner-v1', DIRTY_KEY='vial-ledger-dirty-v1';
 var SB_URL='https://cstqyyrgwnvvxhmkkbtp.supabase.co', SB_KEY='sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9';
 // Cloudflare Turnstile site key (public). Empty = no human check. Turn on CAPTCHA in Supabase only after this is set and deployed.
@@ -776,6 +778,7 @@ function authErr(e){
   var m=(e&&e.message)||String(e||'');
   if(/weak|password should|password is known/i.test(m))return 'That password is too weak. Use 10+ characters with upper and lower case, a number and a symbol.';
   if(/captcha/i.test(m))return 'The human check failed or expired. Complete it again and retry.';
+  if(/signups? (are )?not allowed|signup.*disabled/i.test(m))return 'New accounts are invite-only during the beta. You can keep using the app on this device without an account.';
   if(/not confirmed/i.test(m))return 'Your email is not confirmed yet. Open the confirmation email we sent you (check spam too), then sign in.';
   if(/invalid login/i.test(m))return 'Email or password is wrong.';
   if(/already registered|already been registered/i.test(m))return 'That email already has an account. Use Sign in.';
@@ -791,6 +794,17 @@ function pwOk(pw){return pwRules(pw).every(function(r){return r[1]})}
 function openAuth(mode,email){
   var up=mode==='up';
   if(!sb){openSheet('<h2>Sync is unavailable</h2><p class="small">The sign-in service could not load. Check your connection and reload the page. Your data is still saved on this device.</p><button class="btn block" id="auClose">Close</button>',function(){$('#auClose').onclick=closeSheet});return}
+  if(up&&!SIGNUPS_OPEN){
+    openSheet('<h2>Create your account</h2>'+
+     '<div class="seg" role="group" aria-label="Sign in or create account"><button type="button" id="auIn" aria-pressed="false">Sign in</button><button type="button" aria-pressed="true">Create account</button></div>'+
+     '<div class="card" style="margin:0"><p class="small" style="margin:0"><b>Peptide Ledger is in a closed beta.</b> New accounts are by invite only for now. Public sign-up opens soon.</p></div>'+
+     '<p class="small">You can still use every feature without an account. Your data is saved on this device; use <b>More → Backup</b> now and then to keep a copy.</p>'+
+     '<p class="small muted">Got an invite? Open the link in your invite email to set your password, then sign in.</p>'+
+     '<button class="btn primary block" id="auNoAcct">Use without an account</button><button class="btn ghost block" id="auClose">Not now</button>',function(){
+      $('#auIn').onclick=function(){openAuth('in',email)};$('#auClose').onclick=closeSheet;$('#auNoAcct').onclick=closeSheet;
+    },'tap');
+    return;
+  }
   openSheet('<h2>'+(up?'Create your account':'Sign in')+'</h2>'+
    '<p class="small muted">Sync your vials, doses and schedules across your devices. Optional.</p>'+
    '<div class="seg" role="group" aria-label="Sign in or create account"><button type="button" id="auIn" aria-pressed="'+!up+'">Sign in</button><button type="button" id="auUp" aria-pressed="'+up+'">Create account</button></div>'+
