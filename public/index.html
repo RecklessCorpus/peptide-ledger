@@ -351,6 +351,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div class="lbl">Waist</div>
       <div class="seg" role="group" aria-label="Waist unit" id="luSeg"><button type="button" data-lu="in">in</button><button type="button" data-lu="cm">cm</button></div>
       <div class="field"><label for="curSel">Currency</label><select id="curSel"></select></div>
+      <label class="row" style="align-items:center;gap:10px"><input type="checkbox" id="spendOn"> <span>Show the Spending card</span></label>
     </div>
     <div class="card">
       <h2>Backup</h2>
@@ -417,7 +418,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.26';
+var APP_VERSION='1.27';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -2141,6 +2142,7 @@ function renderAll(){
   renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
   var sy=synCap();$$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===sy))});
   $$('#penSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.pc===penCap()))});
+  $('#spendOn').checked=!S.settings.hideSpend;$('#spendCard').hidden=!!S.settings.hideSpend;
   var aaD=+S.settings.autoArchDays||90,aaOn=+S.settings.autoArch>0;$('#aaOn').checked=aaOn;$$('#aaSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.aa===aaD));b.disabled=!aaOn});
   $$('#wuSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.wu===wUnit()))});$$('#luSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lu===lUnit()))});
   var cs=$('#curSel'),cc=cur();if(cs){var have=$$('#curSel option').some(function(o){return o.value===cc});if(!cs.options.length||!have){cs.innerHTML=(CURRENCIES.indexOf(cc)<0?[cc].concat(CURRENCIES):CURRENCIES).map(function(k){return '<option value="'+k+'">'+k+' · '+esc(curSymFor(k))+'</option>'}).join('')}cs.value=cc}
@@ -2220,6 +2222,7 @@ $('#aaOn').onchange=function(){S.settings.autoArch=this.checked?(+S.settings.aut
 $('#aaSeg').onclick=function(e){var b=e.target.closest('[data-aa]');if(!b)return;S.settings.autoArchDays=+b.dataset.aa;if(S.settings.autoArch)S.settings.autoArch=+b.dataset.aa;persist({vials:true});renderAll();runAutoArchive()};
 $('#bSave').onclick=function(){saveFile('peptide-ledger-'+dayKey(Date.now())+'.json',backupText())};
 $('#bCsv').onclick=function(){saveFile('peptide-ledger-doses-'+dayKey(Date.now())+'.csv',csvText())};
+$('#spendOn').onchange=function(){S.settings.hideSpend=!this.checked;persist({vials:true});renderAll()};
 $('#curSel').onchange=function(){pinUnits();S.settings.cur=this.value;persist({vials:true});renderAll()};
 $('#bFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('#bText').value=String(r.result);msg('File loaded. Choose Merge or Replace.')};r.readAsText(f)});
 $('#bMerge').onclick=function(){importData($('#bText').value,false)};

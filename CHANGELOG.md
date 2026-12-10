@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.27
+- New setting: More → Units and currency → **Show the Spending card**. Turn it off to hide spending totals. Costs are still saved (issue #2).
+
 ## 1.26
 - Check-ins: added Stomach ache / cramping, GI upset and Tingling/numbness to the side effects list.
 - Check-ins: new **Other…** option to type your own side effect. It stays in your list, and the side effects you log most move to the front. Updated the quick start guide.
