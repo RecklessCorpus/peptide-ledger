@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.25.8
+- Database: faster row-level security checks, now limited to signed-in users (no user impact).
+
 ## 1.25.7
 - Security hardening: tightened database function permissions (no user impact).
 
