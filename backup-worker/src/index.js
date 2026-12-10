@@ -1,7 +1,7 @@
 // Peptide Ledger backup + keep-alive worker.
 // Runs on a schedule only: there is no public URL that returns data.
 const BACKUP_CRON = "17 7 * * 1";
-const TEST_CRON = "25 3 * * 2"; // TEMPORARY one-off test run (Tue 03:25 UTC); remove after the test
+const TEST_CRON = "0 19 * * 4"; // TEMPORARY one-off test run (Thu 19:00 UTC); remove after the test
 
 async function sbFetch(env, path, init = {}) {
   const res = await fetch(env.SUPABASE_URL + path, {
