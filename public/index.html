@@ -417,7 +417,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.25.9';
+var APP_VERSION='1.26';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -2032,7 +2032,11 @@ function openSched(id){
 }
 
 /* ---------- PROGRESS ---------- */
-var SIDE=['Nausea','Headache','Fatigue','Injection-site redness','Flushing','Water retention','Insomnia','Appetite change','Dizziness'];
+var SIDE=['Nausea','Stomach ache / cramping','GI upset','Headache','Fatigue','Injection-site redness','Flushing','Water retention','Insomnia','Appetite change','Dizziness','Tingling/numbness'];
+/* Built-in side effects plus any the user typed under Other, most-used first (counted from their check-ins). */
+function sideList(sel){var n={},seen={},out=[];S.checkins.forEach(function(q){(q.side||[]).forEach(function(x){n[x]=(n[x]||0)+1})});
+  SIDE.concat(Object.keys(n),sel||[]).forEach(function(x){if(!seen[x]){seen[x]=1;out.push(x)}});
+  return out.map(function(x,i){return [x,i]}).sort(function(a,b){return (n[b[0]]||0)-(n[a[0]]||0)||a[1]-b[1]}).map(function(a){return a[0]})}
 function lineChart(series,o){
   var W=320,H=o.h||130,L=34,R=8,T=10,B=18;var all=[];series.forEach(function(s){s.pts.forEach(function(p){all.push(p)})});
   if(!all.length)return '';
@@ -2087,7 +2091,7 @@ function openCheckin(id){
    '<div class="grid2"><div class="field"><label for="kW">Weight ('+wUnit()+')</label><input id="kW" type="number" inputmode="decimal" step="any" value="'+esc(c&&c.weight!=null?inVal(wShow(c.weight),2):'')+'" data-init="'+esc(c&&c.weight!=null?inVal(wShow(c.weight),2):'')+'"></div><div class="field"><label for="kWaist">Waist ('+lUnit()+')</label><input id="kWaist" type="number" inputmode="decimal" step="any" value="'+esc(c&&c.waist!=null?inVal(lShow(c.waist),2):'')+'" data-init="'+esc(c&&c.waist!=null?inVal(lShow(c.waist),2):'')+'"></div></div>'+
    '<div class="field"><label>Mood (1 low, 5 high)</label><div class="qc" id="kMood"></div></div>'+
    '<div class="field"><label>Energy (1 low, 5 high)</label><div class="qc" id="kEnergy"></div></div>'+
-   '<div class="field"><label>Side effects</label><div class="qc names" id="kSide"></div></div>'+
+   '<div class="field"><label>Side effects</label><div class="qc names" id="kSide"></div><div class="row" id="kSoBox" hidden><input id="kSo" maxlength="40" placeholder="Other side effect" autocomplete="off" style="flex:1"><button type="button" class="btn sm" id="kSoAdd">Add</button></div></div>'+
    '<div class="field"><label for="kNote">Notes</label><textarea id="kNote">'+esc(c?c.note||'':'')+'</textarea></div>'+
    '<div class="sticky-actions"><div class="warnline err" id="kErr" role="alert" hidden></div><div class="row"><button class="btn primary" id="kSave" style="flex:1">'+(isNew?'Add check-in':'Save')+'</button><button class="btn ghost" id="kCancel">Cancel</button></div></div>'+
    (isNew?'':'<div id="kDelBox"><button class="btn sm danger" id="kDel">Delete…</button></div>'),
@@ -2095,11 +2099,16 @@ function openCheckin(id){
     var paint=function(){
       var r=[1,2,3,4,5];
       $('#kMood').innerHTML=chipRow('mo',r,st.mood);$('#kEnergy').innerHTML=chipRow('en',r,st.energy);
-      var extra=st.side.filter(function(x){return SIDE.indexOf(x)<0});
-      $('#kSide').innerHTML=SIDE.concat(extra).map(function(x){return '<button type="button" data-se="'+esc(x)+'" aria-pressed="'+(st.side.indexOf(x)>=0)+'">'+esc(x)+'</button>'}).join('');
+      $('#kSide').innerHTML=sideList(st.side).map(function(x){return '<button type="button" data-se="'+esc(x)+'" aria-pressed="'+(st.side.indexOf(x)>=0)+'">'+esc(x)+'</button>'}).join('')+'<button type="button" data-seo="1">Other…</button>';
     };
     paint();
+    var addOther=function(){var v=$('#kSo').value.replace(/\s+/g,' ').trim();if(!v)return;
+      var m=sideList(st.side).filter(function(x){return x.toLowerCase()===v.toLowerCase()})[0]||v;
+      if(st.side.indexOf(m)<0)st.side.push(m);$('#kSo').value='';$('#kSoBox').hidden=true;paint()};
+    $('#kSo').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();addOther()}};
     root.onclick=function(e){
+      if(e.target.closest('button[data-seo]')){$('#kSoBox').hidden=false;$('#kSo').focus();return}
+      if(e.target.closest('#kSoAdd')){addOther();return}
       var b=e.target.closest('button[data-mo],button[data-en],button[data-se]');if(!b)return;
       if(b.dataset.mo!=null)st.mood=st.mood===+b.dataset.mo?0:+b.dataset.mo;
       else if(b.dataset.en!=null)st.energy=st.energy===+b.dataset.en?0:+b.dataset.en;
