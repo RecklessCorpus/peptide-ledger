@@ -5,3 +5,16 @@
 - Run the existing browser tests before pushing, and keep the Supabase URL and publishable key as they are. Never add a secret or service-role key.
 - Beta tag: `IS_BETA` near `APP_VERSION` in `public/index.html`. When the owner says "remove beta", set it to false and delete the Beta line at the top of `README.md`, and update `supabase/email-templates/invite-user.html` to drop "beta" (subject comment and heading text), then give the owner the new template and subject to paste into Supabase → Invite user. Also set `SIGNUPS_OPEN` to true and remind the owner to turn **Allow new users to sign up** back on in Supabase (Authentication → Sign In / Providers) in the same release.
 - Keep the quick start guide (`public/guide.html`, linked from More → About → Help) up to date: when a change adds, removes or renames something users see, update the guide in the same commit and set its "for vX.Y" line to the new version. The Claude doc copy is retired.
+
+## Database changes (Supabase)
+- Every database change (policies, grants, functions, tables) goes through a named migration (`apply_migration`, snake_case name), never ad-hoc SQL in the dashboard.
+- In the same release, save the same SQL as `supabase/migrations/YYYYMMDD_<name>.sql` with an "Applied to production on <date>" comment, bump `APP_VERSION` (patch) and add a CHANGELOG line, even when users see no change ("no user impact").
+- Before changing RLS, read the current policies (`pg_policies`). Change them in place with `alter policy` (no drop/create gap). Policies use `(select auth.uid())` and target `authenticated`, never `public`/`anon`.
+- Test with a throwaway fake user inside a rolled-back transaction. Never read real users' rows to test.
+- After any DB change, re-run the Supabase Security and Performance advisors and report the result.
+- Never `GRANT ... TO anon` on `public.ledger`, even when an error hint suggests it.
+- Known, intended advisor warnings: `delete_my_account()` (SECURITY DEFINER, deletes only `auth.uid()`); leaked password protection is off (Pro-only).
+- Supabase "DB error" alerts: check postgres_logs/edge_logs first. A 42501 from `anon` on ledger means a request had no session (issue #8), not an attack.
+
+## Git
+- Other chats push to `main` too: always `git pull --ff-only` before committing, and never force-push.
