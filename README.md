@@ -46,7 +46,7 @@ Without an account, your data stays in your browser on your device. With an acco
 
 - `public/` is the whole app: one `index.html` plus icons and a local copy of the Supabase client. Cloudflare deploys it on every push to `main`.
 - `src/worker.js` serves the app and one helper address, `/ics`, that hands a reminder file the browser built back to the phone as a calendar file (iPhones need this). Nothing is stored.
-- `backup-worker/` is a separate scheduled Cloudflare Worker. It keeps the Supabase project active twice a week and saves a weekly private backup to a Cloudflare R2 bucket, kept for 4 weeks. It has no public URL and its Supabase key is stored as a Cloudflare secret, not in this repo.
+- `backup-worker/` is a separate scheduled Cloudflare Worker. It saves a daily private backup to a Cloudflare R2 bucket, kept for 4 weeks. It has no public URL and its Supabase key is stored as a Cloudflare secret, not in this repo.
 - `CHANGELOG.md` lists every version.
 
 The Supabase URL and publishable key in `index.html` are meant to be public. Access to data is controlled by row-level security in the database.

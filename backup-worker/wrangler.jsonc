@@ -5,9 +5,9 @@
   "compatibility_date": "2026-12-01",
   // Keep run logs so failed backups show up under Observability.
   "observability": { "enabled": true },
-  // Mondays: full backup to R2. Thursdays: keep-alive ping only.
+  // Daily: full backup to R2, which also keeps Supabase active.
   // Times are UTC (07:17 UTC = 2:17 AM Eastern).
-  "triggers": { "crons": ["17 7 * * MON", "17 7 * * THU"] },
+  "triggers": { "crons": ["17 7 * * *"] },
   "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "peptide-ledger-backups" }],
   "vars": {
     "SUPABASE_URL": "https://cstqyyrgwnvvxhmkkbtp.supabase.co",

@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.27.3
+- Backups now run daily (2:17 AM Eastern) instead of weekly, still kept for 4 weeks. The daily run also keeps the database active, so the separate keep-alive ping is gone. Privacy policy and README updated to match (privacy policy effective December 10, 2026).
+
 ## 1.27.2
 - Backup worker: removed the temporary 30-minute backup test after a successful test run (no user impact).
 

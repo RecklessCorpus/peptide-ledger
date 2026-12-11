@@ -1,6 +1,5 @@
 // Peptide Ledger backup + keep-alive worker.
 // Runs on a schedule only: there is no public URL that returns data.
-const BACKUP_CRON = "17 7 * * MON"; // Cloudflare cron: use day names (its numbers start at 1 = Sunday)
 
 async function sbFetch(env, path, init = {}) {
   const res = await fetch(env.SUPABASE_URL + path, {
@@ -48,10 +47,6 @@ async function gzip(text) {
   return new Response(stream).arrayBuffer();
 }
 
-async function keepAlive(env) {
-  await sbFetch(env, "/rest/v1/ledger?select=key&limit=1");
-}
-
 async function backup(env) {
   const [rows, users] = await Promise.all([allLedgerRows(env), allUsers(env)]);
   const day = new Date().toISOString().slice(0, 10);
@@ -75,13 +70,9 @@ async function backup(env) {
 export default {
   async scheduled(event, env, ctx) {
     if (!env.SUPABASE_SERVICE_KEY) throw new Error("SUPABASE_SERVICE_KEY secret is not set");
-    if (event.cron === BACKUP_CRON) {
-      const r = await backup(env);
-      console.log("backup ok", JSON.stringify(r));
-    } else {
-      await keepAlive(env);
-      console.log("keep-alive ok");
-    }
+    // Daily: full backup to R2 (this also keeps the free Supabase project from pausing).
+    const r = await backup(env);
+    console.log("backup ok", JSON.stringify(r));
   },
   async fetch() {
     return new Response("Not found", { status: 404 });

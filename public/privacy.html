@@ -31,7 +31,7 @@ header .btn{margin-left:auto;padding:8px 14px}
 </head>
 <body>
 <main>
-<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 5, 2026</div></div><a class="btn pl-close" href="./">Close</a></header>
+<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 10, 2026</div></div><a class="btn pl-close" href="./">Close</a></header>
 
 <p>Peptide Ledger is a free tracker for vials, doses, schedules and check-ins. It is built and run by Kris (RecklessCorpus). This page explains what data the app keeps, where it goes, and what control you have.</p>
 
@@ -55,7 +55,7 @@ header .btn{margin-left:auto;padding:8px 14px}
 <table>
 <tr><th>Service</th><th>What it does</th></tr>
 <tr><td>Supabase</td><td>Accounts and the database. Data is encrypted in transit (TLS) and at rest (AES-256). Each account can only read its own data.</td></tr>
-<tr><td>Cloudflare</td><td>Hosts the app, stores weekly backups privately, runs the optional human check (Turnstile) and counts visits with Cloudflare Web Analytics, which uses no cookies and does not identify you.</td></tr>
+<tr><td>Cloudflare</td><td>Hosts the app, stores daily backups privately, runs the optional human check (Turnstile) and counts visits with Cloudflare Web Analytics, which uses no cookies and does not identify you.</td></tr>
 <tr><td>IONOS</td><td>Sends account emails such as confirmation and password reset links.</td></tr>
 </table>
 
@@ -64,7 +64,7 @@ header .btn{margin-left:auto;padding:8px 14px}
 
 <h2>Backups and deletion</h2>
 <ul>
-<li>A private backup of the database is made once a week and kept for 4 weeks, then deleted automatically.</li>
+<li>A private backup of the database is made once a day and kept for 4 weeks, then deleted automatically.</li>
 <li>When you delete your account in the app (More → Account and sync → Delete account), your account and its data are removed from the live database right away. Copies inside existing backups disappear as those backups expire, within 4 weeks.</li>
 <li>Data saved only in your browser is removed when you clear the site's data or use Erase all data.</li>
 </ul>
