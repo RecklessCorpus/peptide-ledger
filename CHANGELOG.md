@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.27.2
+- Backup worker: removed the temporary 30-minute backup test after a successful test run (no user impact).
+
 ## 1.27.1
 - Backup worker: schedules now use day names (Cloudflare counts 1 = Sunday, so backups had been running Sundays); temporary 30-minute backup test (no user impact).
 

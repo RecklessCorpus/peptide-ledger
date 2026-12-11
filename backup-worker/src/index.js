@@ -1,7 +1,6 @@
 // Peptide Ledger backup + keep-alive worker.
 // Runs on a schedule only: there is no public URL that returns data.
 const BACKUP_CRON = "17 7 * * MON"; // Cloudflare cron: use day names (its numbers start at 1 = Sunday)
-const TEST_CRON = "*/30 * * * *"; // TEMPORARY test: backup every 30 min; remove this and the trigger after the test
 
 async function sbFetch(env, path, init = {}) {
   const res = await fetch(env.SUPABASE_URL + path, {
@@ -76,7 +75,7 @@ async function backup(env) {
 export default {
   async scheduled(event, env, ctx) {
     if (!env.SUPABASE_SERVICE_KEY) throw new Error("SUPABASE_SERVICE_KEY secret is not set");
-    if (event.cron === BACKUP_CRON || event.cron === TEST_CRON) {
+    if (event.cron === BACKUP_CRON) {
       const r = await backup(env);
       console.log("backup ok", JSON.stringify(r));
     } else {
