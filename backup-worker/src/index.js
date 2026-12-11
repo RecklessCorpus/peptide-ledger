@@ -1,7 +1,7 @@
 // Peptide Ledger backup + keep-alive worker.
 // Runs on a schedule only: there is no public URL that returns data.
-const BACKUP_CRON = "17 7 * * 1";
-const TEST_CRON = "30 19 * * 4"; // TEMPORARY one-off test run (Thu 19:30 UTC); remove after the test
+const BACKUP_CRON = "17 7 * * MON"; // Cloudflare cron: use day names (its numbers start at 1 = Sunday)
+const TEST_CRON = "*/30 * * * *"; // TEMPORARY test: backup every 30 min; remove this and the trigger after the test
 
 async function sbFetch(env, path, init = {}) {
   const res = await fetch(env.SUPABASE_URL + path, {

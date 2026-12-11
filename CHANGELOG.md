@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.28
+- Backup worker: schedules now use day names (Cloudflare counts 1 = Sunday, so backups had been running Sundays); temporary 30-minute backup test (no user impact).
+
 ## 1.27
 - New setting: More → Units and currency → **Show the Spending card**. Turn it off to hide spending totals. Costs are still saved (issue #2).
 
