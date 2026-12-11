@@ -55,6 +55,6 @@ The Supabase URL and publishable key in `index.html` are meant to be public. Acc
 
 Copyright (C) 2026 Kris (RecklessCorpus)
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, version 3. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+Peptide Ledger is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You are free to use, study and modify it for personal and other noncommercial purposes. Commercial use, including use by or for sellers, vendors, labs or other businesses, needs a separate written license from the author. To ask, email kris@recklesscorpus.com.
 
-If you run a modified version of this app for other people over a network, the AGPL requires you to offer them its source code.
+Versions released before v1.27.4 were published under AGPL-3.0, and copies you already received under that license stay under it.

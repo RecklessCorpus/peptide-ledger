@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.27.4
+- License changed from AGPL-3.0 to PolyForm Noncommercial 1.0.0 (free for personal and noncommercial use; commercial use needs a separate license). LICENSE, README and the About screen updated.
+
 ## 1.27.3
 - Backups now run daily (2:17 AM Eastern) instead of weekly, still kept for 4 weeks. The daily run also keeps the database active, so the separate keep-alive ping is gone. Privacy policy and README updated to match (privacy policy effective December 10, 2026).
 
