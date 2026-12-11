@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.27.5
+- License: added Additional Terms to LICENSE so peptide sellers, vendors and sites run for their benefit count as commercial users, even if they call themselves research or educational organizations (no change to the app).
+
 ## 1.27.4
 - License changed from AGPL-3.0 to PolyForm Noncommercial 1.0.0 (free for personal and noncommercial use; commercial use needs a separate license). LICENSE, README and the About screen updated.
 
