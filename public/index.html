@@ -236,6 +236,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 .warnline{font-size:13px;color:var(--warn);font-weight:600}
 @media (prefers-reduced-motion:no-preference){.sy-fill{transition:width .25s ease}.bar>div{transition:width .3s ease}}
 @media (max-width:360px){.grid2.keep{grid-template-columns:1fr}}
+.seg button small{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:1px}
 </style>
 </head>
 <body>
@@ -1446,7 +1447,7 @@ function vialForm(v){
    '<div id="qKitBox" hidden><div class="grid2"><div class="field"><label for="vKits">Kits</label><input id="vKits" type="number" inputmode="numeric" min="1" max="10" value="1"></div><div class="field"><label for="vKitSize">Vials per kit</label><input id="vKitSize" type="number" inputmode="numeric" min="1" max="100" value="10"></div></div></div>'+
    '<div class="hint" id="qHint">Extra vials are added sealed. Mix each one when you open it.</div></div>':'')+
   (!isNew&&kind(v)==='sealed'?'<div class="field"><label for="vCount">Vials in stock</label><div class="stepper" style="width:100%"><button type="button" class="btn" id="cMinus" aria-label="One fewer">−</button><input id="vCount" type="number" inputmode="numeric" min="1" value="'+groupMembers(v.id).length+'" style="text-align:center;flex:1"><button type="button" class="btn" id="cPlus" aria-label="One more">+</button></div><div class="hint" id="vCountHint">Changes to name, amount, lot, source and cost apply to all sealed vials of this item. Entering water mixes just 1 vial.</div></div>':'')+
-  (isNew?'<div class="field"><label>Adding it</label><div class="seg" role="group" aria-label="Adding it" id="mixMode"><button type="button" data-mm="seal" aria-pressed="true">Sealed, to store</button><button type="button" data-mm="mix" aria-pressed="false">Mixing it now</button><button type="button" data-mm="used" aria-pressed="false">Already used</button></div></div>':'')+
+  (isNew?'<div class="field"><label>Adding it</label><div class="seg" role="group" aria-label="Adding it" id="mixMode"><button type="button" data-mm="seal" aria-pressed="true">Storage<small>Sealed</small></button><button type="button" data-mm="mix" aria-pressed="false">Mixing<small>Active</small></button><button type="button" data-mm="used" aria-pressed="false">Already used<small>Finished</small></button></div></div>':'')+
   (isNew?'<div id="usedBox" hidden><div class="grid2"><div class="field"><label for="vUsedOn">Finished on (optional)</label><input id="vUsedOn" type="date"></div><div class="field"><label for="vUsedN">How many are already used?</label><input id="vUsedN" type="number" inputmode="numeric" min="1" placeholder="All"></div></div><div class="hint">Goes straight to Finished, and its cost counts as used. If you add more than one (a kit), the rest stay sealed.</div></div>':'')+
   '<div id="mixBox"'+(isNew?' hidden':'')+'>'+
   '<div class="field"><label for="vBac">Water added (mL)</label><input id="vBac" type="number" inputmode="decimal" step="any" value="'+esc(v.bac||'')+'" placeholder="Leave blank if not mixed yet"><div class="qc" id="waterChips"></div></div>'+
