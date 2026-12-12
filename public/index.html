@@ -1437,7 +1437,7 @@ function setVal(sel,val){var el=$(sel);if(!el)return;el.value=val;el.dispatchEve
 function vialForm(v){
   v=v||{};var isNew=!v.id;var today=dayKey(Date.now());vfUnit=isIU(v)?'iu':'mg';
   var st=!isNew?stats(v):null;
-  var html='<h2>'+(isNew?'Add a vial':'Edit vial')+'</h2>'+
+  var html='<h2>'+(isNew?'Add vials':'Edit vial')+'</h2>'+
   '<div class="field" id="bdField"><label>What is in the vial</label><div class="qc names" id="bdTog"></div><datalist id="pepNames"></datalist></div>'+
   '<div class="field"><label for="vName" id="vNameLbl">Name</label><input id="vName" value="'+esc(v.name||'')+'" placeholder="Peptide name" autocomplete="off"><div class="qc names" id="nameChips"></div><div id="bdBox"></div></div>'+
   '<div class="field" id="vUnitField"><label>Vial strength is measured in</label><div class="qc names" id="vUnitTog"><button type="button" data-vu="mg" aria-pressed="'+(!isIU(v))+'">mg (most peptides, GLP-1)</button><button type="button" data-vu="iu" aria-pressed="'+isIU(v)+'">IU (HGH and similar)</button></div></div>'+
