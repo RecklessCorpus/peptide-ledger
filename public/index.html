@@ -405,7 +405,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
   </section>
 </div>
 
-<button class="fab" id="fab" hidden>+ Add vial</button>
+<button class="fab" id="fab" hidden>+ Add vials</button>
 <div class="tabbar"><nav aria-label="Sections">
   <button data-tab="log" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 20l5-1 10-10a2.1 2.1 0 0 0-3-3L6 16l-2 4z"/><path d="M14 8l2 2"/></svg>Log</button>
   <button data-tab="vials"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v4M14 3v4M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/><path d="M8 13h8"/></svg>Vials</button>
@@ -1234,7 +1234,7 @@ function bindFinished(list){
 }
 function renderVials(){
   var by=byVial();$$('[data-vt]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.vt===prefs.vt)});
-  $('#fab').textContent=prefs.vt==='water'?'+ Add water':'+ Add vial';
+  $('#fab').textContent=prefs.vt==='water'?'+ Add water':'+ Add vials';
   if(prefs.vt==='water'){renderWater();return}
   if(prefs.vt!=='done'&&selMode){selMode=false;selIds={}}
   var list=prefs.vt==='done'?doneList():S.vials.filter(function(v){return kind(v)===prefs.vt});
@@ -1467,7 +1467,7 @@ function vialForm(v){
     html+='<div class="stat"><div><span class="lbl">Doses logged</span><b>'+st.ds.length+'</b></div><div><span class="lbl">Used</span><b>'+fa(st.used,isIU(v))+'</b></div>'+
     ((v.cost||0)+testShare(v)>0&&st.used>0?'<div><span class="lbl">Cost / '+(isIU(v)?'IU':'mg')+' used'+(testShare(v)>0?', incl. testing':'')+'</span><b>'+money(((v.cost||0)+testShare(v))/(st.total/mult(v)))+'</b></div>':'')+'</div>';
   }
-  html+='<div class="sticky-actions"><div class="warnline err" id="vErr" role="alert" hidden></div><div class="row"><button class="btn primary" id="vSave" style="flex:1">'+(isNew?'Add vial':'Save')+'</button><button class="btn ghost" id="vCancel">Cancel</button></div></div>';
+  html+='<div class="sticky-actions"><div class="warnline err" id="vErr" role="alert" hidden></div><div class="row"><button class="btn primary" id="vSave" style="flex:1">'+(isNew?'Add':'Save')+'</button><button class="btn ghost" id="vCancel">Cancel</button></div></div>';
   if(!isNew){
     html+=(v.consumed?'<div class="hint"><b>'+esc(v.consumed.reason)+'</b> on '+esc(v.consumed.date||'')+(v.consumed.note?' · '+esc(v.consumed.note):'')+'. Its cost counts as used.</div>':'')+'<div class="row" style="flex-wrap:wrap">'+(v.archived?'':'<button class="btn sm" id="vUse">Use 1 for testing…</button>')+'<button class="btn sm" id="vDup">Duplicate as sealed</button><button class="btn sm" id="vDone">'+(v.archived?'Reopen':'Mark finished')+'</button><button class="btn sm danger" id="vDel">Delete…</button></div><div id="vUseBox"></div><div id="vDelBox"></div>';
   }
