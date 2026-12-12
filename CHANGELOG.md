@@ -2,6 +2,11 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.28
+- Vial strength now also shows in mg/mL, for example "16,667 mcg/mL (16.67 mg/mL)", on the vial card, the Log hint and the vial edit sheet (issue #12). IU vials are unchanged.
+- More → About → **Send feedback by email**: opens an email to Kris with the app version and device filled in.
+- Beta only: a slim banner offers the same link on every tab except Log. The ✕ hides it for 7 days (stored on this device only). Quick start guide updated.
+
 ## 1.27.5
 - License: added Additional Terms to LICENSE so peptide sellers, vendors and sites run for their benefit count as commercial users, even if they call themselves research or educational organizations (no change to the app).
 

@@ -245,6 +245,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
     <div class="row" style="gap:10px;min-width:0"><img src="icon-192.png" alt="" width="38" height="38" style="border-radius:9px;flex-shrink:0;display:block"><div class="brand"><h1>Peptide Ledger</h1><span class="ver" id="ver" aria-label="App version"></span></div></div>
     <div class="row" style="gap:8px;flex-shrink:0"><button type="button" class="btn sm" id="calcBtn" aria-label="Open reconstitution calculator">Calc</button><button type="button" class="btn primary sm" id="signinBtn">Sign in</button><button type="button" class="chip" id="sync" aria-label="Account and sync" style="display:none"><i></i><span>Local</span></button></div>
   </header>
+  <div class="card" id="fbBanner" hidden style="border-color:var(--accent);flex-direction:row;align-items:center;gap:10px;padding:10px 14px"><p class="small" style="flex:1;margin:0"><b>Beta:</b> found a bug or have an idea? <a href="#" id="fbBnLink">Email Kris</a></p><button type="button" class="btn ghost sm" id="fbBnX" aria-label="Dismiss for a week">&#10005;</button></div>
 
   <!-- LOG -->
   <section id="tab-log" class="wrap" style="gap:14px">
@@ -391,7 +392,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <dl class="ab-list">
         <dt>Developer</dt><dd>Kris (<a href="https://github.com/RecklessCorpus" target="_blank" rel="noopener">RecklessCorpus</a>)</dd>
         <dt>Help</dt><dd><a href="guide.html">Quick start guide</a></dd>
-        <dt>Feedback</dt><dd><a href="https://github.com/RecklessCorpus/peptide-ledger/issues" target="_blank" rel="noopener">Report a bug or request a feature</a></dd>
+        <dt>Feedback</dt><dd><a href="#" id="fbLink">Send feedback by email</a> (adds your app version and device)</dd>
         <dt>Support</dt><dd><a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a></dd>
         <dt>Source</dt><dd><a href="https://github.com/RecklessCorpus/peptide-ledger" target="_blank" rel="noopener">GitHub</a> · PolyForm Noncommercial</dd>
         <dt>Privacy</dt><dd><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></dd>
@@ -418,7 +419,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.27.5';
+var APP_VERSION='1.28';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -464,6 +465,7 @@ var vfUnit='mg';
 function isIU(v){return !!v&&v.unit==='iu'}
 function mult(v){return isIU(v)?1:1000}
 function uLbl(v){return isIU(v)?'IU':'mcg'}
+function mgmL(c,iu){return iu||!(c>0)?'':' ('+fmt(c/1000,2)+' mg/mL)'}
 function isBlend(v){return !!v&&Array.isArray(v.parts)&&v.parts.length>1}
 function strLabel(v){if(isBlend(v))return v.parts.map(function(p){return fmt(p.mg,2)}).join(' + ')+' mg';return fmt(v.mg,2)+(isIU(v)?' IU':' mg')}
 function splitDose(v,mcg){if(!isBlend(v))return null;var tot=v.parts.reduce(function(a,p){return a+p.mg},0);if(!(tot>0))return null;return v.parts.map(function(p){return {name:p.name,mcg:+(mcg*p.mg/tot).toFixed(3)}})}
@@ -1041,7 +1043,7 @@ function updateDraw(){
   $('#mMg').hidden=isIU(v);$('#mMg').textContent='mg'+(byName(v)?' '+byName(v):'');
   $('#mMcg').textContent=uLbl(v)+(byName(v)?' '+byName(v):'');
   $('#blendBy').innerHTML=isBlend(v)?'<div class="row" style="gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="small muted">Dose by</span><div class="seg" role="group" aria-label="Dose by">'+v.parts.map(function(q,i){return '<button type="button" data-dby="'+i+'" aria-pressed="'+(blendBy(v)===i)+'">'+esc(q.name)+'</button>'}).join('')+'<button type="button" data-dby="-1" aria-pressed="'+(blendBy(v)<0)+'">Whole blend</button></div></div>':'';
-  var UL=uLbl(v);var info=(isBlend(v)?'<b>Blend</b> · '+v.parts.map(function(q){var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return esc(q.name)+' '+fmt(st.conc*q.mg/tot,0)+' '+UL+'/mL'}).join(' · ')+'<br>Total ':'')+(v.pen?'<b>'+esc(penLabel(v))+'</b> · ':'')+fmt(st.conc,isIU(v)?1:0)+' '+UL+'/mL · 1 unit = '+fmt(st.conc/100,isIU(v)?3:2)+' '+UL+' · '+fmt(st.rem,isIU(v)?1:0)+' '+UL+' left';
+  var UL=uLbl(v);var info=(isBlend(v)?'<b>Blend</b> · '+v.parts.map(function(q){var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return esc(q.name)+' '+fmt(st.conc*q.mg/tot,0)+' '+UL+'/mL'}).join(' · ')+'<br>Total ':'')+(v.pen?'<b>'+esc(penLabel(v))+'</b> · ':'')+fmt(st.conc,isIU(v)?1:0)+' '+UL+'/mL'+mgmL(st.conc,isIU(v))+' · 1 unit = '+fmt(st.conc/100,isIU(v)?3:2)+' '+UL+' · '+fmt(st.rem,isIU(v)?1:0)+' '+UL+' left';
   $('#lVialInfo').innerHTML=info;
   var warn='';
   if(isFinite(units)&&units>cap)warn='<div class="warnline">That is more than '+dev(cap).hold+'.</div>';
@@ -1216,7 +1218,7 @@ function renderVials(){
   box.innerHTML=stock+list.map(function(v){
     var st=stats(v,by);var fl=vialFlags(v,st);var pc=Math.round(st.pct*100);
     var cls=st.rem<=0?'empty':(st.left!=null&&st.left<=3?'low':'');
-    var srcTxt=esc(v.source||'No source')+(v.lot?' · Lot '+esc(v.lot):'');var sub=kind(v)==='sealed'?strLabel(v)+' · '+srcTxt:(v.bac>0?strLabel(v)+' in '+fmt(v.bac,2)+' mL · '+fmt(st.conc,isIU(v)?1:0)+' '+uLbl(v)+'/mL':strLabel(v)+' · '+srcTxt);
+    var srcTxt=esc(v.source||'No source')+(v.lot?' · Lot '+esc(v.lot):'');var sub=kind(v)==='sealed'?strLabel(v)+' · '+srcTxt:(v.bac>0?strLabel(v)+' in '+fmt(v.bac,2)+' mL · '+fmt(st.conc,isIU(v)?1:0)+' '+uLbl(v)+'/mL'+mgmL(st.conc,isIU(v)):strLabel(v)+' · '+srcTxt);
     var chips=fl.map(function(f){return '<span class="chip '+f.t+'">'+esc(f.s)+'</span>'}).join('');
     if(kind(v)==='active'&&st.dl!=null&&st.dl>3)chips+='<span class="chip">Discard '+st.discard.toLocaleDateString([], {month:'short',day:'numeric'})+'</span>';
     if(nOf[v.id]>1)chips='<span class="chip acc">'+nOf[v.id]+' in stock</span>'+chips;
@@ -1444,7 +1446,7 @@ function openMix(id){
     var paint=function(){
       var ml=num($('#mxW').value);var el=$('#mxPrev');
       $('#mxChips').innerHTML=chipRow('mw',[1,2,3,5],ml,function(x){return x+' mL'});
-      if(ml>0){var c=v.mg*mult(v)/ml;el.innerHTML='<div class="small"><b class="mono">'+fmt(c,isIU(v)?1:0)+' '+uLbl(v)+'/mL</b> <span class="muted">· 1 unit = '+fmt(c/100,isIU(v)?3:2)+' '+uLbl(v)+'</span></div>'}
+      if(ml>0){var c=v.mg*mult(v)/ml;el.innerHTML='<div class="small"><b class="mono">'+fmt(c,isIU(v)?1:0)+' '+uLbl(v)+'/mL</b>'+mgmL(c,isIU(v))+' <span class="muted">· 1 unit = '+fmt(c/100,isIU(v)?3:2)+' '+uLbl(v)+'</span></div>'}
       else el.innerHTML='<div class="small muted">Enter the water to see the concentration.</div>';
       waterHint('mxWB',ml,null);
     };
@@ -1463,7 +1465,7 @@ function openVial(id){
   openSheet(vialForm(v),function(root){
     var prev=function(){
       var mg=num($('#vMg').value),ml=num($('#vBac').value);var el=$('#vPrev');
-      if(mg>0&&ml>0){var fi=vfUnit==='iu';var c=mg*(fi?1:1000)/ml;var bp=(typeof bd!=='undefined'&&bd&&bd.on)?bd.parts.filter(function(q){return num(q.mg)>0}):[];var bsum=bp.reduce(function(a,q){return a+num(q.mg)},0);el.innerHTML=(bp.length&&bsum>0?'<div class="small" style="margin-bottom:6px">'+bp.map(function(q){var cc=c*num(q.mg)/bsum;return '<div class="row" style="justify-content:space-between"><span>'+esc(q.name||'Ingredient')+'</span><span class="mono">'+fmt(cc,0)+' mcg/mL · '+fmt(cc/100,2)+' mcg/unit</span></div>'}).join('')+'</div>':'')+'<div class="small">'+(bp.length?'Total ':'')+'<b class="mono">'+fmt(c,fi?1:0)+' '+(fi?'IU':'mcg')+'/mL</b> <span class="muted">· 1 unit = '+fmt(c/100,fi?3:2)+' '+(fi?'IU':'mcg')+' · '+fmt(ml*100,0)+' units of liquid in the vial</span></div>'}
+      if(mg>0&&ml>0){var fi=vfUnit==='iu';var c=mg*(fi?1:1000)/ml;var bp=(typeof bd!=='undefined'&&bd&&bd.on)?bd.parts.filter(function(q){return num(q.mg)>0}):[];var bsum=bp.reduce(function(a,q){return a+num(q.mg)},0);el.innerHTML=(bp.length&&bsum>0?'<div class="small" style="margin-bottom:6px">'+bp.map(function(q){var cc=c*num(q.mg)/bsum;return '<div class="row" style="justify-content:space-between"><span>'+esc(q.name||'Ingredient')+'</span><span class="mono">'+fmt(cc,0)+' mcg/mL · '+fmt(cc/100,2)+' mcg/unit</span></div>'}).join('')+'</div>':'')+'<div class="small">'+(bp.length?'Total ':'')+'<b class="mono">'+fmt(c,fi?1:0)+' '+(fi?'IU':'mcg')+'/mL</b>'+mgmL(c,fi)+' <span class="muted">· 1 unit = '+fmt(c/100,fi?3:2)+' '+(fi?'IU':'mcg')+' · '+fmt(ml*100,0)+' units of liquid in the vial</span></div>'}
       else el.innerHTML='<div class="small muted">Enter the amount and the water to see the concentration.</div>';
       if(ml>0&&!$('#vMixed').value)$('#vMixed').value=dayKey(Date.now());
       paintVialChips();
@@ -2156,6 +2158,7 @@ function showTab(t){
   $('#fab').hidden=t!=='vials';
   try{history.replaceState(null,'','#'+t)}catch(e){}
   window.scrollTo(0,0);
+  fbBannerUpdate(t);
 }
 document.addEventListener('click',function(e){
   if(lpFired){lpFired=false;var lv=e.target.closest('#vialList [data-vial]');if(lv){e.preventDefault();return}}
@@ -2240,6 +2243,17 @@ $('#dWipe').onclick=function(){
     $('#wipeBox').innerHTML='<button class="btn sm danger" id="dWipe3">Erase all data…</button>';$('#dWipe3').onclick=function(){location.reload()};
   };
 };
+function fbHref(){var inst='';try{inst=(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'home-screen app':'browser'}catch(e){}
+var body='\n\n---\nPlease keep these lines so I can find the problem:\nApp: v'+APP_VERSION+(IS_BETA?' (beta)':'')+'\nOpened in: '+inst+'\nDevice: '+navigator.userAgent;
+return 'mailto:kris@recklesscorpus.com?subject='+encodeURIComponent('Peptide Ledger feedback (v'+APP_VERSION+')')+'&body='+encodeURIComponent(body)}
+var FB_KEY='pl-feedback-banner-until';
+function fbDue(){var u=parseInt(lsGet(FB_KEY)||'0',10);return !(u>Date.now())}
+function fbBannerUpdate(t){var el=$('#fbBanner');if(el)el.hidden=!(IS_BETA&&fbDue()&&t!=='log')}
+function fbSnooze(){lsSet(FB_KEY,String(Date.now()+7*24*3600*1000))}
+$('#fbLink').onclick=function(e){e.preventDefault();location.href=fbHref()};
+$('#fbBnLink').onclick=function(e){e.preventDefault();fbSnooze();$('#fbBanner').hidden=true;location.href=fbHref()};
+$('#fbBnX').onclick=function(){fbSnooze();$('#fbBanner').hidden=true};
+fbBannerUpdate((location.hash||'').replace('#','')||'log');
 var betaTag=IS_BETA?'<span class="beta">BETA</span>':'';$('#ver').innerHTML='v'+APP_VERSION+betaTag;$('#aboutVer').innerHTML='v'+APP_VERSION+betaTag;
 if(IS_BETA)$('#aboutBeta').hidden=false;
 
