@@ -421,7 +421,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.28.3';
+var APP_VERSION='1.30';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -472,7 +472,31 @@ function mealHtml(id,cur){return '<div class="qc names" id="'+id+'" role="group"
 function mealVal(id){var b=$('#'+id+' [aria-pressed="true"]');return b?b.dataset.meal:''}
 function setMeal(id,val){$$('#'+id+' [data-meal]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.meal===val))})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-meal]');if(!b)return;var on=b.getAttribute('aria-pressed')==='true';$$('[data-meal]',b.parentNode).forEach(function(x){x.setAttribute('aria-pressed','false')});if(!on)b.setAttribute('aria-pressed','true')});
-function overdrawSheet(v,mcg,rem,go){var iu=isIU(v);openSheet('<h2>More than is left?</h2><p class="small">This dose is <b>'+fa(mcg,iu)+'</b> but only <b>'+fa(rem,iu)+'</b> is left in this '+esc(v.name)+' vial. The extra is not taken from any other vial, so your stock totals will be off.</p><p class="small muted">Check the amount, or log it anyway.</p><div class="row"><button class="btn primary" id="odNo" style="flex:1">Go back</button><button class="btn ghost" id="odYes">Log it anyway</button></div>',function(){$('#odNo').onclick=closeSheet;$('#odYes').onclick=function(){closeSheet();go()}})}
+/* Split dose: two normal doses sharing a grp id, so vial math, backups and CSV keep working */
+function grpMates(d){return d.grp?S.doses.filter(function(x){return x.grp===d.grp}):[d]}
+function grpTotal(d){return d.grp?grpMates(d).reduce(function(a,x){return a+x.mcg},0):d.mcg}
+function collapseGrp(ds){var seen={};return ds.filter(function(d){if(!d.grp)return true;if(seen[d.grp])return false;seen[d.grp]=1;return true})}
+function nextVialFor(v,need){var by=byVial();return activeVials().filter(function(q){return q.id!==v.id&&q.name===v.name&&isIU(q)===isIU(v)&&(!isBlend(v)||JSON.stringify(q.parts)===JSON.stringify(v.parts))&&stats(q,by).rem>=need-1e-6}).sort(function(a,b){return (a.mixed||'')<(b.mixed||'')?-1:1})[0]}
+function mkDose(v,st,mcg,o){var d={id:uid(),vialId:v.id,name:v.name,mcg:+mcg.toFixed(3),units:+unitsFor(mcg,st.conc).toFixed(2),ts:o.ts,site:o.site||'',note:o.note||''};if(isIU(v))d.u='iu';if(isPenV(v))d.pen=1;var sp=splitDose(v,d.mcg);if(sp)d.parts=sp;if(o.meal)d.meal=o.meal;if(o.grp)d.grp=o.grp;return d}
+function logSplit(v,nv,mcg,o,whole){
+  var by=byVial();var s1=stats(v,by),s2=stats(nv,by);var ds;
+  if(whole)ds=[mkDose(nv,s2,mcg,o)];
+  else{var g='g'+uid();var p1=+s1.rem.toFixed(3),p2=+(mcg-p1).toFixed(3);ds=[mkDose(v,s1,p1,Object.assign({},o,{grp:g})),mkDose(nv,s2,p2,Object.assign({},o,{grp:g}))]}
+  ds.forEach(function(d){S.doses.unshift(d)});S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
+  persist({months:[monthOf(o.ts)]});o.after(ds,whole,s1.rem);renderAll();
+  var sel=$('#lVial');if(sel){sel.value=nv.id;sel.dispatchEvent(new Event('change'))}
+}
+function splitSheet(v,nv,mcg,rem,o){
+  var iu=isIU(v),by=byVial();var s1=stats(v,by),s2=stats(nv,by);var p2=mcg-rem;var ul=isPenV(v)?'clicks':'units';var tiny=!iu&&rem<=100;
+  var row=function(lbl,amt,left,st,x){return '<div class="item" style="cursor:default"><span class="l"><b>'+lbl+'</b><span class="muted small">'+(left>0?fa(left,iu)+' left after':'Empty after')+'</span></span><span class="r">'+fa(amt,iu)+'<br><span class="muted">'+fmt(unitsFor(amt,st.conc),1)+' '+ul+'</span></span></div>'};
+  var b1='<button class="btn primary" id="spGo" style="flex:1;white-space:nowrap">Log split</button>',b2='<button class="btn'+(tiny?' primary':'')+'" id="spWhole">Log all from new vial</button>';
+  openSheet('<h2>Only '+fa(rem,iu)+' left in this vial</h2><p class="small">'+(tiny?'That is a tiny leftover. Treat it as empty and take the whole dose from the new vial, or split it.':'Take the rest from this vial and the remainder from your next '+esc(v.name)+' vial.')+'</p><div class="list">'+row('Old vial',rem,0,s1)+row('New vial'+(nv.mixed?' (mixed '+esc(nv.mixed)+')':''),p2,s2.rem-p2,s2)+'</div><p class="small muted">All from the new vial: '+fa(mcg,iu)+' ('+fmt(unitsFor(mcg,s2.conc),1)+' '+ul+'). The old vial stays open with what is left.</p><div class="row" style="flex-wrap:wrap">'+(tiny?b2+b1:b1+b2)+'<button class="btn ghost" id="spNo">Cancel</button></div>',function(){
+    $('#spNo').onclick=closeSheet;
+    $('#spGo').onclick=function(){closeSheet();logSplit(v,nv,mcg,o,false)};
+    $('#spWhole').onclick=function(){closeSheet();logSplit(v,nv,mcg,o,true)};
+  });
+}
+function overdrawSheet(v,mcg,rem,go,o){var iu=isIU(v);var nv=o?nextVialFor(v,mcg-rem):null;var hasSp=!!nv,noSp=!!o&&!nv;openSheet('<h2>More than is left?</h2><p class="small">This dose is <b>'+fa(mcg,iu)+'</b> but only <b>'+fa(rem,iu)+'</b> is left in this '+esc(v.name)+' vial. '+(hasSp?'You can take the rest from your next vial.':'The extra is not taken from any other vial, so your stock totals will be off.')+'</p>'+(noSp?'<p class="small muted">No other mixed '+esc(v.name)+' vial has enough left to split with.</p>':'<p class="small muted">Check the amount, or log it anyway.</p>')+'<div class="row" style="flex-wrap:wrap">'+(hasSp?'<button class="btn primary" id="odSplit" style="flex:1">Split with next vial</button>':'')+'<button class="btn'+(hasSp?'':' primary')+'" id="odNo" style="flex:1">Go back</button><button class="btn ghost" id="odYes">Log it anyway</button>'+(noSp?'<button class="btn" id="odMix">Mix one</button>':'')+'</div>',function(){$('#odNo').onclick=closeSheet;$('#odYes').onclick=function(){closeSheet();go()};if($('#odSplit'))$('#odSplit').onclick=function(){closeSheet();splitSheet(v,nv,mcg,rem,o)};if($('#odMix'))$('#odMix').onclick=function(){closeSheet();showTab('vials')}})}
 function mgmL(c,iu){return iu||!(c>0)?'':' ('+fmt(c/1000,2)+' mg/mL)'}
 function isBlend(v){return !!v&&Array.isArray(v.parts)&&v.parts.length>1}
 function strLabel(v){if(isBlend(v))return v.parts.map(function(p){return fmt(p.mg,2)}).join(' + ')+' mg';return fmt(v.mg,2)+(isIU(v)?' IU':' mg')}
@@ -899,7 +923,7 @@ function stats(v,by){
   var ds=(by||byVial())[v.id]||[];var total=v.mg*mult(v);
   var used=ds.reduce(function(a,d){return a+d.mcg},0);var rem=Math.max(0,total-used);
   var conc=v.bac>0?total/v.bac:null;
-  var rec=ds.slice(0,3);var avg=rec.length?rec.reduce(function(a,d){return a+d.mcg},0)/rec.length:null;
+  var rec=ds.slice(0,3);var avg=rec.length?rec.reduce(function(a,d){return a+grpTotal(d)},0)/rec.length:null;
   var left=avg?Math.floor(rem/avg+1e-9):null;
   var discard=null,dl=null;
   if(v.bac>0&&v.mixed){discard=new Date(v.mixed+'T00:00:00');discard.setDate(discard.getDate()+(v.days||28));dl=Math.round((discard-todayStart())/864e5)}
@@ -1027,8 +1051,8 @@ function prefillAmount(force){
   var v=currentVial();if(!v)return;var st=stats(v);var inp=$('#lAmt');
   if(!force&&inp.dataset.touched==='1')return;
   if(st.ds.length){
-    var last=st.ds[0];
-    inp.value=prefs.mode==='units'?String(+(last.units!=null?last.units:unitsFor(last.mcg,st.conc)).toFixed(2)):String(+(last.mcg/bf(v)/kf(v)).toFixed(prefs.mode==='mg'?3:2));
+    var last=st.ds[0];var lt=grpTotal(last);
+    inp.value=prefs.mode==='units'?String(+(last.grp?unitsFor(lt,st.conc):(last.units!=null?last.units:unitsFor(last.mcg,st.conc))).toFixed(2)):String(+(lt/bf(v)/kf(v)).toFixed(prefs.mode==='mg'?3:2));
   }else inp.value='';
   inp.dataset.touched='0';
 }
@@ -1094,8 +1118,8 @@ function logDose(force){
   var v=currentVial();if(!v)return;var st=stats(v);var a=num($('#lAmt').value);
   if(!(a>0)){toast('Enter a dose first');$('#lAmt').focus();return}
   var mcg=prefs.mode==='units'?a*st.conc/100:a*bf(v)*kf(v);var units=unitsFor(mcg,st.conc);
-  if(force!==true&&isFinite(mcg)&&mcg>st.rem+1e-6){overdrawSheet(v,mcg,st.rem,function(){logDose(true)});return}
   var t=$('#lTime').value?new Date($('#lTime').value):new Date();if(isNaN(t))t=new Date();
+  if(force!==true&&isFinite(mcg)&&mcg>st.rem+1e-6){overdrawSheet(v,mcg,st.rem,function(){logDose(true)},{ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim(),meal:mealVal('lMeal'),after:function(ds,whole,left){$('#lNote').value='';$('#lSite').value='';setMeal('lMeal','');$('#lTime').value=localInput(new Date());$('#lAmt').dataset.touched='0';toast(whole?'Logged '+fa(mcg,isIU(v))+' from the new vial. Old vial still has '+fa(left,isIU(v)):'Logged split · '+fa(ds[0].mcg,isIU(v))+' + '+fa(ds[1].mcg,isIU(v)))}});return}
   var d={id:uid(),vialId:v.id,name:v.name,mcg:+mcg.toFixed(3),units:+units.toFixed(2),ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim()};if(isIU(v))d.u='iu';if(isPenV(v))d.pen=1;var sp0=splitDose(v,d.mcg);if(sp0)d.parts=sp0;var ml0=mealVal('lMeal');if(ml0)d.meal=ml0;
   S.doses.unshift(d);S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
   persist({months:[monthOf(d.ts)]});
@@ -1103,14 +1127,16 @@ function logDose(force){
   toast('Logged '+fa(d.mcg,d.u==='iu')+' · '+fmt(d.units,1)+(d.pen?' clicks':' units'));
   renderAll();
 }
-function doseRow(d,showDay){
+function doseRow(d,showDay,merge){
   var meta=[mealLbl(d.meal),d.site,d.note].filter(Boolean).map(esc).join(' · ');
-  return '<button class="item" data-dose="'+esc(d.id)+'"><span class="l"><b>'+esc(d.name||'Deleted vial')+'</b><span class="muted small">'+(showDay?'':'')+timeStr(d.ts)+(meta?' · '+meta:'')+'</span>'+(d.parts?'<span class="muted small">'+esc(partsTxt(d.parts))+'</span>':'')+'</span><span class="r">'+fa(d.mcg,d.u==='iu')+'<br><span class="muted">'+(d.units!=null?fmt(d.units,1)+(d.pen?' clicks':' u'):'')+'</span></span></button>';
+  var mates=merge&&d.grp?grpMates(d):null;if(mates&&mates.length<2)mates=null;
+  var sub=mates?'<span class="muted small">Split '+esc(mates.map(function(m){return fa(m.mcg,m.u==='iu')}).join(' + '))+'</span>':(d.parts?'<span class="muted small">'+esc(partsTxt(d.parts))+'</span>':'');
+  return '<button class="item" data-dose="'+esc(d.id)+'"><span class="l"><b>'+esc(d.name||'Deleted vial')+'</b><span class="muted small">'+(showDay?'':'')+timeStr(d.ts)+(meta?' · '+meta:'')+'</span>'+sub+'</span><span class="r">'+fa(mates?grpTotal(d):d.mcg,d.u==='iu')+'<br><span class="muted">'+(mates?'2 vials':(d.units!=null?fmt(d.units,1)+(d.pen?' clicks':' u'):''))+'</span></span></button>';
 }
 function renderToday(){
-  var k=dayKey(Date.now());var ds=S.doses.filter(function(d){return dayKey(d.ts)===k});
+  var k=dayKey(Date.now());var ds=collapseGrp(S.doses.filter(function(d){return dayKey(d.ts)===k}));
   $('#todayCount').textContent=ds.length?ds.length+(ds.length===1?' dose':' doses'):'';
-  $('#todayList').innerHTML=ds.length?ds.map(function(d){return doseRow(d)}).join(''):'<div class="empty small" style="padding:14px 0">Nothing logged today.</div>';
+  $('#todayList').innerHTML=ds.length?ds.map(function(d){return doseRow(d,false,true)}).join(''):'<div class="empty small" style="padding:14px 0">Nothing logged today.</div>';
 }
 function renderAttn(){
   var by=byVial();var rows=[];
@@ -1601,12 +1627,12 @@ function renderHistory(){
   var names=[];S.doses.forEach(function(d){if(d.name&&names.indexOf(d.name)<0)names.push(d.name)});names.sort();
   if(prefs.filter!=='all'&&names.indexOf(prefs.filter)<0)prefs.filter='all';
   var f=$('#hFilter');f.innerHTML='<option value="all">All peptides</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(n===prefs.filter?' selected':'')+'>'+esc(n)+'</option>'}).join('');f.value=prefs.filter;
-  var list=S.doses.filter(function(d){return prefs.filter==='all'||d.name===prefs.filter});
+  var list=collapseGrp(S.doses.filter(function(d){return prefs.filter==='all'||d.name===prefs.filter}));
   // chart
   var days=[];for(var i=29;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(dayKey(d))}
   var val={};days.forEach(function(k){val[k]=0});
   var single=prefs.filter!=='all';var siu=single&&list.some(function(d){return d.u==='iu'});
-  list.forEach(function(d){var k=dayKey(d.ts);if(k in val)val[k]+=single?d.mcg:1});
+  list.forEach(function(d){var k=dayKey(d.ts);if(k in val)val[k]+=single?grpTotal(d):1});
   var max=Math.max.apply(null,days.map(function(k){return val[k]}));var top=max>0?niceMax(max):1;
   var W=320,H=130,L=34,B=18,T=8,cw=(W-L-4)/30,ch=H-B-T;
   var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Doses per day, last 30 days">';
@@ -1619,7 +1645,7 @@ function renderHistory(){
   svg+='</svg>';
   $('#chart').innerHTML=svg+'<div class="hint">'+(single?'Total mcg per day':'Number of doses per day')+'</div>';
   var in30=list.filter(function(d){return days.indexOf(dayKey(d.ts))>=0});
-  var tot=in30.reduce(function(a,d){return a+d.mcg},0);
+  var tot=in30.reduce(function(a,d){return a+grpTotal(d)},0);
   $('#hStats').innerHTML='<div><span class="lbl">Doses</span><b>'+in30.length+'</b></div>'+(single?'<div><span class="lbl">Total</span><b>'+fa(tot,siu)+'</b></div><div><span class="lbl">Avg / dose</span><b>'+(in30.length?fa(tot/in30.length,siu):'–')+'</b></div>':'<div><span class="lbl">Active days</span><b>'+days.filter(function(k){return val[k]>0}).length+'</b></div>');
   var sc={};in30.forEach(function(d){if(d.site)sc[d.site]=(sc[d.site]||0)+1});
   var sn=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]});var smax=sn.length?sc[sn[0]]:1;
@@ -1632,7 +1658,7 @@ function renderHistory(){
     var d=list[j];var k=dayKey(d.ts);
     if(k!==cur){if(cur)out+='</div>';cur=k;var cnt=list.filter(function(x){return dayKey(x.ts)===k}).length;
       out+='<div class="day"><span class="lbl">'+dayLabel(k)+'</span><span class="muted small mono">'+cnt+(cnt===1?' dose':' doses')+'</span></div><div class="card list" style="padding:4px 16px">'}
-    out+=doseRow(d);
+    out+=doseRow(d,false,true);
   }
   out+='</div>';
   if(list.length>prefs.histN)out+='<button class="btn block" id="hMore">Show more</button>';
@@ -1641,7 +1667,8 @@ function renderHistory(){
 function niceMax(m){var p=Math.pow(10,Math.floor(Math.log10(m)));var r=m/p;var s=r<=1?1:r<=2?2:r<=5?5:10;return Math.max(s*p,m<=1?1:s*p)}
 function openDose(id){
   var d=S.doses.filter(function(x){return x.id===id})[0];if(!d)return;
-  openSheet('<h2>'+esc(d.name||'Dose')+'</h2>'+(d.parts?'<p class="hint">'+esc(partsTxt(d.parts))+'</p>':'')+
+  var gm=grpMates(d).filter(function(x){return x.id!==d.id});
+  openSheet('<h2>'+esc(d.name||'Dose')+'</h2>'+(gm.length?'<p class="hint">Part of a split dose: this is <b>'+fa(d.mcg,d.u==='iu')+'</b> of <b>'+fa(grpTotal(d),d.u==='iu')+'</b>. The rest ('+esc(gm.map(function(m){return fa(m.mcg,m.u==='iu')}).join(' + '))+') came from another vial. <button type="button" class="btn sm ghost" id="eOther">Open other part</button></p>':'')+(d.parts?'<p class="hint">'+esc(partsTxt(d.parts))+'</p>':'')+
    '<div class="grid2"><div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="eAmt" id="eAmtL">Dose ('+(d.u==='iu'?'IU':'mcg')+')</label>'+(d.u==='iu'?'':'<div class="seg" role="group" aria-label="Dose unit" id="eU"><button type="button" data-eu="mcg" aria-pressed="true">mcg</button><button type="button" data-eu="mg" aria-pressed="false">mg</button></div>')+'</div><input id="eAmt" type="number" inputmode="decimal" step="any" value="'+d.mcg+'"></div>'+
    '<div class="field"><label for="eTime">When</label><input id="eTime" type="datetime-local" value="'+localInput(new Date(d.ts))+'"></div></div>'+
    '<div class="field"><label for="eSite">Site</label><input id="eSite" list="sites" value="'+esc(d.site||'')+'" autocomplete="off"></div>'+
@@ -1650,6 +1677,7 @@ function openDose(id){
    '<div class="row" style="flex-wrap:wrap"><button class="btn primary" id="eSave" style="flex:1">Save</button><button class="btn ghost" id="eCancel">Cancel</button></div>'+
    '<div id="eDelBox"><button class="btn sm danger" id="eDel">Delete dose…</button></div>',function(){
     $('#eCancel').onclick=closeSheet;var eMg=false;
+    if($('#eOther'))$('#eOther').onclick=function(){closeSheet();openDose(gm[0].id)};
     if($('#eU'))$('#eU').onclick=function(e){var b=e.target.closest('[data-eu]');if(!b)return;var to=b.dataset.eu==='mg';if(to===eMg)return;var cv=num($('#eAmt').value);if(isFinite(cv))$('#eAmt').value=String(+(to?cv/1000:cv*1000).toFixed(4));eMg=to;$$('#eU button').forEach(function(x){x.setAttribute('aria-pressed',String((x.dataset.eu==='mg')===eMg))});$('#eAmtL').textContent='Dose ('+(eMg?'mg':'mcg')+')'};
     $('#eSave').onclick=function(){
       var a=num($('#eAmt').value)*(eMg?1000:1);if(!(a>0)){toast('Enter a dose');return}
@@ -1661,9 +1689,10 @@ function openDose(id){
       persist({months:[oldM,monthOf(d.ts)]});closeSheet();toast('Saved');renderAll();
     };
     $('#eDel').onclick=function(){
-      $('#eDelBox').innerHTML='<div class="card" style="background:var(--crit-soft);border-color:transparent"><p class="small">Delete this dose? The vial will show that amount as unused again.</p><div class="row"><button class="btn danger" id="eYes">Delete dose</button><button class="btn ghost" id="eNo">Keep</button></div></div>';
+      $('#eDelBox').innerHTML='<div class="card" style="background:var(--crit-soft);border-color:transparent"><p class="small">'+(gm.length?'This is part of a split dose. Delete both parts, or just this one? The vials will show those amounts as unused again.':'Delete this dose? The vial will show that amount as unused again.')+'</p><div class="row" style="flex-wrap:wrap">'+(gm.length?'<button class="btn danger" id="eBoth">Delete both</button><button class="btn danger" id="eYes">Just this one</button>':'<button class="btn danger" id="eYes">Delete dose</button>')+'<button class="btn ghost" id="eNo">Keep</button></div></div>';
       $('#eNo').onclick=function(){closeSheet();openDose(id)};
-      $('#eYes').onclick=function(){S.doses=S.doses.filter(function(x){return x.id!==d.id});persist({months:[monthOf(d.ts)]});closeSheet();toast('Dose deleted');renderAll()};
+      $('#eYes').onclick=function(){S.doses=S.doses.filter(function(x){return x.id!==d.id});if(gm.length===1)delete gm[0].grp;persist({months:[monthOf(d.ts)]});closeSheet();toast('Dose deleted');renderAll()};
+      if($('#eBoth'))$('#eBoth').onclick=function(){var ids={};ids[d.id]=1;gm.forEach(function(x){ids[x.id]=1});var ms=[monthOf(d.ts)].concat(gm.map(function(x){return monthOf(x.ts)}));S.doses=S.doses.filter(function(x){return !ids[x.id]});persist({months:ms});closeSheet();toast('Both parts deleted');renderAll()};
     };
   });
 }
@@ -1839,7 +1868,7 @@ function schedOn(k){return S.schedules.filter(function(x){return x.active!==fals
 function dosesOn(k){return S.doses.filter(function(d){return dayKey(d.ts)===k})}
 function itemStates(k){
   var items=schedOn(k);var ds=dosesOn(k);var seen={};
-  return items.map(function(x){var n=seen[x.name]||0;seen[x.name]=n+1;var dn=ds.filter(function(d){return d.name===x.name});var c=dn.length;var dd=dn[n];var lg=dd?+dd.mcg:0;var off=!!dd&&x.mcg>0&&lg>0&&Math.abs(lg-x.mcg)>x.mcg*0.05;return {item:x,done:c>n,dose:dd||null,off:off}});
+  return items.map(function(x){var n=seen[x.name]||0;seen[x.name]=n+1;var dn=collapseGrp(ds.filter(function(d){return d.name===x.name}));var c=dn.length;var dd=dn[n];var lg=dd?+grpTotal(dd):0;var off=!!dd&&x.mcg>0&&lg>0&&Math.abs(lg-x.mcg)>x.mcg*0.05;return {item:x,done:c>n,dose:dd||null,off:off}});
 }
 function dayStatus(k){var st=itemStates(k);var done=st.filter(function(s){return s.done}).length;return {exp:st.length,done:done,logged:dosesOn(k).length}}
 function daysLabel(days){
@@ -1869,7 +1898,7 @@ function takeNow(id,force){
   if((x.u==='iu')!==isIU(v)){toast('Schedule is in '+(x.u==='iu'?'IU':'mcg')+' but the vial is in '+uLbl(v)+'. Edit the schedule.');return}
   var st=stats(v,by);var sg=suggestSite(v.name);
   var xm=x.mcg*bf(v);
-  if(force!==true&&isFinite(xm)&&xm>st.rem+1e-6){overdrawSheet(v,xm,st.rem,function(){takeNow(id,true)});return}
+  if(force!==true&&isFinite(xm)&&xm>st.rem+1e-6){overdrawSheet(v,xm,st.rem,function(){takeNow(id,true)},{ts:new Date().toISOString(),site:sg?sg.site:'',note:'',meal:x.meal||'',after:function(ds,whole,left){toast(whole?'Logged '+x.name+' from the new vial. Old vial still has '+fa(left,isIU(v)):'Logged '+x.name+' split · '+fa(ds[0].mcg,isIU(v))+' + '+fa(ds[1].mcg,isIU(v)))}});return}
   var d={id:uid(),vialId:v.id,name:v.name,mcg:+xm.toFixed(3),units:+unitsFor(xm,st.conc).toFixed(2),ts:new Date().toISOString(),site:sg?sg.site:'',note:''};if(isIU(v))d.u='iu';var sp1=splitDose(v,d.mcg);if(sp1)d.parts=sp1;if(x.meal)d.meal=x.meal;
   S.doses.unshift(d);S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
   persist({months:[monthOf(d.ts)]});
@@ -1914,7 +1943,7 @@ function renderPlan(){
       '<div class="legend"><span><i class="dot ok"></i>All done</span><span><i class="dot part"></i>Partial</span><span><i class="dot miss"></i>Missed</span><span><i class="dot fut"></i>Planned</span></div></div>';
     var isFut=calSel>tk;var sd=itemStates(calSel);var dl=dosesOn(calSel);
     h+='<div class="card"><h2>'+dayLabel(calSel)+'</h2>'+(sd.length?'<div class="lbl">Scheduled</div><div class="list">'+dueRows(calSel,calSel===tk)+'</div>':'')+
-      (dl.length?'<div class="lbl">Logged</div><div class="list">'+dl.map(function(d){return doseRow(d)}).join('')+'</div>':'')+
+      (dl.length?'<div class="lbl">Logged</div><div class="list">'+collapseGrp(dl).map(function(d){return doseRow(d,false,true)}).join('')+'</div>':'')+
       (!sd.length&&!dl.length?'<div class="muted small">'+(isFut?'Nothing planned.':'Nothing scheduled or logged.')+'</div>':'')+'</div>';
   }
   box.innerHTML=h;
