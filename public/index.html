@@ -476,6 +476,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-meal
 function grpMates(d){return d.grp?S.doses.filter(function(x){return x.grp===d.grp}):[d]}
 function grpTotal(d){return d.grp?grpMates(d).reduce(function(a,x){return a+x.mcg},0):d.mcg}
 function collapseGrp(ds){var seen={};return ds.filter(function(d){if(!d.grp)return true;if(seen[d.grp])return false;seen[d.grp]=1;return true})}
+function reopenAuto(ids){var ch=false;ids.forEach(function(id){var q=S.vials.filter(function(x){return x.id===id})[0];if(q&&q.autoFin){q.archived=false;delete q.finishedAt;delete q.autoFin;ch=true}});return ch}
 function nextVialFor(v,need){var by=byVial();return activeVials().filter(function(q){return q.id!==v.id&&q.name===v.name&&isIU(q)===isIU(v)&&(!isBlend(v)||JSON.stringify(q.parts)===JSON.stringify(v.parts))&&stats(q,by).rem>=need-1e-6}).sort(function(a,b){return (a.mixed||'')<(b.mixed||'')?-1:1})[0]}
 function mkDose(v,st,mcg,o){var d={id:uid(),vialId:v.id,name:v.name,mcg:+mcg.toFixed(3),units:+unitsFor(mcg,st.conc).toFixed(2),ts:o.ts,site:o.site||'',note:o.note||''};if(isIU(v))d.u='iu';if(isPenV(v))d.pen=1;var sp=splitDose(v,d.mcg);if(sp)d.parts=sp;if(o.meal)d.meal=o.meal;if(o.grp)d.grp=o.grp;return d}
 function logSplit(v,nv,mcg,o,whole){
@@ -483,14 +484,15 @@ function logSplit(v,nv,mcg,o,whole){
   if(whole)ds=[mkDose(nv,s2,mcg,o)];
   else{var g='g'+uid();var p1=+s1.rem.toFixed(3),p2=+(mcg-p1).toFixed(3);ds=[mkDose(v,s1,p1,Object.assign({},o,{grp:g})),mkDose(nv,s2,p2,Object.assign({},o,{grp:g}))]}
   ds.forEach(function(d){S.doses.unshift(d)});S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
-  persist({months:[monthOf(o.ts)]});o.after(ds,whole,s1.rem);renderAll();
+  if(!whole){v.archived=true;v.finishedAt=Date.now();v.autoFin=true}
+  persist({months:[monthOf(o.ts)],vials:!whole});o.after(ds,whole,s1.rem);renderAll();
   var sel=$('#lVial');if(sel){sel.value=nv.id;sel.dispatchEvent(new Event('change'))}
 }
 function splitSheet(v,nv,mcg,rem,o){
   var iu=isIU(v),by=byVial();var s1=stats(v,by),s2=stats(nv,by);var p2=mcg-rem;var ul=isPenV(v)?'clicks':'units';var tiny=!iu&&rem<=100;
   var row=function(lbl,amt,left,st,x){return '<div class="item" style="cursor:default"><span class="l"><b>'+lbl+'</b><span class="muted small">'+(left>0?fa(left,iu)+' left after':'Empty after')+'</span></span><span class="r">'+fa(amt,iu)+'<br><span class="muted">'+fmt(unitsFor(amt,st.conc),1)+' '+ul+'</span></span></div>'};
   var b1='<button class="btn primary" id="spGo" style="flex:1;white-space:nowrap">Log split</button>',b2='<button class="btn'+(tiny?' primary':'')+'" id="spWhole">Log all from new vial</button>';
-  openSheet('<h2>Only '+fa(rem,iu)+' left in this vial</h2><p class="small">'+(tiny?'That is a tiny leftover. Treat it as empty and take the whole dose from the new vial, or split it.':'Take the rest from this vial and the remainder from your next '+esc(v.name)+' vial.')+'</p><div class="list">'+row('Old vial',rem,0,s1)+row('New vial'+(nv.mixed?' (mixed '+esc(nv.mixed)+')':''),p2,s2.rem-p2,s2)+'</div><p class="small muted">All from the new vial: '+fa(mcg,iu)+' ('+fmt(unitsFor(mcg,s2.conc),1)+' '+ul+'). The old vial stays open with what is left.</p><div class="row" style="flex-wrap:wrap">'+(tiny?b2+b1:b1+b2)+'<button class="btn ghost" id="spNo">Cancel</button></div>',function(){
+  openSheet('<h2>Only '+fa(rem,iu)+' left in this vial</h2><p class="small">'+(tiny?'That is a tiny leftover. Treat it as empty and take the whole dose from the new vial, or split it.':'Take the rest from this vial and the remainder from your next '+esc(v.name)+' vial.')+'</p><div class="list">'+row('Old vial',rem,0,s1)+row('New vial'+(nv.mixed?' (mixed '+esc(nv.mixed)+')':''),p2,s2.rem-p2,s2)+'</div><p class="small muted">All from the new vial: '+fa(mcg,iu)+' ('+fmt(unitsFor(mcg,s2.conc),1)+' '+ul+'). The old vial stays open with what is left. With <b>Log split</b>, the old vial moves to Finished.</p><div class="row" style="flex-wrap:wrap">'+(tiny?b2+b1:b1+b2)+'<button class="btn ghost" id="spNo">Cancel</button></div>',function(){
     $('#spNo').onclick=closeSheet;
     $('#spGo').onclick=function(){closeSheet();logSplit(v,nv,mcg,o,false)};
     $('#spWhole').onclick=function(){closeSheet();logSplit(v,nv,mcg,o,true)};
@@ -1691,8 +1693,8 @@ function openDose(id){
     $('#eDel').onclick=function(){
       $('#eDelBox').innerHTML='<div class="card" style="background:var(--crit-soft);border-color:transparent"><p class="small">'+(gm.length?'This is part of a split dose. Delete both parts, or just this one? The vials will show those amounts as unused again.':'Delete this dose? The vial will show that amount as unused again.')+'</p><div class="row" style="flex-wrap:wrap">'+(gm.length?'<button class="btn danger" id="eBoth">Delete both</button><button class="btn danger" id="eYes">Just this one</button>':'<button class="btn danger" id="eYes">Delete dose</button>')+'<button class="btn ghost" id="eNo">Keep</button></div></div>';
       $('#eNo').onclick=function(){closeSheet();openDose(id)};
-      $('#eYes').onclick=function(){S.doses=S.doses.filter(function(x){return x.id!==d.id});if(gm.length===1)delete gm[0].grp;persist({months:[monthOf(d.ts)]});closeSheet();toast('Dose deleted');renderAll()};
-      if($('#eBoth'))$('#eBoth').onclick=function(){var ids={};ids[d.id]=1;gm.forEach(function(x){ids[x.id]=1});var ms=[monthOf(d.ts)].concat(gm.map(function(x){return monthOf(x.ts)}));S.doses=S.doses.filter(function(x){return !ids[x.id]});persist({months:ms});closeSheet();toast('Both parts deleted');renderAll()};
+      $('#eYes').onclick=function(){S.doses=S.doses.filter(function(x){return x.id!==d.id});if(gm.length===1)delete gm[0].grp;var rv=reopenAuto([d.vialId]);persist({months:[monthOf(d.ts)],vials:rv});closeSheet();toast('Dose deleted');renderAll()};
+      if($('#eBoth'))$('#eBoth').onclick=function(){var ids={};ids[d.id]=1;gm.forEach(function(x){ids[x.id]=1});var ms=[monthOf(d.ts)].concat(gm.map(function(x){return monthOf(x.ts)}));S.doses=S.doses.filter(function(x){return !ids[x.id]});var rv2=reopenAuto([d.vialId].concat(gm.map(function(x){return x.vialId})));persist({months:ms,vials:rv2});closeSheet();toast('Both parts deleted');renderAll()};
     };
   });
 }
