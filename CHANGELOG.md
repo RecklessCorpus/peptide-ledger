@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.29
+- **Add vials that are already used** (issue #1). Adding a vial has a third **Adding it** option, **Already used**. The vial goes straight to **Finished**, with an optional finished date. For a kit, **How many are already used?** splits it between Finished and Sealed in one save. Its cost counts as used (it shows in the Spending note with testing and discarded vials). No database change. Shipped together with 1.30.
+
 ## 1.30
 - **Split a dose across two vials** (issue #10). When a dose is more than what is left, the confirm sheet now offers **Split with next vial**: the rest of the old vial plus the remainder from your next mixed vial of the same peptide, with the draw for each. **Log all from new vial** is also there, and a tiny leftover (0.1 mg or less) is offered as "treat as empty". A split is two normal doses sharing a `grp` id, so vial totals, backups and CSV work as before. It shows as one row in Today, History and the calendar, counts once toward a schedule and in the doses-left average, and pre-fills the full dose next time. Deleting offers both parts or just one. The old vial moves to Finished after a split (deleting the split reopens it). No database change.
 

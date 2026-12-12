@@ -1446,7 +1446,8 @@ function vialForm(v){
    '<div id="qKitBox" hidden><div class="grid2"><div class="field"><label for="vKits">Kits</label><input id="vKits" type="number" inputmode="numeric" min="1" max="10" value="1"></div><div class="field"><label for="vKitSize">Vials per kit</label><input id="vKitSize" type="number" inputmode="numeric" min="1" max="100" value="10"></div></div></div>'+
    '<div class="hint" id="qHint">Extra vials are added sealed. Mix each one when you open it.</div></div>':'')+
   (!isNew&&kind(v)==='sealed'?'<div class="field"><label for="vCount">Vials in stock</label><div class="stepper" style="width:100%"><button type="button" class="btn" id="cMinus" aria-label="One fewer">−</button><input id="vCount" type="number" inputmode="numeric" min="1" value="'+groupMembers(v.id).length+'" style="text-align:center;flex:1"><button type="button" class="btn" id="cPlus" aria-label="One more">+</button></div><div class="hint" id="vCountHint">Changes to name, amount, lot, source and cost apply to all sealed vials of this item. Entering water mixes just 1 vial.</div></div>':'')+
-  (isNew?'<div class="field"><label>Adding it</label><div class="seg" role="group" aria-label="Adding it" id="mixMode"><button type="button" data-mm="seal" aria-pressed="true">Sealed, to store</button><button type="button" data-mm="mix" aria-pressed="false">Mixing it now</button></div></div>':'')+
+  (isNew?'<div class="field"><label>Adding it</label><div class="seg" role="group" aria-label="Adding it" id="mixMode"><button type="button" data-mm="seal" aria-pressed="true">Sealed, to store</button><button type="button" data-mm="mix" aria-pressed="false">Mixing it now</button><button type="button" data-mm="used" aria-pressed="false">Already used</button></div></div>':'')+
+  (isNew?'<div id="usedBox" hidden><div class="grid2"><div class="field"><label for="vUsedOn">Finished on (optional)</label><input id="vUsedOn" type="date"></div><div class="field"><label for="vUsedN">How many are already used?</label><input id="vUsedN" type="number" inputmode="numeric" min="1" placeholder="All"></div></div><div class="hint">Goes straight to Finished, and its cost counts as used. If you add more than one (a kit), the rest stay sealed.</div></div>':'')+
   '<div id="mixBox"'+(isNew?' hidden':'')+'>'+
   '<div class="field"><label for="vBac">Water added (mL)</label><input id="vBac" type="number" inputmode="decimal" step="any" value="'+esc(v.bac||'')+'" placeholder="Leave blank if not mixed yet"><div class="qc" id="waterChips"></div></div>'+
   '<div class="draw" id="vPrev" style="padding:10px 12px"></div>'+
@@ -1562,7 +1563,8 @@ function openVial(id){
       bd.parts=p[1].map(function(n,i){return {name:n,mg:p[2]?p[2][i]:(old[n.toLowerCase()]||'')}});bdPaint();
       var f=$$('#bdBox .bdN').filter(function(x){return !x.value})[0]||$$('#bdBox .bdM').filter(function(x){return !x.value})[0];if(f)f.focus()});
     bdPaint();
-    if($('#mixMode'))$('#mixMode').onclick=function(e){var b=e.target.closest('[data-mm]');if(!b)return;var mix=b.dataset.mm==='mix';$$('#mixMode button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});$('#mixBox').hidden=!mix;
+    var addUsed=false;
+    if($('#mixMode'))$('#mixMode').onclick=function(e){var b=e.target.closest('[data-mm]');if(!b)return;var mix=b.dataset.mm==='mix';addUsed=b.dataset.mm==='used';$$('#mixMode button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});$('#mixBox').hidden=!mix;$('#usedBox').hidden=!addUsed;
       if(!mix){$('#vBac').value='';$('#vBac').dispatchEvent(new Event('input'))}else setTimeout(function(){var f=$('#vBac');if(f)f.focus()},50);};
     var penSt={on:!!(v&&v.pen),color:(v&&v.penColor)||''};penBind('vp',penSt);
     var wOwn=(v&&v.waterId&&v.bac>0)?{id:v.waterId,ml:v.bac}:null;
@@ -1595,12 +1597,15 @@ function openVial(id){
       var resize=(v&&mem.length&&!(o.bac>0)&&isFinite(wantN)&&wantN!==mem.length)?wantN:null;
       var made=1;
       if(!v){var q=Math.max(1,Math.min(100,parseInt(($('#vQty')||{}).value,10)||1));made=q;for(var qi=1;qi<q;qi++){S.vials.unshift(Object.assign({},o,{id:uid(),bac:null,waterId:'',mixed:'',pen:false,penColor:''}))}S.vials.unshift(o)}
+      var usedDone=0;
+      if(!v&&addUsed){var un=parseInt($('#vUsedN').value,10);if(!(un>=1))un=made;usedDone=Math.min(made,un);var ud=$('#vUsedOn').value;var uts=ud?new Date(ud+'T12:00:00').getTime():Date.now();if(isNaN(uts))uts=Date.now();
+        for(var ui=0;ui<usedDone;ui++){var xv=S.vials[ui];xv.archived=true;xv.finishedAt=uts;xv.consumed={reason:'Already used',date:ud||dayKey(Date.now()),note:''}}}
       setLotTest(o,tcv,tcPrev);
       // keep dose names in sync
       S.doses.forEach(function(d){if(d.vialId===o.id){d.name=o.name;if(d.parts&&isBlend(o)){var sp2=splitDose(o,d.mcg);if(sp2)d.parts=sp2}}});
       var months={};S.doses.forEach(function(d){if(d.vialId===o.id)months[monthOf(d.ts)]=1});
-      persist({vials:true,months:Object.keys(months)});if(resize!=null)setGroupCount(o.id,resize);closeSheet();toast(v?'Saved':(made>1?made+' vials added':'Vial added'));
-      if(!v){prefs.vt=o.bac?'active':'sealed';savePrefs()}renderAll();
+      persist({vials:true,months:Object.keys(months)});if(resize!=null)setGroupCount(o.id,resize);closeSheet();toast(v?'Saved':(usedDone?(usedDone+(usedDone===1?' vial':' vials')+' added as finished'+(made>usedDone?' · '+(made-usedDone)+' sealed':'')):(made>1?made+' vials added':'Vial added')));
+      if(!v){prefs.vt=usedDone===made?'done':(o.bac?'active':'sealed');savePrefs()}renderAll();
     };
     $('#vSave').onclick=function(){$('#vErr').hidden=true;try{doSave()}catch(err){vErr('Could not save: '+(err&&err.message||err))}};
     if(v){
@@ -1726,7 +1731,7 @@ function renderSpend(){
   });
   var onHand=sealed+mixed;
   $('#spendStat').innerHTML='<div><span class="lbl">On hand</span><b>'+money(onHand)+'</b></div><div><span class="lbl">Used so far</span><b>'+money(used)+'</b></div><div><span class="lbl">Total bought</span><b>'+money(purchased)+'</b></div>'+(labTest>0?'<div><span class="lbl">Lab testing</span><b>'+money(labTest)+'</b></div><div><span class="lbl">Vials + testing</span><b>'+money(purchased+labTest)+'</b></div>':'');
-  $('#spendSub').innerHTML=anyCost?'On hand = <b>'+money(sealed)+'</b> sealed ('+sealedN+(sealedN===1?' vial':' vials')+') + <b>'+money(mixed)+'</b> left in mixed ('+mixedN+')'+(leftDone>0.005?'. <b>'+money(leftDone)+'</b> was left in finished vials.':'.')+' Used is each dose priced by its share of the vial.'+(testUsed>0.005?' Includes <b>'+money(testUsed)+'</b> for vials used in testing or discarded.':''):'Add a cost per vial when you add or edit a vial to start tracking spending.';
+  $('#spendSub').innerHTML=anyCost?'On hand = <b>'+money(sealed)+'</b> sealed ('+sealedN+(sealedN===1?' vial':' vials')+') + <b>'+money(mixed)+'</b> left in mixed ('+mixedN+')'+(leftDone>0.005?'. <b>'+money(leftDone)+'</b> was left in finished vials.':'.')+' Used is each dose priced by its share of the vial.'+(testUsed>0.005?' Includes <b>'+money(testUsed)+'</b> for vials used in testing, discarded or already used.':''):'Add a cost per vial when you add or edit a vial to start tracking spending.';
   var nl=Object.keys(labLots).length;if(labTest>0)$('#spendSub').innerHTML+='<br>Lab testing: <b>'+money(labTest)+'</b> across '+nl+(nl===1?' lot':' lots')+', split evenly over the vials in each lot. Shown separately from vial cost above.';
   var wBought=0,wN=0;S.water.forEach(function(b){wBought+=b.cost||0;wN++});
   if(wBought>0)$('#spendSub').innerHTML+='<br>BAC water bought: <b>'+money(wBought)+'</b> ('+wN+(wN===1?' bottle':' bottles')+'), not included above.';
