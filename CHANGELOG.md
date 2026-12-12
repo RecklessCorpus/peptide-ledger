@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.28.2
+- Log and Taken ✓ now ask you to confirm when a dose is more than what is left in the vial, instead of silently recording it (issue #9). The dose math is unchanged. Splitting a dose across two vials is still a separate request (issue #10).
+- Optional **Fasted / With food** choice (issue #6): on Log, when editing a dose, and as a **Usually taken** default on a schedule (it pre-fills Log and Taken ✓). It shows in dose history and as a new last column, `fasting`, in the CSV export. Doses without it are unchanged. Quick start guide updated.
+
 ## 1.28.1
 - Today and Plan: if the amount you logged for a scheduled dose is more than about 5% off the scheduled amount, the green **Done** badge becomes an amber **Logged 3.2 mg** note. It still counts as taken. Tap it to open the dose and check the vial's strength and water (issue #11). Quick start guide updated.
 
