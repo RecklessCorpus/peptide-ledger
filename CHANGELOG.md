@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.28.1
+- Today and Plan: if the amount you logged for a scheduled dose is more than about 5% off the scheduled amount, the green **Done** badge becomes an amber **Logged 3.2 mg** note. It still counts as taken. Tap it to open the dose and check the vial's strength and water (issue #11). Quick start guide updated.
+
 ## 1.28
 - Vial strength now also shows in mg/mL, for example "16,667 mcg/mL (16.67 mg/mL)", on the vial card, the Log hint and the vial edit sheet (issue #12). IU vials are unchanged.
 - More → About → **Send feedback by email**: opens an email to Kris with the app version and device filled in.
