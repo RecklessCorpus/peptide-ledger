@@ -397,6 +397,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
         <dt>Support</dt><dd><a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a></dd>
         <dt>Source</dt><dd><a href="https://github.com/RecklessCorpus/peptide-ledger" target="_blank" rel="noopener">GitHub</a> · PolyForm Noncommercial</dd>
         <dt>Privacy</dt><dd><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></dd>
+        <dt>Terms</dt><dd><a href="terms.html" target="_blank" rel="noopener">Terms of Service</a></dd>
       </dl>
       <p class="hint">Account data is only accessed or restored at your written request from your account email. Built with the help of Claude by Anthropic. Free to use; a record-keeping tool, not medical advice.</p>
     </div>
@@ -420,7 +421,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.28.2';
+var APP_VERSION='1.28.3';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -671,7 +672,7 @@ async function initCloud(){
 }
 
 /* ---------- account sheets ---------- */
-var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and the data you enter here (vials, doses, schedules, check-ins) in a Supabase database. Supabase encrypts your data in transit and at rest. Each account can only see its own data. I do not browse individual accounts, and I will not access your data unless you request it and approve it in writing (email kris@recklesscorpus.com), to try to fix a problem with your account. Nothing is sold or shared. You can delete your account and its data at any time, and you do not need an account to use the app. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Full privacy policy</a></p>';
+var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and the data you enter here (vials, doses, schedules, check-ins) in a Supabase database. Supabase encrypts your data in transit and at rest. Each account can only see its own data. I do not browse individual accounts, and I will not access your data unless you request it and approve it in writing (email kris@recklesscorpus.com), to try to fix a problem with your account. Nothing is sold or shared. You can delete your account and its data at any time, and you do not need an account to use the app. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Full privacy policy</a> · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms of Service</a></p>';
 function renderAcct(){
   var n=$('#acctNote'),b=$('#acctBtn');if(!n)return;
   if(user){n.textContent='Signed in as '+(user.email||'your account')+'. Your data syncs across every device where you sign in.';b.textContent='Manage account'}
@@ -2279,11 +2280,11 @@ renderAll();prefillAmount(true);updateDraw();runAutoArchive();
 var h0=(location.hash||'').slice(1);showTab(TABS.indexOf(h0)>=0?h0:'log');
 window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(1);if(TABS.indexOf(h)>=0)showTab(h)});
 (function(){
-  var KEY='vial-ledger-ack-v2',seen=false;
-  try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
+  var KEY='vial-ledger-ack-v3',seen=false;
+  try{seen=!!localStorage.getItem(KEY)}catch(e){}
   if(seen)return;
-  openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
-    $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,'1')}catch(e){}closeSheet();
+  openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><p class="small muted">By tapping <b>I understand and agree</b>, you agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms of Service</a> and the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy Policy</a>.</p><div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand and agree</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
+    $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,JSON.stringify({terms:'2026-12-11',t:new Date().toISOString()}))}catch(e){}closeSheet();
       if(S.vials.length||S.doses.length)return;
       openSheet('<h2>Want to look around first?</h2><p class="small">You can load example data to see every part of the app in action: vials, a blend, doses, schedules and progress. You can remove it any time from the More tab.</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="exGo" style="flex:1">Show me where</button><button class="btn ghost" id="exNo">No thanks</button></div>',function(){
         $('#exNo').onclick=closeSheet;

@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.28.3
+- New **Terms of Service** page (More → About → Terms, and linked from the sign-up privacy note). The first-open "Before you start" screen now says "I understand and agree" and links the Terms and Privacy Policy. Everyone sees it once more after this update, and the agreement date is saved on the device. Quick start guide updated.
+
 ## 1.28.2
 - Log and Taken ✓ now ask you to confirm when a dose is more than what is left in the vial, instead of silently recording it (issue #9). The dose math is unchanged. Splitting a dose across two vials is still a separate request (issue #10).
 - Optional **Fasted / With food** choice (issue #6): on Log, when editing a dose, and as a **Usually taken** default on a schedule (it pre-fills Log and Taken ✓). It shows in dose history and as a new last column, `fasting`, in the CSV export. Doses without it are unchanged. Quick start guide updated.
