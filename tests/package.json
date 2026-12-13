@@ -1,0 +1,11 @@
+{
+  "name": "peptide-ledger-tests",
+  "private": true,
+  "description": "Browser tests for public/index.html (Playwright). Not part of the deployed app.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}
