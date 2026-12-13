@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.8
+- Tiny leftover (0.1 mg or less): **Log all from new vial** now also moves the old vial to **Finished**, as the sheet says ("treat it as empty"). Before, a 5 mg vial with 0.1 mg left stayed Active and kept showing **About 0 doses left**, because 0.1 mg is 2% of 5 mg, above the 0.5% auto-finish line. The sheet now says the old vial moves to Finished either way. Quick start guide updated.
+
 ## 1.30.7
 - **Delete all sealed vials of an item** (issue #14). Editing a sealed item with more than one vial in stock, **Delete…** now offers **Delete 1 vial** or **Delete all 5…** (with the count). Delete all asks once more, naming the peptide, strength, source and lot, and says it can't be undone. Only that item's sealed vials go; mixed and finished vials stay. Handy after a typo like 100 vials instead of 10. Single vials work as before. Quick start guide updated.
 
