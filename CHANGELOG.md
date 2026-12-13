@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.2
+- **Empty vials finish themselves.** When a dose (a normal log, Taken ✓, a split, or an edit) leaves a mixed vial with 0.5% or less of its amount (0.1 mg of a 20 mg vial), it moves to **Finished** and the toast says so. A split that empties both vials finishes both. Deleting or lowering a dose that brings back more than that reopens a vial the app finished itself; vials you finished by hand stay finished. Vials that are already empty are not moved until their next dose change, so mark those finished by hand once. Quick start guide updated.
+
 ## 1.30.1
 - Split sheet: each vial's draw now shows in its own unit (**clicks** for a pen vial, **units** for a syringe), and so does the "All from the new vial" line. Before, both rows used the old vial's unit. Display only; the logged doses were already right.
 - Editing a split dose now names both vials: **This part** and **Other part** each show the amount and the vial's strength, pen color or Syringe, mixed date, source and lot. The button reads **Open the 5 mg part** (with that part's amount) instead of **Open other part**.
