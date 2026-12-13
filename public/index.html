@@ -421,7 +421,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.30.6';
+var APP_VERSION='1.30.7';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -1626,9 +1626,16 @@ function openVial(id){
       };
       $('#vDone').onclick=function(){v.archived=!v.archived;if(v.archived)v.finishedAt=Date.now();else{v.consumed=null;delete v.finishedAt;delete v.shelvedAt}persist({vials:true});closeSheet();toast(v.archived?'Marked finished':'Reopened');renderAll()};
       $('#vDel').onclick=function(){
-        $('#vDelBox').innerHTML='<div class="card" style="background:var(--crit-soft);border-color:transparent"><p class="small">Delete this vial? Its logged doses stay in History.</p><div class="row"><button class="btn danger" id="vDelYes">Delete vial</button><button class="btn ghost" id="vDelNo">Keep</button></div></div>';
+        var gm=kind(v)==='sealed'?groupMembers(v.id):[],gn=gm.length,box='<div class="card" style="background:var(--crit-soft);border-color:transparent">';
+        $('#vDelBox').innerHTML=box+(gn>1?'<p class="small">Delete 1 vial, or all '+gn+' sealed '+esc(v.name)+' '+strLabel(v)+' vials'+(v.source?' from '+esc(v.source):'')+(v.lot?' (Lot '+esc(v.lot)+')':'')+'?</p><div class="row" style="flex-wrap:wrap"><button class="btn danger" id="vDelYes">Delete 1 vial</button><button class="btn danger" id="vDelAll">Delete all '+gn+'…</button><button class="btn ghost" id="vDelNo">Keep</button></div>':'<p class="small">Delete this vial? Its logged doses stay in History.</p><div class="row"><button class="btn danger" id="vDelYes">Delete vial</button><button class="btn ghost" id="vDelNo">Keep</button></div>')+'</div>';
+        $('#vDelBox').scrollIntoView({block:'center'});
         $('#vDelNo').onclick=function(){$('#vDelBox').innerHTML=''};
-        $('#vDelYes').onclick=function(){removeVials([v.id]);closeSheet();toast('Vial deleted');renderAll()};
+        $('#vDelYes').onclick=function(){removeVials([v.id]);closeSheet();toast('Vial deleted'+(gn>1?' · '+(gn-1)+' left in stock':''));renderAll()};
+        if($('#vDelAll'))$('#vDelAll').onclick=function(){
+          $('#vDelBox').innerHTML=box+'<p class="small"><b>Delete all '+gn+' sealed vials?</b> This removes every sealed '+esc(v.name)+' '+strLabel(v)+(v.source?' from '+esc(v.source):'')+(v.lot?', Lot '+esc(v.lot):'')+' from your inventory, and you cannot undo it. Mixed and finished vials are not touched.</p><div class="row"><button class="btn danger" id="vDelAllYes">Yes, delete all '+gn+'</button><button class="btn ghost" id="vDelNo2">Keep them</button></div></div>';
+          $('#vDelNo2').onclick=function(){$('#vDelBox').innerHTML=''};
+          $('#vDelAllYes').onclick=function(){var ids=groupMembers(v.id).map(function(x){return x.id});removeVials(ids);closeSheet();toast('Deleted '+ids.length+' sealed vials');renderAll()};
+        };
       };
     }
   });

@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.7
+- **Delete all sealed vials of an item** (issue #14). Editing a sealed item with more than one vial in stock, **Delete…** now offers **Delete 1 vial** or **Delete all 5…** (with the count). Delete all asks once more, naming the peptide, strength, source and lot, and says it can't be undone. Only that item's sealed vials go; mixed and finished vials stay. Handy after a typo like 100 vials instead of 10. Single vials work as before. Quick start guide updated.
+
 ## 1.30.6
 - Removed the **Sealed stock** card from the Log screen. Sealed vials and **Mix 1 vial** live on the **Vials** tab (Sealed). When you have no mixed vials at all, the Log screen still offers your sealed vials to mix, so you are never stuck.
 
