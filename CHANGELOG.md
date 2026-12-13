@@ -2,6 +2,11 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.1
+- Split sheet: each vial's draw now shows in its own unit (**clicks** for a pen vial, **units** for a syringe), and so does the "All from the new vial" line. Before, both rows used the old vial's unit. Display only; the logged doses were already right.
+- Editing a split dose now names both vials: **This part** and **Other part** each show the amount and the vial's strength, pen color or Syringe, mixed date, source and lot. The button reads **Open the 5 mg part** (with that part's amount) instead of **Open other part**.
+- Editing the time, site, note or fasting on one part of a split dose now changes both parts, since a split is one injection. Before, changing one part's time left History showing the other part's time and hid the edited part. The amount still changes only the part you opened.
+
 ## 1.29
 - **Add vials that are already used** (issue #1). Adding a vial has a third **Adding it** option, **Already used**. The vial goes straight to **Finished**, with an optional finished date. For a kit, **How many are already used?** splits it between Finished and Sealed in one save. Its cost counts as used (it shows in the Spending note with testing and discarded vials). No database change. The three **Adding it** choices are now named after the tab each one goes to: **Storage** (Sealed), **Mixing** (Active), **Already used** (Finished). The **+ Add vial** button now reads **+ Add vials** and the save button reads **Add**, since you can add several or a kit at once. Shipped together with 1.30.
 

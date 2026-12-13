@@ -422,7 +422,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.30';
+var APP_VERSION='1.30.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -490,10 +490,10 @@ function logSplit(v,nv,mcg,o,whole){
   var sel=$('#lVial');if(sel){sel.value=nv.id;sel.dispatchEvent(new Event('change'))}
 }
 function splitSheet(v,nv,mcg,rem,o){
-  var iu=isIU(v),by=byVial();var s1=stats(v,by),s2=stats(nv,by);var p2=mcg-rem;var ul=isPenV(v)?'clicks':'units';var tiny=!iu&&rem<=100;
-  var row=function(lbl,amt,left,st,x){return '<div class="item" style="cursor:default"><span class="l"><b>'+lbl+'</b><span class="muted small">'+(left>0?fa(left,iu)+' left after':'Empty after')+'</span></span><span class="r">'+fa(amt,iu)+'<br><span class="muted">'+fmt(unitsFor(amt,st.conc),1)+' '+ul+'</span></span></div>'};
+  var iu=isIU(v),by=byVial();var s1=stats(v,by),s2=stats(nv,by);var p2=mcg-rem;var ulOf=function(q){return isPenV(q)?'clicks':'units'};var tiny=!iu&&rem<=100;
+  var row=function(lbl,amt,left,st,x){return '<div class="item" style="cursor:default"><span class="l"><b>'+lbl+'</b><span class="muted small">'+(left>0?fa(left,iu)+' left after':'Empty after')+'</span></span><span class="r">'+fa(amt,iu)+'<br><span class="muted">'+fmt(unitsFor(amt,st.conc),1)+' '+ulOf(x)+'</span></span></div>'};
   var b1='<button class="btn primary" id="spGo" style="flex:1;white-space:nowrap">Log split</button>',b2='<button class="btn'+(tiny?' primary':'')+'" id="spWhole">Log all from new vial</button>';
-  openSheet('<h2>Only '+fa(rem,iu)+' left in this vial</h2><p class="small">'+(tiny?'That is a tiny leftover. Treat it as empty and take the whole dose from the new vial, or split it.':'Take the rest from this vial and the remainder from your next '+esc(v.name)+' vial.')+'</p><div class="list">'+row('Old vial',rem,0,s1)+row('New vial'+(nv.mixed?' (mixed '+esc(nv.mixed)+')':''),p2,s2.rem-p2,s2)+'</div><p class="small muted">All from the new vial: '+fa(mcg,iu)+' ('+fmt(unitsFor(mcg,s2.conc),1)+' '+ul+'). The old vial stays open with what is left. With <b>Log split</b>, the old vial moves to Finished.</p><div class="row" style="flex-wrap:wrap">'+(tiny?b2+b1:b1+b2)+'<button class="btn ghost" id="spNo">Cancel</button></div>',function(){
+  openSheet('<h2>Only '+fa(rem,iu)+' left in this vial</h2><p class="small">'+(tiny?'That is a tiny leftover. Treat it as empty and take the whole dose from the new vial, or split it.':'Take the rest from this vial and the remainder from your next '+esc(v.name)+' vial.')+'</p><div class="list">'+row('Old vial',rem,0,s1,v)+row('New vial'+(nv.mixed?' (mixed '+esc(nv.mixed)+')':''),p2,s2.rem-p2,s2,nv)+'</div><p class="small muted">All from the new vial: '+fa(mcg,iu)+' ('+fmt(unitsFor(mcg,s2.conc),1)+' '+ulOf(nv)+'). The old vial stays open with what is left. With <b>Log split</b>, the old vial moves to Finished.</p><div class="row" style="flex-wrap:wrap">'+(tiny?b2+b1:b1+b2)+'<button class="btn ghost" id="spNo">Cancel</button></div>',function(){
     $('#spNo').onclick=closeSheet;
     $('#spGo').onclick=function(){closeSheet();logSplit(v,nv,mcg,o,false)};
     $('#spWhole').onclick=function(){closeSheet();logSplit(v,nv,mcg,o,true)};
@@ -1676,7 +1676,8 @@ function niceMax(m){var p=Math.pow(10,Math.floor(Math.log10(m)));var r=m/p;var s
 function openDose(id){
   var d=S.doses.filter(function(x){return x.id===id})[0];if(!d)return;
   var gm=grpMates(d).filter(function(x){return x.id!==d.id});
-  openSheet('<h2>'+esc(d.name||'Dose')+'</h2>'+(gm.length?'<p class="hint">Part of a split dose: this is <b>'+fa(d.mcg,d.u==='iu')+'</b> of <b>'+fa(grpTotal(d),d.u==='iu')+'</b>. The rest ('+esc(gm.map(function(m){return fa(m.mcg,m.u==='iu')}).join(' + '))+') came from another vial. <button type="button" class="btn sm ghost" id="eOther">Open other part</button></p>':'')+(d.parts?'<p class="hint">'+esc(partsTxt(d.parts))+'</p>':'')+
+  var vTag=function(x){var q=S.vials.filter(function(y){return y.id===x.vialId})[0];if(!q)return 'a deleted vial';return [esc(q.name)+' '+strLabel(q),q.pen?esc(penLabel(q)):'Syringe',q.mixed?'mixed '+esc(q.mixed):'',q.source?esc(q.source):'',q.lot?'Lot '+esc(q.lot):''].filter(Boolean).join(' · ')};
+  openSheet('<h2>'+esc(d.name||'Dose')+'</h2>'+(gm.length?'<p class="hint">Part of a split dose of <b>'+fa(grpTotal(d),d.u==='iu')+'</b>.<br><b>This part:</b> '+fa(d.mcg,d.u==='iu')+' from '+vTag(d)+'<br><b>Other part:</b> '+gm.map(function(m){return fa(m.mcg,m.u==='iu')+' from '+vTag(m)}).join('; ')+'<br><span class="muted">Time, site, note and fasting apply to both parts. The amount is just this part.</span></p><button type="button" class="btn sm ghost" id="eOther">Open the '+esc(fa(gm[0].mcg,gm[0].u==='iu'))+' part</button>':'')+(d.parts?'<p class="hint">'+esc(partsTxt(d.parts))+'</p>':'')+
    '<div class="grid2"><div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="eAmt" id="eAmtL">Dose ('+(d.u==='iu'?'IU':'mcg')+')</label>'+(d.u==='iu'?'':'<div class="seg" role="group" aria-label="Dose unit" id="eU"><button type="button" data-eu="mcg" aria-pressed="true">mcg</button><button type="button" data-eu="mg" aria-pressed="false">mg</button></div>')+'</div><input id="eAmt" type="number" inputmode="decimal" step="any" value="'+d.mcg+'"></div>'+
    '<div class="field"><label for="eTime">When</label><input id="eTime" type="datetime-local" value="'+localInput(new Date(d.ts))+'"></div></div>'+
    '<div class="field"><label for="eSite">Site</label><input id="eSite" list="sites" value="'+esc(d.site||'')+'" autocomplete="off"></div>'+
@@ -1693,8 +1694,11 @@ function openDose(id){
       var t=new Date($('#eTime').value);if(isNaN(t))t=new Date(d.ts);
       var oldM2=d.mcg;d.mcg=a;if(d.parts){d.parts=(v&&isBlend(v))?splitDose(v,a):d.parts.map(function(q){return {name:q.name,mcg:+(q.mcg*a/oldM2).toFixed(3)}})}d.ts=t.toISOString();d.site=$('#eSite').value.trim();d.note=$('#eNote').value.trim();var em=mealVal('eMeal');if(em)d.meal=em;else delete d.meal;
       if(v&&v.bac>0)d.units=+unitsFor(a,v.mg*mult(v)/v.bac).toFixed(2);
+      var ms=[oldM,monthOf(d.ts)];
+      // A split is one injection: time, site, note and fasting stay the same on every part
+      gm.forEach(function(m){ms.push(monthOf(m.ts));m.ts=d.ts;m.site=d.site;m.note=d.note;if(d.meal)m.meal=d.meal;else delete m.meal;ms.push(monthOf(m.ts))});
       S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
-      persist({months:[oldM,monthOf(d.ts)]});closeSheet();toast('Saved');renderAll();
+      persist({months:ms});closeSheet();toast(gm.length?'Saved both parts':'Saved');renderAll();
     };
     $('#eDel').onclick=function(){
       $('#eDelBox').innerHTML='<div class="card" style="background:var(--crit-soft);border-color:transparent"><p class="small">'+(gm.length?'This is part of a split dose. Delete both parts, or just this one? The vials will show those amounts as unused again.':'Delete this dose? The vial will show that amount as unused again.')+'</p><div class="row" style="flex-wrap:wrap">'+(gm.length?'<button class="btn danger" id="eBoth">Delete both</button><button class="btn danger" id="eYes">Just this one</button>':'<button class="btn danger" id="eYes">Delete dose</button>')+'<button class="btn ghost" id="eNo">Keep</button></div></div>';
