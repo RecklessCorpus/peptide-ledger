@@ -421,7 +421,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.30.8';
+var APP_VERSION='1.30.9';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -492,7 +492,7 @@ function logSplit(v,nv,mcg,o,whole,dropOld){
   var fin=finishEmpty([nv.id].concat(whole?[v.id]:[]));
   if(whole&&dropOld&&kind(v)==='active'){v.archived=true;v.finishedAt=Date.now();v.autoFin=true;fin.push(v)}
   persist({months:[monthOf(o.ts)],vials:!whole||fin.length>0});o.after(ds,whole,s1.rem,fin);renderAll();
-  var sel=$('#lVial');if(sel){sel.value=nv.id;sel.dispatchEvent(new Event('change'))}
+  var sel=$('#lVial');if(sel){if(kind(nv)==='active')sel.value=nv.id;if(!sel.value&&sel.options.length)sel.selectedIndex=0;sel.dispatchEvent(new Event('change'))}
 }
 function splitSheet(v,nv,mcg,rem,o){
   var iu=isIU(v),by=byVial();var s1=stats(v,by),s2=stats(nv,by);var p2=mcg-rem;var ulOf=function(q){return isPenV(q)?'clicks':'units'};var cw=s2.rem>=mcg-1e-6;var tiny=cw&&!iu&&rem<=100;

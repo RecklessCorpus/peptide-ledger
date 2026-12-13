@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.9
+- Fixed: after a split that empties both vials, the Log screen showed a blank vial picker with stale details, and **Log dose** did nothing. It now picks your next active vial (or shows the "no mixed vials" screen if none are left). It only tried to select the new vial, which had just moved to Finished.
+
 ## 1.30.8
 - Tiny leftover (0.1 mg or less): **Log all from new vial** now also moves the old vial to **Finished**, as the sheet says ("treat it as empty"). Before, a 5 mg vial with 0.1 mg left stayed Active and kept showing **About 0 doses left**, because 0.1 mg is 2% of 5 mg, above the 0.5% auto-finish line. The sheet now says the old vial moves to Finished either way. Quick start guide updated.
 
