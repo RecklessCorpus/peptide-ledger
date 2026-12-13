@@ -281,7 +281,6 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       </div>
     </div>
     <div class="card" id="dueCard" hidden><div class="row" style="justify-content:space-between"><h2>Due today</h2><span class="muted small num" id="dueCount"></span></div><div class="list" id="dueList"></div></div>
-    <div class="card" id="stockCard" hidden><div class="row" style="justify-content:space-between"><h2>Sealed stock</h2><span class="muted small num" id="stockCount"></span></div><div class="list" id="stockList"></div></div>
     <div class="card"><div class="row" style="justify-content:space-between"><h2>Today</h2><span class="muted small num" id="todayCount"></span></div><div class="list" id="todayList"></div></div>
   </section>
 
@@ -422,7 +421,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.30.5';
+var APP_VERSION='1.30.6';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -1189,11 +1188,6 @@ function sealedGroups(){
   return g;
 }
 function kitSub(g){return [g.v.source||'No source',g.v.lot?'Lot '+g.v.lot:'',g.n+' sealed'].filter(Boolean).join(' · ')}
-function renderStock(){
-  var sg=sealedGroups();var c=$('#stockCard');c.hidden=!sg.length;if(!sg.length)return;
-  $('#stockCount').textContent=sg.reduce(function(a,g){return a+g.n},0)+' vials';
-  $('#stockList').innerHTML=sg.map(function(g){return '<button class="item" data-mix="'+esc(g.v.id)+'"><span class="l"><b>'+esc(g.v.name)+' '+strLabel(g.v)+'</b><span class="muted small">'+esc(kitSub(g))+'</span></span><span class="r" style="color:var(--accent)">Mix 1 →</span></button>'}).join('');
-}
 function stockChips(){return sealedGroups().map(function(g){return '<button type="button" data-mix="'+esc(g.v.id)+'">'+esc(g.v.name)+' '+strLabel(g.v)+' · '+esc(g.v.source||'No source')+' · '+g.n+'</button>'}).join('')}
 /* ---------- Finished vials: select, delete with undo, archive ---------- */
 /* Deleting removes vials and leaves a tombstone so sync never brings them back. Dose logs stay; each gets its vial's lot copied on. */
@@ -2207,7 +2201,7 @@ function openCheckin(id){
 /* ---------- shell ---------- */
 function renderAll(){
   if(!S.settings.syringeSet||isPenCap(S.settings.syringe))S.settings.syringe=100;
-  renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderStock();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
+  renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
   var sy=synCap();$$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===sy))});
   $$('#penSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.pc===penCap()))});
   $('#spendOn').checked=!S.settings.hideSpend;$('#spendCard').hidden=!!S.settings.hideSpend;

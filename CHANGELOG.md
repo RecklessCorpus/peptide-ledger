@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.6
+- Removed the **Sealed stock** card from the Log screen. Sealed vials and **Mix 1 vial** live on the **Vials** tab (Sealed). When you have no mixed vials at all, the Log screen still offers your sealed vials to mix, so you are never stuck.
+
 ## 1.30.5
 - Split and **More than is left?** sheets follow your mcg / mg setting. In mg mode, a 0.1 mg leftover now reads **0.1 mg**, not 100 mcg, matching the note under the syringe.
 - Each vial row in the split sheet shows that vial's strength (for example **5 mg/mL**), so different draws for the same amount make sense when the two vials were mixed with different water.
