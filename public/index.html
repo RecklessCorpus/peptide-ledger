@@ -422,7 +422,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.30.2';
+var APP_VERSION='1.30.3';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -496,15 +496,17 @@ function logSplit(v,nv,mcg,o,whole){
 }
 function splitSheet(v,nv,mcg,rem,o){
   var iu=isIU(v),by=byVial();var s1=stats(v,by),s2=stats(nv,by);var p2=mcg-rem;var ulOf=function(q){return isPenV(q)?'clicks':'units'};var tiny=!iu&&rem<=100;
-  var row=function(lbl,amt,left,st,x){return '<div class="item" style="cursor:default"><span class="l"><b>'+lbl+'</b><span class="muted small">'+(left>0?fa(left,iu)+' left after':'Empty after')+'</span></span><span class="r">'+fa(amt,iu)+'<br><span class="muted">'+fmt(unitsFor(amt,st.conc),1)+' '+ulOf(x)+'</span></span></div>'};
+  var bl=blendBy(v)>=0,A=function(x){return byAmt(v,x)};
+  var mix=function(x){if(!bl)return '';var sd=splitDose(v,x);return '<br><span class="muted small">'+fa(x,iu)+' of the blend'+(sd?': '+sd.map(function(q){return fa(q.mcg,iu)+' '+esc(q.name)}).join(' + '):'')+'</span>'};
+  var row=function(lbl,amt,left,st,x){return '<div class="item" style="cursor:default"><span class="l"><b>'+lbl+'</b><span class="muted small">'+(left>0?A(left)+' left after':'Empty after')+'</span>'+mix(amt)+'</span><span class="r">'+A(amt)+'<br><span class="muted">'+fmt(unitsFor(amt,st.conc),1)+' '+ulOf(x)+'</span></span></div>'};
   var b1='<button class="btn primary" id="spGo" style="flex:1;white-space:nowrap">Log split</button>',b2='<button class="btn'+(tiny?' primary':'')+'" id="spWhole">Log all from new vial</button>';
-  openSheet('<h2>Only '+fa(rem,iu)+' left in this vial</h2><p class="small">'+(tiny?'That is a tiny leftover. Treat it as empty and take the whole dose from the new vial, or split it.':'Take the rest from this vial and the remainder from your next '+esc(v.name)+' vial.')+'</p><div class="list">'+row('Old vial',rem,0,s1,v)+row('New vial'+(nv.mixed?' (mixed '+esc(nv.mixed)+')':''),p2,s2.rem-p2,s2,nv)+'</div><p class="small muted">All from the new vial: '+fa(mcg,iu)+' ('+fmt(unitsFor(mcg,s2.conc),1)+' '+ulOf(nv)+'). The old vial stays open with what is left. With <b>Log split</b>, the old vial moves to Finished.</p><div class="row" style="flex-wrap:wrap">'+(tiny?b2+b1:b1+b2)+'<button class="btn ghost" id="spNo">Cancel</button></div>',function(){
+  openSheet('<h2>Only '+A(rem)+' left in this vial</h2><p class="small">'+(tiny?'That is a tiny leftover. Treat it as empty and take the whole dose from the new vial, or split it.':'Take the rest from this vial and the remainder from your next '+esc(v.name)+' vial.')+(bl?' Amounts are in '+esc(byName(v))+', the ingredient you dose by. The grey line shows the whole blend each vial gives.':'')+'</p><div class="list">'+row('Old vial',rem,0,s1,v)+row('New vial'+(nv.mixed?' (mixed '+esc(nv.mixed)+')':''),p2,s2.rem-p2,s2,nv)+'</div><p class="small muted">All from the new vial: '+A(mcg)+' ('+(bl?fa(mcg,iu)+' of the blend, ':'')+fmt(unitsFor(mcg,s2.conc),1)+' '+ulOf(nv)+'). The old vial stays open with what is left. With <b>Log split</b>, the old vial moves to Finished.</p><div class="row" style="flex-wrap:wrap">'+(tiny?b2+b1:b1+b2)+'<button class="btn ghost" id="spNo">Cancel</button></div>',function(){
     $('#spNo').onclick=closeSheet;
     $('#spGo').onclick=function(){closeSheet();logSplit(v,nv,mcg,o,false)};
     $('#spWhole').onclick=function(){closeSheet();logSplit(v,nv,mcg,o,true)};
   });
 }
-function overdrawSheet(v,mcg,rem,go,o){var iu=isIU(v);var nv=o?nextVialFor(v,mcg-rem):null;var hasSp=!!nv,noSp=!!o&&!nv;openSheet('<h2>More than is left?</h2><p class="small">This dose is <b>'+fa(mcg,iu)+'</b> but only <b>'+fa(rem,iu)+'</b> is left in this '+esc(v.name)+' vial. '+(hasSp?'You can take the rest from your next vial.':'The extra is not taken from any other vial, so your stock totals will be off.')+'</p>'+(noSp?'<p class="small muted">No other mixed '+esc(v.name)+' vial has enough left to split with.</p>':'<p class="small muted">Check the amount, or log it anyway.</p>')+'<div class="row" style="flex-wrap:wrap">'+(hasSp?'<button class="btn primary" id="odSplit" style="flex:1">Split with next vial</button>':'')+'<button class="btn'+(hasSp?'':' primary')+'" id="odNo" style="flex:1">Go back</button><button class="btn ghost" id="odYes">Log it anyway</button>'+(noSp?'<button class="btn" id="odMix">Mix one</button>':'')+'</div>',function(){$('#odNo').onclick=closeSheet;$('#odYes').onclick=function(){closeSheet();go()};if($('#odSplit'))$('#odSplit').onclick=function(){closeSheet();splitSheet(v,nv,mcg,rem,o)};if($('#odMix'))$('#odMix').onclick=function(){closeSheet();showTab('vials')}})}
+function overdrawSheet(v,mcg,rem,go,o){var iu=isIU(v);var nv=o?nextVialFor(v,mcg-rem):null;var hasSp=!!nv,noSp=!!o&&!nv;openSheet('<h2>More than is left?</h2><p class="small">This dose is <b>'+byAmt(v,mcg)+'</b> but only <b>'+byAmt(v,rem)+'</b> is left in this '+esc(v.name)+' vial. '+(hasSp?'You can take the rest from your next vial.':'The extra is not taken from any other vial, so your stock totals will be off.')+'</p>'+(noSp?'<p class="small muted">No other mixed '+esc(v.name)+' vial has enough left to split with.</p>':'<p class="small muted">Check the amount, or log it anyway.</p>')+'<div class="row" style="flex-wrap:wrap">'+(hasSp?'<button class="btn primary" id="odSplit" style="flex:1">Split with next vial</button>':'')+'<button class="btn'+(hasSp?'':' primary')+'" id="odNo" style="flex:1">Go back</button><button class="btn ghost" id="odYes">Log it anyway</button>'+(noSp?'<button class="btn" id="odMix">Mix one</button>':'')+'</div>',function(){$('#odNo').onclick=closeSheet;$('#odYes').onclick=function(){closeSheet();go()};if($('#odSplit'))$('#odSplit').onclick=function(){closeSheet();splitSheet(v,nv,mcg,rem,o)};if($('#odMix'))$('#odMix').onclick=function(){closeSheet();showTab('vials')}})}
 function mgmL(c,iu){return iu||!(c>0)?'':' ('+fmt(c/1000,2)+' mg/mL)'}
 function isBlend(v){return !!v&&Array.isArray(v.parts)&&v.parts.length>1}
 function strLabel(v){if(isBlend(v))return v.parts.map(function(p){return fmt(p.mg,2)}).join(' + ')+' mg';return fmt(v.mg,2)+(isIU(v)?' IU':' mg')}
@@ -515,6 +517,7 @@ function kf(v){return prefs.mode==='mg'&&v&&!isIU(v)?1000:1}
 function blendBy(v){if(!isBlend(v))return -1;var i=v.doseBy==null?0:v.doseBy;return i>=0&&i<v.parts.length&&v.parts[i].mg>0?i:-1}
 function bf(v){var i=blendBy(v);if(i<0)return 1;var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return tot/v.parts[i].mg}
 function byName(v){var i=blendBy(v);return i<0?'':v.parts[i].name}
+function byAmt(v,x){var iu=isIU(v);return blendBy(v)>=0?fa(x/bf(v),iu)+' '+esc(byName(v)):fa(x,iu)}
 function partsTxt(parts){return (parts||[]).map(function(p){return p.name+' '+fmtMcg(p.mcg)}).join(' · ')}
 function fa(x,iu){return iu?fmt(x,x<10?2:1)+' IU':fmtMcg(x)}
 function remTxt(v,st){return isIU(v)?fmt(st.rem,1)+' IU':fmt(st.rem/1000,2)+' mg'}

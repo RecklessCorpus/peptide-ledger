@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.3
+- Split sheet for a blend: amounts now show in the ingredient you dose by, the same way you typed the dose. A 15 mg Tesamorelin dose with 10 mg Tesamorelin left reads **Only 10 mg Tesamorelin left**, **Old vial 10 mg Tesamorelin**, **New vial 5 mg Tesamorelin**, and each row has a grey line with the whole blend it gives (13 mg of the blend: 10 mg Tesamorelin + 3 mg Ipamorelin). The **More than is left?** sheet uses the same terms. Before, these sheets showed whole-blend mg (13 mg + 6.5 mg = 19.5 mg), which was right but did not match the dose you entered. Display only; logged doses and draws are unchanged. Blends set to **Whole blend** and single peptides look the same as before.
+
 ## 1.30.2
 - **Empty vials finish themselves.** When a dose (a normal log, Taken ✓, a split, or an edit) leaves a mixed vial with 0.5% or less of its amount (0.1 mg of a 20 mg vial), it moves to **Finished** and the toast says so. A split that empties both vials finishes both. Deleting or lowering a dose that brings back more than that reopens a vial the app finished itself; vials you finished by hand stay finished. Vials that are already empty are not moved until their next dose change, so mark those finished by hand once. Quick start guide updated.
 
