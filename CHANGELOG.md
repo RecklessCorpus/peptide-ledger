@@ -2,6 +2,12 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31
+- **Finished vials are grouped by peptide** (issue #13), like Sealed vials. The Finished tab shows one row per peptide with a count, for example **BPC-157 · 3 finished**, and the strengths under it. Tap a row to open it and see each vial; tap again to close it. Peptides keep the same order as the Sealed tab.
+- Finished vial cards now show the date each vial was finished, and the lot for mixed vials.
+- Select mode opens every group. Tapping a peptide's row in select mode ticks all of its vials (tap again to untick). Delete, Undo, Select all and Show archived work as before.
+- Quick start guide updated.
+
 ## 1.30.10
 - Dose quick-pick buttons now all use the unit you picked. In **mcg** mode they read 1,000 mcg, 2,500 mcg … 10,000 mcg instead of switching to 1 mg, 2.5 mg … 10 mg partway along. **mg** and **units** were already consistent.
 
