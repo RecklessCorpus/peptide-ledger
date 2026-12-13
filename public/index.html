@@ -427,7 +427,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.31';
+var APP_VERSION='1.31.1';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -554,7 +554,9 @@ var sb=null, user=null, curUid=null, base=null, synced=false, gotV=false, gotD=f
 var dirtyV=false, dirtyC=false, dirtyM={}, flushTimer=null, chain=Promise.resolve(), flushing=false, lastWrite=0, pollT=null, lastSig='', ownerPending=false;
 var lastErr='';
 function errText(e){return e?((e.message||String(e))+(e.code?' ('+e.code+')':'')+(e.hint?' Hint: '+e.hint:'')):''}
-function setSync(kind,text){var el=$('#sync');el.className='chip '+(kind||'');$('span',el).textContent=text;var out=(text==='This device');el.style.display=out?'none':'';var sb2=$('#signinBtn');if(sb2)sb2.style.display=out?'':'none';var bn=$('#syncBanner');if(bn)bn.hidden=!out||bannerOff()}
+var authReady=false;
+function markAuthReady(){if(authReady)return;authReady=true;var t=$('span',$('#sync')).textContent;if(t==='This device')setSync('',t)}
+function setSync(kind,text){var el=$('#sync');el.className='chip '+(kind||'');$('span',el).textContent=text;var out=(text==='This device');el.style.display=out?'none':'';var sb2=$('#signinBtn');if(sb2)sb2.style.display=out?'':'none';var bn=$('#syncBanner');if(bn)bn.hidden=!out||bannerOff()||!authReady}
 function bannerOff(){try{return localStorage.getItem('vial-ledger-banner-v1')==='1'}catch(e){return false}}
 
 // A tiny wrapper so the rest of the app can keep calling base.set(), base.collection().doc().set()/delete().
@@ -680,7 +682,7 @@ function wipeLocal(){
   dirtyV=dirtyC=false;dirtyM={};lsDel(LS_KEY);lsDel(OWNER_KEY);lsDel(DIRTY_KEY);
 }
 async function initCloud(){
-  if(!window.supabase||!window.supabase.createClient){return}
+  if(!window.supabase||!window.supabase.createClient){markAuthReady();return}
   var link=authLink;
   try{
     sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -699,6 +701,7 @@ async function initCloud(){
     var r=await sb.auth.getSession();
     var s=r&&r.data&&r.data.session;
     if(s&&s.user&&curUid!==s.user.id)startSync(s.user);
+    markAuthReady();
     var pwf=lsGet('vial-ledger-pwreset-v1');if(!link&&s&&(pwf==='1'||pwf==='invite'))setTimeout(function(){openNewPassword(pwf==='invite'?'invite':true)},300);
     if(!s)lsDel('vial-ledger-pwreset-v1');
     if(link){
@@ -709,6 +712,7 @@ async function initCloud(){
       else if(link.type==='signup'&&s)toast('Email confirmed. You are signed in.');
     }
   }catch(e){}
+  markAuthReady();
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pollTick()});
   window.addEventListener('online',function(){pollTick()});
 }

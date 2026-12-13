@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31.1
+- **Fix:** the "Sync across your devices" sign-in card no longer flashes on Log a Dose when you open the app while signed in (issue #15). It now waits for the sign-in check, then shows only if you're signed out. New users and new devices still see it right away.
+
 ## 1.31
 - **Finished vials are grouped by peptide** (issue #13), like Sealed vials. The Finished tab shows one row per peptide with a count, for example **BPC-157 · 3 finished**, and the strengths under it. Tap a row to open it and see each vial; tap again to close it. Peptides keep the same order as the Sealed tab.
 - Finished vial cards now show the date each vial was finished, and the lot for mixed vials.
