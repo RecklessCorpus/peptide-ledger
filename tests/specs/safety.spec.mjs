@@ -45,6 +45,13 @@ test('check-in blocks zero/negative and asks on a big weight jump (issue #19)', 
   await expect(page.locator('.cpop')).toContainText('less than your last check-in');
   await page.locator('[data-cp="yes"]').click();
   expect((await saved(page)).checkins.length).toBe(2);
+  await page.locator('[data-ci="new"]').first().click();
+  await page.fill('#kWaist', '25');
+  await page.click('#kSave');
+  await page.locator('[data-ci="new"]').first().click();
+  await page.fill('#kWaist', '5');
+  await page.click('#kSave');
+  await expect(page.locator('.cpop')).toContainText('Big change in waist?');
 });
 
 test('blend split updates while editing the amount (issue #20)', async ({ page }) => {

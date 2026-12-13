@@ -2223,13 +2223,15 @@ function openCheckin(id){
       paint();
     };
     $('#kCancel').onclick=closeSheet;
-    var kOk='';var kErr=function(m){var e=$('#kErr');e.textContent=m;e.hidden=false};
+    var kOk={};var kErr=function(m){var e=$('#kErr');e.textContent=m;e.hidden=false};
     $('#kSave').onclick=function(){
       try{
         var pinned=pinUnits();var wEl=$('#kW'),waEl=$('#kWaist'),note=$('#kNote').value.trim();var w=(c&&c.weight!=null&&wEl.value===wEl.dataset.init)?c.weight:r4(wStore(num(wEl.value)));var wa=(c&&c.waist!=null&&waEl.value===waEl.dataset.init)?c.waist:r4(lStore(num(waEl.value)));
         if(isFinite(w)&&w<=0){kErr('Weight must be more than 0.');return}
         if(isFinite(wa)&&wa<=0){kErr('Waist must be more than 0.');return}
-        if(isFinite(w)&&!(c&&w===c.weight)){var tt=new Date($('#kTime').value);if(isNaN(tt))tt=new Date();var prev=S.checkins.filter(function(x){return x!==c&&x.weight>0&&new Date(x.ts)<=tt})[0];var key=String(w);if(prev&&Math.abs(w-prev.weight)/prev.weight>0.1&&kOk!==key){confirmPop('Big change in weight?','<b>'+fmt(wShow(w),1)+' '+wUnit()+'</b> is '+fmt(Math.abs(wShow(w)-wShow(prev.weight)),1)+' '+wUnit()+(w<prev.weight?' less':' more')+' than your last check-in (<b>'+fmt(wShow(prev.weight),1)+' '+wUnit()+'</b>). Check for a typo.','Keep it',function(){kOk=key;$('#kSave').click()});return}}
+        var tt=new Date($('#kTime').value);if(isNaN(tt))tt=new Date();
+        var jump=[['weight',w,'weight',wShow,wUnit],['waist',wa,'waist',lShow,lUnit]].filter(function(q){if(!isFinite(q[1])||(c&&q[1]===c[q[0]])||kOk[q[0]]===String(q[1]))return false;var pv=S.checkins.filter(function(x){return x!==c&&x[q[0]]>0&&new Date(x.ts)<=tt})[0];if(!pv)return false;q.push(pv[q[0]]);return Math.abs(q[1]-pv[q[0]])/pv[q[0]]>0.1})[0];
+        if(jump){var J=jump,sh=J[3],un=J[4]();confirmPop('Big change in '+J[2]+'?','<b>'+fmt(sh(J[1]),1)+' '+un+'</b> is '+fmt(Math.abs(sh(J[1])-sh(J[5])),1)+' '+un+(J[1]<J[5]?' less':' more')+' than your last check-in (<b>'+fmt(sh(J[5]),1)+' '+un+'</b>). Check for a typo.','Keep it',function(){kOk[J[0]]=String(J[1]);$('#kSave').click()});return}
         if(!isFinite(w)&&!isFinite(wa)&&!st.mood&&!st.energy&&!st.side.length&&!note){kErr('Add at least one thing: weight, waist, mood, energy, a side effect or a note.');return}
         var t=new Date($('#kTime').value);if(isNaN(t))t=new Date();
         var o=c||{id:uid()};o.ts=t.toISOString();o.weight=isFinite(w)?w:null;o.waist=isFinite(wa)?wa:null;o.mood=st.mood||null;o.energy=st.energy||null;o.side=st.side.slice();o.note=note;
