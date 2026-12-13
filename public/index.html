@@ -427,7 +427,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.31.1';
+var APP_VERSION='1.31.3';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -1141,6 +1141,7 @@ function logDose(force){
   if(!(a>0)){toast('Enter a dose first');$('#lAmt').focus();return}
   var mcg=prefs.mode==='units'?a*st.conc/100:a*bf(v)*kf(v);var units=unitsFor(mcg,st.conc);
   var t=$('#lTime').value?new Date($('#lTime').value):new Date();if(isNaN(t))t=new Date();
+  if(force!==true&&force!=='dup'){var dup=S.doses.filter(function(x){return x.vialId===v.id&&Math.abs(x.mcg-mcg)<0.01&&Math.abs(new Date(x.ts)-t)<10*60000})[0];if(dup){openSheet('<h2>Log it again?</h2><p class="small">You logged <b>'+fa(dup.mcg,isIU(v))+'</b> of '+esc(v.name)+' '+ago(dup.ts)+'. Is this a second dose?</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="dupNo" style="flex:1">Go back</button><button class="btn ghost" id="dupYes">Log it again</button></div>',function(){$('#dupNo').onclick=closeSheet;$('#dupYes').onclick=function(){closeSheet();logDose('dup')}});return}}
   if(force!==true&&isFinite(mcg)&&mcg>st.rem+1e-6){overdrawSheet(v,mcg,st.rem,function(){logDose(true)},{ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim(),meal:mealVal('lMeal'),after:function(ds,whole,left,fin){$('#lNote').value='';$('#lSite').value='';setMeal('lMeal','');$('#lTime').value=localInput(new Date());$('#lAmt').dataset.touched='0';toast((whole?'Logged '+fa(mcg,isIU(v))+' from the new vial. Old vial still has '+fa(left,isIU(v)):'Logged split · '+fa(ds[0].mcg,isIU(v))+' + '+fa(ds[1].mcg,isIU(v)))+finTxt(fin))}});return}
   var d={id:uid(),vialId:v.id,name:v.name,mcg:+mcg.toFixed(3),units:+units.toFixed(2),ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim()};if(isIU(v))d.u='iu';if(isPenV(v))d.pen=1;var sp0=splitDose(v,d.mcg);if(sp0)d.parts=sp0;var ml0=mealVal('lMeal');if(ml0)d.meal=ml0;
   S.doses.unshift(d);S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});
@@ -1717,20 +1718,24 @@ function openDose(id){
   var d=S.doses.filter(function(x){return x.id===id})[0];if(!d)return;
   var gm=grpMates(d).filter(function(x){return x.id!==d.id});
   var vTag=function(x){var q=S.vials.filter(function(y){return y.id===x.vialId})[0];if(!q)return 'a deleted vial';return [esc(q.name)+' '+strLabel(q),q.pen?esc(penLabel(q)):'Syringe',q.mixed?'mixed '+esc(q.mixed):'',q.source?esc(q.source):'',q.lot?'Lot '+esc(q.lot):''].filter(Boolean).join(' · ')};
-  openSheet('<h2>'+esc(d.name||'Dose')+'</h2>'+(gm.length?'<p class="hint">Part of a split dose of <b>'+fa(grpTotal(d),d.u==='iu')+'</b>.<br><b>This part:</b> '+fa(d.mcg,d.u==='iu')+' from '+vTag(d)+'<br><b>Other part:</b> '+gm.map(function(m){return fa(m.mcg,m.u==='iu')+' from '+vTag(m)}).join('; ')+'<br><span class="muted">Time, site, note and fasting apply to both parts. The amount is just this part.</span></p><button type="button" class="btn sm ghost" id="eOther">Open the '+esc(fa(gm[0].mcg,gm[0].u==='iu'))+' part</button>':'')+(d.parts?'<p class="hint">'+esc(partsTxt(d.parts))+'</p>':'')+
+  openSheet('<h2>'+esc(d.name||'Dose')+'</h2>'+(gm.length?'<p class="hint">Part of a split dose of <b>'+fa(grpTotal(d),d.u==='iu')+'</b>.<br><b>This part:</b> '+fa(d.mcg,d.u==='iu')+' from '+vTag(d)+'<br><b>Other part:</b> '+gm.map(function(m){return fa(m.mcg,m.u==='iu')+' from '+vTag(m)}).join('; ')+'<br><span class="muted">Time, site, note and fasting apply to both parts. The amount is just this part.</span></p><button type="button" class="btn sm ghost" id="eOther">Open the '+esc(fa(gm[0].mcg,gm[0].u==='iu'))+' part</button>':'')+(d.parts?'<p class="hint" id="eParts">'+esc(partsTxt(d.parts))+'</p>':'')+
    '<div class="grid2"><div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="eAmt" id="eAmtL">Dose ('+(d.u==='iu'?'IU':'mcg')+')</label>'+(d.u==='iu'?'':'<div class="seg" role="group" aria-label="Dose unit" id="eU"><button type="button" data-eu="mcg" aria-pressed="true">mcg</button><button type="button" data-eu="mg" aria-pressed="false">mg</button></div>')+'</div><input id="eAmt" type="number" inputmode="decimal" step="any" value="'+d.mcg+'"></div>'+
    '<div class="field"><label for="eTime">When</label><input id="eTime" type="datetime-local" value="'+localInput(new Date(d.ts))+'"></div></div>'+
    '<div class="field"><label for="eSite">Site</label><input id="eSite" list="sites" value="'+esc(d.site||'')+'" autocomplete="off"></div>'+
    '<div class="field"><label for="eNote">Note</label><input id="eNote" value="'+esc(d.note||'')+'" autocomplete="off"></div>'+
    '<div class="field"><label>Fasting (optional)</label>'+mealHtml('eMeal',d.meal)+'</div>'+
-   '<div class="row" style="flex-wrap:wrap"><button class="btn primary" id="eSave" style="flex:1">Save</button><button class="btn ghost" id="eCancel">Cancel</button></div>'+
+   '<div id="eWarn"></div><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="eSave" style="flex:1">Save</button><button class="btn ghost" id="eCancel">Cancel</button></div>'+
    '<div id="eDelBox"><button class="btn sm danger" id="eDel">Delete dose…</button></div>',function(){
-    $('#eCancel').onclick=closeSheet;var eMg=false;
+    $('#eCancel').onclick=closeSheet;var eMg=false;var eForce=false;
+    var eV=S.vials.filter(function(x){return x.id===d.vialId})[0];
+    var eLive=function(){eForce=false;$('#eWarn').innerHTML='';var a=num($('#eAmt').value)*(eMg?1000:1);if(!$('#eParts')||!(a>0))return;var sp=(eV&&isBlend(eV))?splitDose(eV,a):d.parts.map(function(q){return {name:q.name,mcg:q.mcg*a/d.mcg}});$('#eParts').textContent=partsTxt(sp)};
+    $('#eAmt').oninput=eLive;
     if($('#eOther'))$('#eOther').onclick=function(){closeSheet();openDose(gm[0].id)};
-    if($('#eU'))$('#eU').onclick=function(e){var b=e.target.closest('[data-eu]');if(!b)return;var to=b.dataset.eu==='mg';if(to===eMg)return;var cv=num($('#eAmt').value);if(isFinite(cv))$('#eAmt').value=String(+(to?cv/1000:cv*1000).toFixed(4));eMg=to;$$('#eU button').forEach(function(x){x.setAttribute('aria-pressed',String((x.dataset.eu==='mg')===eMg))});$('#eAmtL').textContent='Dose ('+(eMg?'mg':'mcg')+')'};
+    if($('#eU'))$('#eU').onclick=function(e){var b=e.target.closest('[data-eu]');if(!b)return;var to=b.dataset.eu==='mg';if(to===eMg)return;var cv=num($('#eAmt').value);if(isFinite(cv))$('#eAmt').value=String(+(to?cv/1000:cv*1000).toFixed(4));eMg=to;$$('#eU button').forEach(function(x){x.setAttribute('aria-pressed',String((x.dataset.eu==='mg')===eMg))});$('#eAmtL').textContent='Dose ('+(eMg?'mg':'mcg')+')';eLive()};
     $('#eSave').onclick=function(){
       var a=num($('#eAmt').value)*(eMg?1000:1);if(!(a>0)){toast('Enter a dose');return}
       var oldM=monthOf(d.ts);var v=S.vials.filter(function(x){return x.id===d.vialId})[0];
+      if(v&&!eForce&&a>d.mcg+1e-6){var avail=stats(v).rem+d.mcg;if(a>avail+1e-6){eForce=true;$('#eWarn').innerHTML='<div class="warnline err">This dose is <b>'+fa(a,d.u==='iu')+'</b> but only <b>'+fa(Math.max(0,avail),d.u==='iu')+'</b> was left in this vial. Check the amount, or tap <b>Save</b> again to save it anyway.</div>';return}}
       var t=new Date($('#eTime').value);if(isNaN(t))t=new Date(d.ts);
       var oldM2=d.mcg;d.mcg=a;if(d.parts){d.parts=(v&&isBlend(v))?splitDose(v,a):d.parts.map(function(q){return {name:q.name,mcg:+(q.mcg*a/oldM2).toFixed(3)}})}d.ts=t.toISOString();d.site=$('#eSite').value.trim();d.note=$('#eNote').value.trim();var em=mealVal('eMeal');if(em)d.meal=em;else delete d.meal;
       if(v&&v.bac>0)d.units=+unitsFor(a,v.mg*mult(v)/v.bac).toFixed(2);
@@ -2215,10 +2220,13 @@ function openCheckin(id){
       paint();
     };
     $('#kCancel').onclick=closeSheet;
-    var kErr=function(m){var e=$('#kErr');e.textContent=m;e.hidden=false};
+    var kOk='';var kErr=function(m){var e=$('#kErr');e.textContent=m;e.hidden=false};
     $('#kSave').onclick=function(){
       try{
         var pinned=pinUnits();var wEl=$('#kW'),waEl=$('#kWaist'),note=$('#kNote').value.trim();var w=(c&&c.weight!=null&&wEl.value===wEl.dataset.init)?c.weight:r4(wStore(num(wEl.value)));var wa=(c&&c.waist!=null&&waEl.value===waEl.dataset.init)?c.waist:r4(lStore(num(waEl.value)));
+        if(isFinite(w)&&w<=0){kErr('Weight must be more than 0.');return}
+        if(isFinite(wa)&&wa<=0){kErr('Waist must be more than 0.');return}
+        if(isFinite(w)&&!(c&&w===c.weight)){var tt=new Date($('#kTime').value);if(isNaN(tt))tt=new Date();var prev=S.checkins.filter(function(x){return x!==c&&x.weight>0&&new Date(x.ts)<=tt})[0];var key=String(w);if(prev&&Math.abs(w-prev.weight)/prev.weight>0.1&&kOk!==key){kOk=key;kErr('That is '+fmt(Math.abs(wShow(w)-wShow(prev.weight)),1)+' '+wUnit()+(w<prev.weight?' less':' more')+' than your last check-in ('+fmt(wShow(prev.weight),1)+' '+wUnit()+'). Check for a typo, or tap Save again to keep it.');return}}
         if(!isFinite(w)&&!isFinite(wa)&&!st.mood&&!st.energy&&!st.side.length&&!note){kErr('Add at least one thing: weight, waist, mood, energy, a side effect or a note.');return}
         var t=new Date($('#kTime').value);if(isNaN(t))t=new Date();
         var o=c||{id:uid()};o.ts=t.toISOString();o.weight=isFinite(w)?w:null;o.waist=isFinite(wa)?wa:null;o.mood=st.mood||null;o.energy=st.energy||null;o.side=st.side.slice();o.note=note;
