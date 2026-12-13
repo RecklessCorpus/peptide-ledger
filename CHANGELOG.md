@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.10
+- Dose quick-pick buttons now all use the unit you picked. In **mcg** mode they read 1,000 mcg, 2,500 mcg … 10,000 mcg instead of switching to 1 mg, 2.5 mg … 10 mg partway along. **mg** and **units** were already consistent.
+
 ## 1.30.9
 - Fixed: after a split that empties both vials, the Log screen showed a blank vial picker with stale details, and **Log dose** did nothing. It now picks your next active vial (or shows the "no mixed vials" screen if none are left). It only tried to select the new vial, which had just moved to Finished.
 

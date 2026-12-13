@@ -421,7 +421,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.30.9';
+var APP_VERSION='1.30.10';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -1075,7 +1075,7 @@ function renderDoseChips(){
   var box=$('#doseChips');var v=currentVial();if(!v){box.innerHTML='';return}
   var u=prefs.mode==='units';var vals=u?[5,10,15,20,25,30]:(isIU(v)?[0.5,1,1.5,2,3,4,5]:[100,250,500,1000,2500,5000,7500,10000,12500,15000]);var K=kf(v);if(!u&&K>1)vals=vals.map(function(x){return x/K});
   if(!u){var rm=stats(v).rem/bf(v)/K;var fv=vals.filter(function(x){return x<=rm+1e-6});if(fv.length)vals=fv}var cur=num($('#lAmt').value);
-  box.innerHTML=vals.map(function(x){return '<button type="button" data-dc="'+x+'" aria-pressed="'+(cur===x)+'">'+(u?x+(isPenV(v)?' clicks':' u'):K>1?x+' mg':fa(x,isIU(v)))+'</button>'}).join('');
+  box.innerHTML=vals.map(function(x){return '<button type="button" data-dc="'+x+'" aria-pressed="'+(cur===x)+'">'+(u?x+(isPenV(v)?' clicks':' u'):K>1?x+' mg':isIU(v)?fa(x,true):fmt(x,0)+' mcg')+'</button>'}).join('');
 }
 function updateDraw(){
   renderDoseChips();var v=currentVial();var cap=capFor(v);var box=$('#draw');
