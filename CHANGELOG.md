@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31.2
+- Docs only, no user impact: added the beta URL cleanup to the launch ("remove beta") steps in CLAUDE.md.
+
 ## 1.31.1
 - **Fix:** the "Sync across your devices" sign-in card no longer flashes on Log a Dose when you open the app while signed in (issue #15). It now waits for the sign-in check, then shows only if you're signed out. New users and new devices still see it right away.
 
