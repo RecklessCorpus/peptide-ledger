@@ -15,9 +15,9 @@ test('blend split reads in the dose-by ingredient (issue: 13 + 6.5 mg blend look
   const b = vial('b2', 'Tesa/Ipa', 13, 2, { parts, doseBy: 0, mixed: '2026-12-10' });
   await openApp(page, { vials: [a, b] });
   await logDose(page, 'b1', 15); // 15 mg Tesamorelin, only 10 mg left in b1
-  await expect(sheet(page)).toContainText('More than is left?');
-  await expect(sheet(page)).toContainText('15 mg Tesamorelin');
-  await sheet(page).locator('#odSplit').click();
+  await expect(page.locator('.cpop')).toContainText('More than is left?');
+  await expect(page.locator('.cpop')).toContainText('15 mg Tesamorelin');
+  await page.locator('#odSplit').click();
   const s = sheet(page);
   await expect(s.locator('h2')).toHaveText('Only 10 mg Tesamorelin left in this vial');
   await expect(s).toContainText('5 mg Tesamorelin');
@@ -36,7 +36,7 @@ test('IU split: new vial too small for the whole dose offers Log split only', as
   const b = vial('h2', 'HGH', 10, 2, { unit: 'iu', mixed: '2026-12-10' });
   await openApp(page, { vials: [a, b, vial('r1', 'Retatrutide', 5, 1)] });
   await logDose(page, 'h1', 15);
-  await sheet(page).locator('#odSplit').click();
+  await page.locator('#odSplit').click();
   await expect(sheet(page).locator('#spWhole')).toHaveCount(0);
   await expect(sheet(page)).toContainText('not enough for the whole dose');
   // 5 IU at 5 IU/mL is 1 mL = 100 units; 10 IU at 10 IU/mL is also 100 units
@@ -52,7 +52,7 @@ test('split that empties both vials finishes both, keeps Log usable, and delete 
   const r = vial('r1', 'Retatrutide', 5, 1);
   await openApp(page, { vials: [a, b, r], doses: [dose('d0', b, 5)] }); // h2 has 5 IU left
   await logDose(page, 'h1', 15);
-  await sheet(page).locator('#odSplit').click();
+  await page.locator('#odSplit').click();
   await sheet(page).locator('#spGo').click();
   let st = await saved(page);
   expect(vialById(st, 'h1').archived).toBe(true);
@@ -76,8 +76,8 @@ test('tiny leftover in mg mode: reads 0.1 mg, one highlighted button, Log all fi
   const b = vial('r2', 'Retatrutide', 10, 2, { mixed: '2026-12-10' });
   await openApp(page, { vials: [a, b], doses: [dose('d0', a, 4900)] }); // 0.1 mg left in r1
   await logDose(page, 'r1', 5);
-  await expect(sheet(page)).toContainText('only 0.1 mg is left');
-  await sheet(page).locator('#odSplit').click();
+  await expect(page.locator('.cpop')).toContainText('only 0.1 mg is left');
+  await page.locator('#odSplit').click();
   await expect(sheet(page).locator('h2')).toHaveText('Only 0.1 mg left in this vial');
   await expect(sheet(page).locator('button.primary')).toHaveCount(1);
   await expect(sheet(page).locator('#spWhole')).toHaveClass(/primary/);
@@ -93,7 +93,7 @@ test('no second vial: More than is left offers Mix one', async ({ page }) => {
   const a = vial('r1', 'Retatrutide', 5, 1);
   await openApp(page, { vials: [a, sealed('s1', 'Retatrutide', 5)], doses: [dose('d0', a, 4900)] });
   await logDose(page, 'r1', 5);
-  await expect(sheet(page)).toContainText('No other mixed Retatrutide vial has enough left');
-  await expect(sheet(page).locator('#odMix')).toBeVisible();
-  await expect(sheet(page).locator('#odSplit')).toHaveCount(0);
+  await expect(page.locator('.cpop')).toContainText('No other mixed Retatrutide vial has enough left');
+  await expect(page.locator('#odMix')).toBeVisible();
+  await expect(page.locator('#odSplit')).toHaveCount(0);
 });

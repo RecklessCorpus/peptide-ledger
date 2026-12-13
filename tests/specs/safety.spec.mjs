@@ -22,11 +22,11 @@ test('logging the same dose twice in 10 minutes asks first (issue #18)', async (
   await openApp(page, { vials: [v] });
   await logDose(page, 'r1', 2);
   await logDose(page, 'r1', 2);
-  await expect(sheet(page)).toContainText('Log it again?');
-  await sheet(page).locator('#dupNo').click();
+  await expect(page.locator('.cpop')).toContainText('Log it again?');
+  await page.locator('[data-cp="no"]').click();
   expect((await saved(page)).doses.length).toBe(1);
   await page.click('#lGo');
-  await sheet(page).locator('#dupYes').click();
+  await page.locator('[data-cp="yes"]').click();
   expect((await saved(page)).doses.length).toBe(2);
 });
 

@@ -8,6 +8,7 @@ Fixes from beta tester feedback:
 - **Duplicate dose warning** (issue #18). Logging the same amount from the same vial within 10 minutes asks **Log it again?** first, to catch double taps.
 - **Check-in checks** (issue #19). Weight and waist must be more than 0. A weight or waist more than 10% away from your previous check-in (e.g. 138 instead of 238 lb, or 5 instead of 25 in) pops up **Big change in weight?** (or waist) with **Go back** or **Keep it**.
 - **Blend split updates as you type** when editing a blend dose (issue #20). Before, the ingredient amounts only changed after Save.
+- **Warnings are now pop-ups** over the screen: **Log it again?**, **More than is left?** (Log and Taken ✓) and the edit and check-in checks. The safe choice is highlighted, and the confirm button (**Log it again**, **Log it anyway**, **Save anyway**, **Keep it**) waits a moment so a double tap can't skip it.
 - Quick start guide updated.
 
 ## 1.31.1
