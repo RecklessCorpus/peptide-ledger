@@ -2,6 +2,12 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.30.5
+- Split and **More than is left?** sheets follow your mcg / mg setting. In mg mode, a 0.1 mg leftover now reads **0.1 mg**, not 100 mcg, matching the note under the syringe.
+- Each vial row in the split sheet shows that vial's strength (for example **5 mg/mL**), so different draws for the same amount make sense when the two vials were mixed with different water.
+- Tiny leftover: only **Log all from new vial** is highlighted. Before, both buttons were.
+- When taking the whole dose from the new vial would leave the old vial with 0.5% or less, the sheet now says the old vial moves to Finished either way (it does, since 1.30.2), instead of saying it stays open.
+
 ## 1.30.4
 - Split sheet: **Log all from new vial** now shows only when the new vial holds the whole dose. Before, a 15 IU dose split across two 10 IU vials still offered it, which would have taken 15 IU from a vial with 10 IU in it. When the new vial is short, the sheet says so and offers **Log split** only.
 
