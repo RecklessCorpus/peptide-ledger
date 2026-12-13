@@ -4,9 +4,9 @@ Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title
 
 ## 1.31.3
 Fixes from beta tester feedback:
-- **Editing a dose now checks what is left** (issue #17). Raising a dose in History to more than the vial has left shows a warning; tap **Save** again to keep it. Before, it saved silently and the vial went below zero.
+- **Editing a dose now checks what is left** (issue #17). Raising a dose in History to more than the vial has left pops up **More than is left?** with **Go back** or **Save anyway** (Save anyway waits a moment, so a double tap can't skip it). Before, it saved silently and the vial went below zero.
 - **Duplicate dose warning** (issue #18). Logging the same amount from the same vial within 10 minutes asks **Log it again?** first, to catch double taps.
-- **Check-in checks** (issue #19). Weight and waist must be more than 0. A weight more than 10% away from your previous check-in (e.g. 138 instead of 238) asks you to tap **Add check-in** (or **Save**) again.
+- **Check-in checks** (issue #19). Weight and waist must be more than 0. A weight more than 10% away from your previous check-in (e.g. 138 instead of 238) pops up **Big change in weight?** with **Go back** or **Keep it**.
 - **Blend split updates as you type** when editing a blend dose (issue #20). Before, the ingredient amounts only changed after Save.
 - Quick start guide updated.
 

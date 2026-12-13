@@ -8,9 +8,12 @@ test('editing a dose above what is left warns, then saves on second tap (issue #
   await page.locator('[data-dose="d1"]:visible').first().click();
   await sheet(page).locator('#eAmt').fill('12000');
   await sheet(page).locator('#eSave').click();
-  await expect(sheet(page).locator('#eWarn')).toContainText('only');
+  await expect(page.locator('.cpop')).toContainText('More than is left?');
+  await expect(page.locator('[data-cp="yes"]')).toBeDisabled();
+  await page.locator('[data-cp="no"]').click();
   expect((await saved(page)).doses.find((d) => d.id === 'd1').mcg).toBe(9000);
   await sheet(page).locator('#eSave').click();
+  await page.locator('[data-cp="yes"]').click();
   expect((await saved(page)).doses.find((d) => d.id === 'd1').mcg).toBe(12000);
 });
 
@@ -39,8 +42,8 @@ test('check-in blocks zero/negative and asks on a big weight jump (issue #19)', 
   await page.locator('[data-ci="new"]').first().click();
   await page.fill('#kW', '138');
   await page.click('#kSave');
-  await expect(page.locator('#kErr')).toContainText('less than your last check-in');
-  await page.click('#kSave');
+  await expect(page.locator('.cpop')).toContainText('less than your last check-in');
+  await page.locator('[data-cp="yes"]').click();
   expect((await saved(page)).checkins.length).toBe(2);
 });
 
