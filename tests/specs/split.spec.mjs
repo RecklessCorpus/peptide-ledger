@@ -72,7 +72,8 @@ test('split that empties both vials finishes both, keeps Log usable, and delete 
 
 test('tiny leftover in mg mode: reads 0.1 mg, one highlighted button, Log all finishes the old vial', async ({ page }) => {
   const a = vial('r1', 'Retatrutide', 5, 1, { mixed: '2026-12-01' });
-  const b = vial('r2', 'Retatrutide', 5, 1, { mixed: '2026-12-10' });
+  // r2 holds 10 mg, so taking 5 mg from it leaves half and it stays active.
+  const b = vial('r2', 'Retatrutide', 10, 2, { mixed: '2026-12-10' });
   await openApp(page, { vials: [a, b], doses: [dose('d0', a, 4900)] }); // 0.1 mg left in r1
   await logDose(page, 'r1', 5);
   await expect(sheet(page)).toContainText('only 0.1 mg is left');
