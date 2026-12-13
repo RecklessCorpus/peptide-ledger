@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { openApp, vial, dose, sealed, saved, vialById, logDose, sheet } from './helpers.mjs';
 
 test('app loads and shows its version', async ({ page }) => {
   await openApp(page, { vials: [vial('r1', 'Retatrutide', 5, 1)] });
-  const v = await page.evaluate(() => APP_VERSION);
-  await expect(page.locator('body')).toContainText('v' + v);
+  const html = readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
+  const v = html.match(/var APP_VERSION='([^']+)'/)[1];
+  await expect(page.locator('#ver')).toContainText('v' + v);
 });
 
 test('blend split reads in the dose-by ingredient (issue: 13 + 6.5 mg blend looked wrong)', async ({ page }) => {

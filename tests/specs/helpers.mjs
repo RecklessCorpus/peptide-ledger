@@ -21,7 +21,8 @@ export async function openApp(page, { vials = [], doses = [], schedules = [], pr
     localStorage.setItem(keys[2], JSON.stringify({ terms: '2026-12-11', t: new Date().toISOString() }));
   }, [state, prefs, [LS_KEY, PREF_KEY, ACK_KEY]]);
   await page.goto('/' + (hash ? '#' + hash : ''));
-  await page.waitForFunction(() => typeof window.APP_VERSION === 'string' || typeof APP_VERSION === 'string');
+  // The app's code runs inside a closure, so wait for what it draws: the version line in the header.
+  await page.waitForFunction(() => /^v\d/.test((document.getElementById('ver') || {}).textContent || ''));
 }
 
 // What the app has saved on this device right now.
