@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31.7
+- **Small phones (320 px wide) fit again** (issue #30, found by the QA bot). The Active / Sealed / Finished / Water switch on Vials was wider than the screen, so the page zoomed out and taps could miss. It now shrinks to fit, and the app title shortens instead of running under Calc.
+
 ## 1.31.6
 Fixes for bugs the QA bots found:
 - **Back button closes the open screen** (issue #29). On Android (and the browser Back button), Back now closes an open sheet or pop-up instead of leaving the app.
