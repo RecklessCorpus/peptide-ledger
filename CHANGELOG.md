@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.33.3
+- Layout: the Open COA button text is centered, and the mixing fields (diluent, bottle, split, pen, mixed on) are spaced like the rest of the sheet.
+
 ## 1.33.2
 - Shorter diluent bottle picker when mixing: options are grouped under "Open bottles" and "Open a sealed bottle" and read like "BAC · Lot W-100 · 5.5 mL left".
 
