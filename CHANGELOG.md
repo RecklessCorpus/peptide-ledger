@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31.4
+- Docs only, no user impact: added the beta URL cleanup to the launch ("remove beta") steps in CLAUDE.md.
+
 ## 1.31.3
 Fixes from beta tester feedback:
 - **Editing a dose now checks what is left** (issue #17). Raising a dose in History to more than the vial has left pops up **More than is left?** with **Go back** or **Save anyway** (Save anyway waits a moment, so a double tap can't skip it). Before, it saved silently and the vial went below zero.
