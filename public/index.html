@@ -430,7 +430,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.31.9';
+var APP_VERSION='1.32.0';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -1203,7 +1203,7 @@ function renderAttn(){
   S.water.forEach(function(b){if(wKind(b)!=='open')return;var dl=wDays(b),left=waterLeft(b),m=[];
     if(dl!=null&&dl<0)m.push(['crit','Past its discard date']);else if(dl!=null&&dl<=3)m.push(['warn','Discard in '+dl+(dl===1?' day':' days')]);
     if(left<2)m.push(['warn','Only '+fmt(left,1)+' mL left']);
-    m.forEach(function(f){rows.push('<button class="'+f[0]+'" data-wb="'+esc(b.id)+'"><b>BAC water '+esc(fmt(b.ml,1))+' mL</b><span>'+esc(f[1])+'</span></button>')})});
+    m.forEach(function(f){rows.push('<button class="'+f[0]+'" data-wb="'+esc(b.id)+'"><b>'+esc(dName(b))+' '+esc(fmt(b.ml,1))+' mL</b><span>'+esc(f[1])+'</span></button>')})});
   $('#attn').innerHTML=rows.join('');
 }
 
@@ -1293,7 +1293,7 @@ function bindFinished(list){
 }
 function renderVials(){
   var by=byVial();$$('[data-vt]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.vt===prefs.vt)});
-  $('#fab').textContent=prefs.vt==='water'?'+ Add water':'+ Add vials';
+  $('#fab').textContent=prefs.vt==='water'?'+ Add diluent':'+ Add vials';
   if(prefs.vt==='water'){renderWater();return}
   if(prefs.vt!=='done'&&selMode){selMode=false;selIds={}}
   var list=prefs.vt==='done'?doneList():S.vials.filter(function(v){return kind(v)===prefs.vt});
@@ -1315,7 +1315,7 @@ function renderVials(){
   var cardOf=function(v){
     var st=stats(v,by);var fl=vialFlags(v,st);var pc=Math.round(st.pct*100);
     var cls=st.rem<=0?'empty':(st.left!=null&&st.left<=3?'low':'');
-    var srcTxt=esc(v.source||'No source')+(v.lot?' · Lot '+esc(v.lot):'');var sub=kind(v)==='sealed'?strLabel(v)+' · '+srcTxt:(v.bac>0?strLabel(v)+' in '+fmt(v.bac,2)+' mL · '+fmt(st.conc,isIU(v)?1:0)+' '+uLbl(v)+'/mL'+mgmL(st.conc,isIU(v)):strLabel(v)+' · '+srcTxt);
+    var srcTxt=esc(v.source||'No source')+(v.lot?' · Lot '+esc(v.lot):'');var sub=kind(v)==='sealed'?strLabel(v)+' · '+srcTxt:(v.bac>0?strLabel(v)+' in '+fmt(v.bac,2)+' mL'+(vDil(v)?' '+esc(vDil(v)):'')+' · '+fmt(st.conc,isIU(v)?1:0)+' '+uLbl(v)+'/mL'+mgmL(st.conc,isIU(v)):strLabel(v)+' · '+srcTxt);
     var chips=fl.map(function(f){return '<span class="chip '+f.t+'">'+esc(f.s)+'</span>'}).join('');
     if(kind(v)==='active'&&st.dl!=null&&st.dl>3)chips+='<span class="chip">Discard '+st.discard.toLocaleDateString([], {month:'short',day:'numeric'})+'</span>';
     if(nOf[v.id]>1)chips='<span class="chip acc">'+nOf[v.id]+' in stock</span>'+chips;
@@ -1353,12 +1353,16 @@ function renderVials(){
 })();
 
 /* ---------- BAC WATER ---------- */
+var DIL=[['bac','BAC water'],['aaw','Acetic acid water (AAW)'],['pbs','PBS'],['sterile','Sterile water'],['other','Other']];
+function dType(b){return (b&&b.type)||'bac'}
+function dName(b){var t=dType(b);if(t==='other')return (b.typeName||'').trim()||'Other diluent';if(t==='aaw')return 'AAW';return DIL.filter(function(d){return d[0]===t})[0][1]}
+function vDil(v){var b=v&&v.waterId?waterById(v.waterId):null;return b&&dType(b)!=='bac'?dName(b):''}
 function waterById(id){return S.water.filter(function(b){return b.id===id})[0]}
 function waterUsedMl(b){return S.vials.reduce(function(a,v){return a+(v.waterId===b.id&&v.bac>0?v.bac:0)},0)+(+b.adj||0)}
 function waterLeft(b){return Math.max(0,b.ml-waterUsedMl(b))}
 function wKind(b){if(b.archived)return 'done';if(!b.opened)return 'sealed';return waterLeft(b)<=0?'done':'open'}
 function wDays(b){if(!b.opened)return null;var e=new Date(b.opened+'T00:00:00');e.setDate(e.getDate()+(b.days||28));var t=new Date();t.setHours(0,0,0,0);return Math.round((e-t)/864e5)}
-function wKey(b){return [b.ml,b.source||'',b.lot||'',b.cost||0,b.example?1:0].join('|')}
+function wKey(b){return [dType(b),dName(b),b.ml,b.source||'',b.lot||'',b.cost||0,b.example?1:0].join('|')}
 function wMembers(id){var b=waterById(id);if(!b)return [];var k=wKey(b);return S.water.filter(function(x){return wKind(x)==='sealed'&&wKey(x)===k})}
 function wGroups(){var first={},g=[];S.water.forEach(function(b){if(wKind(b)!=='sealed')return;var k=wKey(b);if(first[k])first[k].n++;else{first[k]={b:b,n:1};g.push(first[k])}});return g}
 function setWaterCount(id,target){
@@ -1367,8 +1371,8 @@ function setWaterCount(id,target){
   else if(target<n){var drop={};mem.slice(target).forEach(function(x){drop[x.id]=1});S.water=S.water.filter(function(x){return !drop[x.id]})}
   persist({vials:true});renderAll();
 }
-function wLabel(b){return fmt(b.ml,1)+' mL'+(b.source?' · '+b.source:'')+(b.lot?' · Lot '+b.lot:'')}
-function waterPickHtml(id){return '<div class="field" id="'+id+'Wrap"><label for="'+id+'">BAC water bottle (auto-tracks water used)</label><select id="'+id+'"></select><div class="hint" id="'+id+'h"></div></div>'}
+function wLabel(b){return dName(b)+' '+fmt(b.ml,1)+' mL'+(b.source?' · '+b.source:'')+(b.lot?' · Lot '+b.lot:'')}
+function waterPickHtml(id){return '<div class="field" id="'+id+'Wrap"><label for="'+id+'">Diluent bottle (auto-tracks the amount used)</label><select id="'+id+'"></select><div class="hint" id="'+id+'h"></div></div>'}
 function waterPickFill(id,cur){
   var sel=$('#'+id);var opts=['<option value="">Not tracked</option>'];var def='';
   S.water.filter(function(b){return wKind(b)==='open'}).forEach(function(b){opts.push('<option value="'+esc(b.id)+'">Open · '+esc(fmt(waterLeft(b),1))+' mL left · '+esc(wLabel(b))+'</option>');if(!def)def=b.id});
@@ -1378,13 +1382,14 @@ function waterPickFill(id,cur){
 }
 function waterHint(id,need,own){
   var h=$('#'+id+'h');var val=$('#'+id).value;h.className='hint';
-  if(!val){h.textContent=S.water.length?'Water use will not be tracked for this vial.':'No bottles yet. Add some in Vials → Water and they will show up here.';return}
+  if(!val){h.textContent=S.water.length?'Water use will not be tracked for this vial.':'No bottles yet. Add BAC water or another diluent in Vials → Water and they will show up here.';return}
   var b=waterById(val.indexOf('new:')===0?val.slice(4):val);if(!b){h.textContent='';return}
   var left=waterLeft(b)+(own&&own.id===b.id?own.ml:0);
   if(!(need>0)){h.textContent=fmt(left,1)+' mL available.';return}
   if(need>left+1e-9){h.className='warnline';h.textContent='Only '+fmt(left,1)+' mL available in this bottle. You can still continue.';return}
   h.textContent=fmt(left-need,1)+' mL will be left after this vial.';
 }
+function wPickDays(id,daysSel){var el=$('#'+id),d=$(daysSel);if(!el||!d)return;var val=el.value;var b=val?waterById(val.indexOf('new:')===0?val.slice(4):val):null;if(b&&b.vialDays>0)d.value=b.vialDays}
 function resolveWater(val){
   if(!val)return '';
   if(val.indexOf('new:')===0){var b=waterById(val.slice(4));if(!b)return '';if(!b.opened)b.opened=dayKey(Date.now());return b.id}
@@ -1396,27 +1401,30 @@ function renderWater(){
   var onHand=S.water.reduce(function(a,b){var k=wKind(b);return a+(k==='sealed'?b.ml:k==='open'?waterLeft(b):0)},0);
   var used=S.water.reduce(function(a,b){return a+Math.min(b.ml,waterUsedMl(b))},0);
   var out='<div class="stat" style="grid-template-columns:repeat(3,1fr)"><div><span class="lbl">Sealed</span><b>'+nSealed+'</b></div><div><span class="lbl">mL on hand</span><b>'+fmt(onHand,1)+'</b></div><div><span class="lbl">mL used</span><b>'+fmt(used,1)+'</b></div></div>';var _x='<div class="stat"><div><span class="lbl">Sealed bottles</span><b>'+nSealed+'</b></div><div><span class="lbl">mL on hand</span><b>'+fmt(onHand,1)+'</b></div><div><span class="lbl">mL used</span><b>'+fmt(used,1)+'</b></div></div>';
-  if(!S.water.length){box.innerHTML=out+'<div class="card empty"><h3>No BAC water yet</h3><p class="small">Add the bottles you buy. When you mix a vial you pick the bottle, and the water you used is taken off what is left.</p></div>';return}
+  if(!S.water.length){box.innerHTML=out+'<div class="card empty"><h3>No diluent bottles yet</h3><p class="small">Add the bottles you buy: BAC water, acetic acid water (AAW), PBS, sterile water or another diluent. When you mix a vial you pick the bottle, and the amount you used is taken off what is left.</p></div>';return}
   if(open.length){out+='<div class="lbl">Open bottles</div>'+open.map(function(b){
     var left=waterLeft(b),pc=Math.round(left/b.ml*100),dl=wDays(b);var chips='';
     if(dl!=null&&dl<0)chips+='<span class="chip crit">Past discard date</span>';else if(dl!=null&&dl<=3)chips+='<span class="chip warn">Discard in '+dl+(dl===1?' day':' days')+'</span>';else if(dl!=null)chips+='<span class="chip">Discard '+(function(){var e=new Date(b.opened+'T00:00:00');e.setDate(e.getDate()+(b.days||28));return e.toLocaleDateString([], {month:'short',day:'numeric'})})()+'</span>';
     if(left<2)chips+='<span class="chip warn">Low</span>';if(b.example)chips+='<span class="chip acc">Example</span>';
     var nv=S.vials.filter(function(v){return v.waterId===b.id&&v.bac>0}).length;if(nv)chips+='<span class="chip">'+nv+(nv===1?' vial':' vials')+' mixed</span>';
-    return '<button class="vial" data-wb="'+esc(b.id)+'"><div class="hd"><div><b>'+esc(fmt(b.ml,1))+' mL BAC water</b><div class="muted small">'+esc([b.source||'No source',b.lot?'Lot '+b.lot:''].filter(Boolean).join(' · '))+'</div></div><div class="mono" style="text-align:right;white-space:nowrap"><b>'+fmt(left,1)+'</b> mL<div class="muted small">'+pc+'% left</div></div></div><div class="bar '+(left<2?'low':'')+'"><div style="width:'+pc+'%"></div></div>'+(chips?'<div class="chips">'+chips+'</div>':'')+'</button>'}).join('')}
-  if(sg.length){out+='<div class="lbl">Sealed stock</div><div class="card" style="padding:2px 16px">'+sg.map(function(g){return '<div class="srow"><button class="sl" data-wb="'+esc(g.b.id)+'"><b>'+esc(fmt(g.b.ml,1))+' mL bottle</b><span class="muted small">'+esc([g.b.source||'No source',g.b.lot?'Lot '+g.b.lot:'',g.b.example?'Example':''].filter(Boolean).join(' · '))+'</span></button><span class="ct">×'+g.n+'</span><button class="btn sm primary" data-wopen="'+esc(g.b.id)+'">Open</button></div>'}).join('')+'</div>'}
-  if(done.length){out+='<div class="lbl">Finished</div><div class="card" style="padding:2px 16px">'+done.map(function(b){return '<div class="srow"><button class="sl" data-wb="'+esc(b.id)+'"><b>'+esc(fmt(b.ml,1))+' mL bottle</b><span class="muted small">'+esc([b.source||'No source',b.lot?'Lot '+b.lot:''].filter(Boolean).join(' · '))+'</span></button><span class="ct">'+fmt(Math.min(b.ml,waterUsedMl(b)),1)+' mL</span></div>'}).join('')+'</div>'}
+    return '<button class="vial" data-wb="'+esc(b.id)+'"><div class="hd"><div><b>'+esc(fmt(b.ml,1))+' mL '+esc(dName(b))+'</b><div class="muted small">'+esc([b.source||'No source',b.lot?'Lot '+b.lot:''].filter(Boolean).join(' · '))+'</div></div><div class="mono" style="text-align:right;white-space:nowrap"><b>'+fmt(left,1)+'</b> mL<div class="muted small">'+pc+'% left</div></div></div><div class="bar '+(left<2?'low':'')+'"><div style="width:'+pc+'%"></div></div>'+(chips?'<div class="chips">'+chips+'</div>':'')+'</button>'}).join('')}
+  if(sg.length){out+='<div class="lbl">Sealed stock</div><div class="card" style="padding:2px 16px">'+sg.map(function(g){return '<div class="srow"><button class="sl" data-wb="'+esc(g.b.id)+'"><b>'+esc(fmt(g.b.ml,1))+' mL '+esc(dName(g.b))+'</b><span class="muted small">'+esc([g.b.source||'No source',g.b.lot?'Lot '+g.b.lot:'',g.b.example?'Example':''].filter(Boolean).join(' · '))+'</span></button><span class="ct">×'+g.n+'</span><button class="btn sm primary" data-wopen="'+esc(g.b.id)+'">Open</button></div>'}).join('')+'</div>'}
+  if(done.length){out+='<div class="lbl">Finished</div><div class="card" style="padding:2px 16px">'+done.map(function(b){return '<div class="srow"><button class="sl" data-wb="'+esc(b.id)+'"><b>'+esc(fmt(b.ml,1))+' mL '+esc(dName(b))+'</b><span class="muted small">'+esc([b.source||'No source',b.lot?'Lot '+b.lot:''].filter(Boolean).join(' · '))+'</span></button><span class="ct">'+fmt(Math.min(b.ml,waterUsedMl(b)),1)+' mL</span></div>'}).join('')+'</div>'}
   box.innerHTML=out;
 }
 function openWater(id){
   var b=id?waterById(id):null;var isNew=!b;var k=b?wKind(b):'sealed';var size=b?b.ml:'';
   var mem=b&&k==='sealed'?wMembers(b.id):[];
   var linked=b?S.vials.filter(function(v){return v.waterId===b.id&&v.bac>0}):[];
-  var html='<h2>'+(isNew?'Add BAC water':'BAC water bottle')+'</h2>'+
+  var tp=dType(b);var html='<h2>'+(isNew?'Add diluent':esc(dName(b))+' bottle')+'</h2>'+
+  '<div class="field"><label for="wType">Diluent</label><select id="wType">'+DIL.map(function(d){return '<option value="'+d[0]+'"'+(tp===d[0]?' selected':'')+'>'+esc(d[1])+'</option>'}).join('')+'</select></div>'+
+  '<div class="field" id="wTNWrap"'+(tp==='other'?'':' hidden')+'><label for="wTN">Diluent name</label><input id="wTN" maxlength="40" value="'+esc(b?b.typeName||'':'')+'" placeholder="e.g. Sodium chloride 0.9%" autocomplete="off"></div>'+
   '<div class="field"><label for="wMl">Bottle size (mL)</label><input id="wMl" type="number" inputmode="decimal" step="any" value="'+esc(size)+'" placeholder="Tap a size or type one"><div class="qc" id="wChips"></div></div>'+
   (isNew?'<div class="field"><label for="wQty">Bottles</label><input id="wQty" type="number" inputmode="numeric" min="1" max="50" value="1"><div class="hint">Extra bottles are added sealed.</div></div>':'')+
   (!isNew&&k==='sealed'?'<div class="field"><label for="wCount">Bottles in stock</label><input id="wCount" type="number" inputmode="numeric" min="1" value="'+mem.length+'"><div class="hint">Changes to size, source, lot and cost apply to all sealed bottles of this item.</div></div>':'')+
   '<div class="grid2"><div class="field"><label for="wSrc">Source</label><input id="wSrc" value="'+esc(b?b.source||'':'')+'" autocomplete="off"></div><div class="field"><label for="wLot">Lot</label><input id="wLot" value="'+esc(b?b.lot||'':'')+'" autocomplete="off"></div></div>'+
   '<div class="grid2"><div class="field"><label for="wCost">Cost per bottle ('+esc(curSym())+')</label><input id="wCost" type="number" inputmode="decimal" step="any" value="'+esc(b?b.cost||'':'')+'"></div><div class="field"><label for="wDays">Discard after opening (days)</label><input id="wDays" type="number" inputmode="numeric" min="1" value="'+esc(b?b.days||28:28)+'"></div></div>'+
+  '<div class="field"><label for="wVD">Vials mixed with it: discard after (days)</label><input id="wVD" type="number" inputmode="numeric" min="1" value="'+esc(b&&b.vialDays?b.vialDays:'')+'" placeholder="Optional, fills in when you mix"><div class="hint">Your own number. When you pick this bottle to mix a vial, its Discard after days are set to it (you can still change them).</div></div>'+
   '<div class="field"><label for="wOpen">Opened on (leave blank if sealed)</label><input id="wOpen" type="date" value="'+esc(b?b.opened||'':'')+'"></div>'+
   (b&&b.opened?'<div class="field"><label for="wAdj">Other water used (mL)</label><input id="wAdj" type="number" inputmode="decimal" step="any" value="'+esc(b.adj||'')+'" placeholder="Water drawn that is not a vial"><div class="hint">Added on top of the vials below, for flushes, spills or earlier mixes.</div></div>':'')+
   '<div class="field"><label for="wNotes">Notes</label><textarea id="wNotes">'+esc(b?b.notes||'':'')+'</textarea></div>';
@@ -1426,7 +1434,7 @@ function openWater(id){
   if(b)html+='<div class="row" style="flex-wrap:wrap">'+(k==='sealed'?'<button class="btn sm" id="wOpenNow">Open 1 now</button>':'<button class="btn sm" id="wDone">'+(b.archived||k==='done'?'Reopen':'Mark finished')+'</button>')+'<button class="btn sm danger" id="wDel">Delete…</button></div><div id="wDelBox"></div>';
   openSheet(html,function(){
     var paint=function(){$('#wChips').innerHTML=chipRow('wz',[3,5,10,20,30],num($('#wMl').value),function(x){return x+' mL'})};
-    paint();$('#wMl').addEventListener('input',paint);
+    paint();$('#wMl').addEventListener('input',paint);$('#wType').addEventListener('change',function(){$('#wTNWrap').hidden=this.value!=='other';if(this.value==='other')$('#wTN').focus()});
     $('#sheetBody').onclick=function(e){var c=e.target.closest('[data-wz]');if(c){$('#wMl').value=c.dataset.wz;paint()}};
     $('#wCancel').onclick=closeSheet;
     var err=function(m,sel){var e=$('#wErr');e.textContent=m;e.hidden=false;if(sel){var f=$(sel);if(f){try{f.focus()}catch(x){}}}};
@@ -1435,9 +1443,10 @@ function openWater(id){
       var o=b||{id:uid(),created:Date.now(),adj:0};var opened=$('#wOpen').value||'';
       var qty=$('#wQty')?Math.max(1,Math.min(50,parseInt($('#wQty').value,10)||1)):1;
       if(isNew&&opened&&qty>1){err('Open bottles are added one at a time. Clear the opened date or set Bottles to 1.','#wQty');return}
-      pinUnits();o.ml=ml;o.source=$('#wSrc').value.trim();o.lot=$('#wLot').value.trim();o.cost=num($('#wCost').value)||0;o.days=parseInt($('#wDays').value,10)||28;o.opened=opened;o.notes=$('#wNotes').value.trim();
+      var ty=$('#wType').value;if(ty==='other'&&!$('#wTN').value.trim()){err('Enter the diluent name.','#wTN');return}
+      var vd=parseInt($('#wVD').value,10);pinUnits();o.type=ty;o.typeName=ty==='other'?$('#wTN').value.trim().slice(0,40):'';o.vialDays=vd>0?vd:0;o.ml=ml;o.source=$('#wSrc').value.trim();o.lot=$('#wLot').value.trim();o.cost=num($('#wCost').value)||0;o.days=parseInt($('#wDays').value,10)||28;o.opened=opened;o.notes=$('#wNotes').value.trim();
       if($('#wAdj'))o.adj=num($('#wAdj').value)||0;
-      if(b&&mem.length>1){mem.forEach(function(m){if(m!==o){m.ml=o.ml;m.source=o.source;m.lot=o.lot;m.cost=o.cost;m.days=o.days}})}
+      if(b&&mem.length>1){mem.forEach(function(m){if(m!==o){m.ml=o.ml;m.source=o.source;m.lot=o.lot;m.cost=o.cost;m.days=o.days;m.type=o.type;m.typeName=o.typeName;m.vialDays=o.vialDays}})}
       var want=$('#wCount')?parseInt($('#wCount').value,10):NaN;
       if($('#wCount')&&!(want>=1)){err('Bottles in stock must be at least 1. Use Delete to remove it.','#wCount');return}
       if(isNew){for(var i=1;i<qty;i++)S.water.unshift(Object.assign({},o,{id:uid()}));S.water.unshift(o)}
@@ -1559,7 +1568,7 @@ function openMix(id){
       waterHint('mxWB',ml,null);
     };
     var penSt={on:false,color:''};penBind('mp',penSt);
-    waterPickFill('mxWB',null);$('#mxWB').addEventListener('change',function(){window.__mxPaint()});window.__mxPaint=paint;$('#mxW').addEventListener('input',paint);paint();
+    waterPickFill('mxWB',null);wPickDays('mxWB','#mxDays');$('#mxWB').addEventListener('change',function(){wPickDays('mxWB','#mxDays');window.__mxPaint()});window.__mxPaint=paint;$('#mxW').addEventListener('input',paint);paint();
     $('#mxCancel').onclick=closeSheet;
     $('#mxGo').onclick=function(){
       var ml=num($('#mxW').value);if(!(ml>0)){toast('Enter the water you added');return}
@@ -1639,8 +1648,8 @@ function openVial(id){
     var penSt={on:!!(v&&v.pen),color:(v&&v.penColor)||''};penBind('vp',penSt);
     var wOwn=(v&&v.waterId&&v.bac>0)?{id:v.waterId,ml:v.bac}:null;
     var wVis=function(){var ml=num($('#vBac').value);waterHint('vW',ml,wOwn)};
-    var wTouched=false;var wAuto=function(){if(wTouched)return;var ml=num($('#vBac').value);if(ml>0){if(!$('#vW').value)waterPickFill('vW',null)}else $('#vW').value=''};
-    waterPickFill('vW',v?(v.waterId||''):(num($('#vBac').value)>0?null:''));wVis();$('#vBac').addEventListener('input',function(){wAuto();wVis()});$('#vW').addEventListener('change',function(){wTouched=true;wVis()});
+    var wTouched=false;var wAuto=function(){if(wTouched)return;var ml=num($('#vBac').value);if(ml>0){if(!$('#vW').value){waterPickFill('vW',null);wPickDays('vW','#vDays')}}else $('#vW').value=''};
+    waterPickFill('vW',v?(v.waterId||''):(num($('#vBac').value)>0?null:''));wVis();$('#vBac').addEventListener('input',function(){wAuto();wVis()});$('#vW').addEventListener('change',function(){wTouched=true;wPickDays('vW','#vDays');wVis()});
     $('#vCancel').onclick=closeSheet;
     if($('#cMinus')){$('#cMinus').onclick=function(){var i=$('#vCount');i.value=Math.max(1,(parseInt(i.value,10)||1)-1)};$('#cPlus').onclick=function(){var i=$('#vCount');i.value=Math.min(200,(parseInt(i.value,10)||0)+1)}}
     var vErr=function(m,sel){var e=$('#vErr');e.textContent=m;e.hidden=false;if(sel){var f=$(sel);if(f){f.style.borderColor='var(--crit)';try{f.scrollIntoView({block:'center'});f.focus()}catch(x){}}}};
@@ -1820,7 +1829,7 @@ function renderSpend(){
   $('#spendSub').innerHTML=anyCost?'On hand = <b>'+money(sealed)+'</b> sealed ('+sealedN+(sealedN===1?' vial':' vials')+') + <b>'+money(mixed)+'</b> left in mixed ('+mixedN+')'+(leftDone>0.005?'. <b>'+money(leftDone)+'</b> was left in finished vials.':'.')+' Used is each dose priced by its share of the vial.'+(testUsed>0.005?' Includes <b>'+money(testUsed)+'</b> for vials used in testing, discarded or already used.':''):'Add a cost per vial when you add or edit a vial to start tracking spending.';
   var nl=Object.keys(labLots).length;if(labTest>0)$('#spendSub').innerHTML+='<br>Lab testing: <b>'+money(labTest)+'</b> across '+nl+(nl===1?' lot':' lots')+', split evenly over the vials in each lot. Shown separately from vial cost above.';
   var wBought=0,wN=0;S.water.forEach(function(b){wBought+=b.cost||0;wN++});
-  if(wBought>0)$('#spendSub').innerHTML+='<br>BAC water bought: <b>'+money(wBought)+'</b> ('+wN+(wN===1?' bottle':' bottles')+'), not included above.';
+  if(wBought>0)$('#spendSub').innerHTML+='<br>Diluent bought: <b>'+money(wBought)+'</b> ('+wN+(wN===1?' bottle':' bottles')+'), not included above.';
   // monthly chart, last 12 months
   var keys=[];var d0=new Date();d0.setDate(1);for(var i=11;i>=0;i--){var d=new Date(d0.getFullYear(),d0.getMonth()-i,1);keys.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
   var max=Math.max.apply(null,keys.map(function(k){return mon[k]||0}));var el=$('#spendChart');

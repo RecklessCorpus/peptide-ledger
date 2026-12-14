@@ -9,10 +9,10 @@ export const vial = (id, name, mg, bac, extra = {}) => ({ id, name, mg, bac, mix
 export const sealed = (id, name, mg, extra = {}) => ({ id, name, mg, bac: null, mixed: '', days: 28, lot: '1', source: 'EZpeps', storage: 'Freezer', notes: '', created: Date.now(), ...extra });
 export const dose = (id, v, mcg, extra = {}) => ({ id, vialId: v.id, name: v.name, mcg, units: 0, ts: iso(120), site: '', note: '', ...(v.unit === 'iu' ? { u: 'iu' } : {}), ...extra });
 
-export async function openApp(page, { vials = [], doses = [], schedules = [], prefs = {}, hash = '' } = {}) {
+export async function openApp(page, { vials = [], doses = [], schedules = [], water = [], prefs = {}, hash = '' } = {}) {
   // Stay offline: only the local test server is reachable (no Supabase, Turnstile or fonts).
   await page.route('**/*', (r) => (r.request().url().startsWith('http://127.0.0.1:4173/') ? r.continue() : r.abort()));
-  const state = { vials, doses, schedules, checkins: [], water: [], settings: { syringe: 100 }, tomb: { vials: {} } };
+  const state = { vials, doses, schedules, checkins: [], water, settings: { syringe: 100 }, tomb: { vials: {} } };
   await page.addInitScript(([s, p, keys]) => {
     if (sessionStorage.getItem('seeded')) return; // seed once; later reloads keep what the app saved
     sessionStorage.setItem('seeded', '1');

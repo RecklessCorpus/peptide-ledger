@@ -2,6 +2,11 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.32.0
+- **Other diluents** (issue #5). Bottles on Vials → Water now have a diluent type: BAC water, acetic acid water (AAW), PBS, sterile water, or Other with your own name. Stock, low-stock and discard tracking work the same for every type, and the bottle picker when mixing lists them all. Active vials mixed from a non-BAC bottle show it (e.g. "in 2 mL AAW").
+- Optional per-bottle **"Vials mixed with it: discard after (days)"**, your own number, fills in the vial's discard days when you pick that bottle to mix.
+- Existing bottles stay BAC water; nothing changes for current data.
+
 ## 1.31.9
 - Preview name fix (no user impact): "Ledger (Preview)" now also applies on Cloudflare version preview links (<id>-peptide-ledger-app...workers.dev), not only the preview-test alias link.
 
