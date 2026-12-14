@@ -428,7 +428,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.31.4';
+var APP_VERSION='1.31.5';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -584,6 +584,7 @@ function persist(opts){
 }
 async function flush(){
   if(!base)return;
+  if(!(await sessionOk())||!base)return;
   flushing=true;
   var sv=dirtyV,sc=dirtyC,sm=Object.keys(dirtyM);
   try{
@@ -645,8 +646,25 @@ function applyRemote(){
   S.schedules=cp(rv.schedules||[]);S.water=cp(rv.water||[]);S.checkins=cp(remoteC||[]).sort(byTsDesc);
   saveLocal();setSync('ok','Synced');renderAll();setTimeout(runAutoArchive,0);
 }
+/* Never call the ledger without a live sign-in (issue: expired sessions kept polling and got 401/42501).
+   Rejected refresh = sign out on this device and ask to sign in again; network trouble = skip this round. */
+function netErr(e){return !!e&&(e.name==='AuthRetryableFetchError'||e.status===0||e.status>=500||/fetch|network/i.test(e.message||''))}
+function sessionExpired(){
+  if(!curUid)return;
+  stopSync();try{sb.auth.signOut({scope:'local'})}catch(e){}
+  renderAll();toast('Your sign-in expired. Sign in again to sync. Data on this device is kept.');
+}
+async function sessionOk(){
+  var g;try{g=await sb.auth.getSession()}catch(e){g={error:e}}
+  var s=g&&g.data&&g.data.session;
+  if(s&&(!s.expires_at||s.expires_at*1000>Date.now()+5000))return true;
+  if(s&&!g.error){try{g=await sb.auth.refreshSession()}catch(e){g={error:e}}if(!g.error&&g.data&&g.data.session)return true}
+  if(netErr(g&&g.error)){if(!synced)setSync('warn','Offline copy');return false}
+  sessionExpired();return false;
+}
 async function loadAll(){
   if(!sb||!base)return;
+  if(!(await sessionOk())||!base)return;
   var r;
   try{r=await sb.from('ledger').select('key,data,updated')}catch(e){r={error:e}}
   if(!base)return;

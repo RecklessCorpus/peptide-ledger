@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31.5
+- **Expired sign-in now signs out cleanly** (issue #26). If your sign-in expires while the app is open and can't be renewed, the app stops trying to sync, keeps your data on this device and shows **Sign in** with a "sign in again" message. If you're just offline, it stays signed in and waits. Before, it kept asking the server for your data with a dead sign-in.
+- **QA bots** (no user impact): two automated testers in `tests/qa/` try to break the app in guest mode. Breaker runs scripted attacks on every push to preview-test; Monkey taps at random nightly. Failures open a `qa-bot` GitHub issue. First run found issues #27, #28 and #29.
+
 ## 1.31.4
 - Docs only, no user impact: added the beta URL cleanup to the launch ("remove beta") steps in CLAUDE.md.
 

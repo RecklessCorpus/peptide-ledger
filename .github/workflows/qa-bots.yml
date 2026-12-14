@@ -1,0 +1,101 @@
+name: QA bots
+
+# Two bots that try to break the app in guest mode, against a local copy of public/ (never the live site).
+#   Breaker: scripted attacks (junk input, overdraw, double taps, Back, XSS, expired sign-in) on every push to preview-test.
+#   Monkey:  seeded random tapping, nightly and on demand. Replay a failure with its seed.
+# A failure opens (or updates) a GitHub issue labelled qa-bot.
+
+on:
+  push:
+    branches: [preview-test]
+  schedule:
+    - cron: '30 8 * * *' # nightly, 08:30 UTC
+  workflow_dispatch:
+    inputs:
+      bot:
+        description: 'Which bot'
+        type: choice
+        options: [both, breaker, monkey]
+        default: both
+      seed:
+        description: 'Monkey seed (blank = today''s)'
+        required: false
+      steps:
+        description: 'Monkey taps per run'
+        default: '150'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: qa-bots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Pick bots
+        id: pick
+        run: |
+          BOT="${{ github.event.inputs.bot }}"
+          if [ "${{ github.event_name }}" = "push" ]; then BOT=breaker; fi
+          if [ -z "$BOT" ]; then BOT=both; fi
+          case "$BOT" in
+            breaker) echo "files=breaker session" >> "$GITHUB_OUTPUT" ;;
+            monkey)  echo "files=monkey" >> "$GITHUB_OUTPUT" ;;
+            *)       echo "files=" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Run bots
+        run: npx playwright test -c qa.config.mjs ${{ steps.pick.outputs.files }}
+        env:
+          CI: '1'
+          MONKEY_SEED: ${{ github.event.inputs.seed }}
+          MONKEY_STEPS: ${{ github.event.inputs.steps || '150' }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: qa-report
+          path: |
+            tests/qa-report
+            tests/test-results
+          retention-days: 14
+      - name: Open or update a qa-bot issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let fails = [];
+            try {
+              const r = JSON.parse(fs.readFileSync('tests/qa-results.json', 'utf8'));
+              const walk = (s) => { for (const x of s.suites || []) walk(x); for (const sp of s.specs || []) for (const t of sp.tests || []) {
+                const res = (t.results || []).at(-1) || {};
+                if (t.status === 'unexpected') fails.push({ title: sp.title, file: sp.file, msg: ((res.error || {}).message || '').replace(/\x1b\[[0-9;]*m/g, '').slice(0, 1500) });
+              } };
+              walk(r);
+            } catch (e) { fails.push({ title: 'QA bots crashed before writing results', file: '', msg: String(e) }); }
+            if (!fails.length) return;
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { owner, repo } = context.repo;
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'qa-bot', per_page: 100 });
+            for (const f of fails) {
+              const title = `[QA bot] ${f.title.replace(/ seed=\d+/, '')}`.slice(0, 200);
+              const body = `**Test:** \`${f.file}\` › ${f.title}\n**Branch:** \`${context.ref.replace('refs/heads/', '')}\` at ${context.sha.slice(0, 7)}\n**Run:** ${run} (screenshots and trace in the qa-report artifact)\n\n\`\`\`\n${f.msg}\n\`\`\`\n\nReplay locally: \`cd tests && npx playwright test -c qa.config.mjs -g "${f.title.replace(/"/g, '')}"\`${/seed=(\d+)/.test(f.title) ? ` with \`MONKEY_SEED=${f.title.match(/seed=(\d+)/)[1]}\`` : ''}.`;
+              const dup = open.find((i) => i.title === title);
+              if (dup) await github.rest.issues.createComment({ owner, repo, issue_number: dup.number, body: `Failed again.\n\n${body}` });
+              else await github.rest.issues.create({ owner, repo, title, body, labels: ['bug', 'qa-bot'] });
+            }
