@@ -70,7 +70,8 @@ for (const mode of ['rejected', 'network-fail']) test(`[${mode}] sign-in that ex
   }, [`sb-${REF}-auth-token`, live]);
   await page.goto('/');
   await page.waitForFunction(() => /^v\d/.test((document.getElementById('ver') || {}).textContent || ''));
-  await page.clock.runFor(7 * 60_000); // token dies at 2 min; watch 5 more
+  // token dies at 2 min; watch 5 more. Small steps so the fake clock never races far ahead of a request in flight.
+  for (let i = 0; i < 84; i++) await page.clock.runFor(5_000);
   await page.waitForTimeout(500);
   expect(bad.ledger, `the app called the ledger ${bad.ledger} times with an expired sign-in (refresh attempts: ${bad.refresh})`).toBe(0);
   // Refresh rejected: signed out here, sign-in offered. Network down: stays signed in, waits quietly.
