@@ -419,7 +419,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <button class="fab" id="fab" hidden>+ Add vials</button>
 <div class="tabbar"><nav aria-label="Sections">
   <button data-tab="log" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 20l5-1 10-10a2.1 2.1 0 0 0-3-3L6 16l-2 4z"/><path d="M14 8l2 2"/></svg>Log</button>
-  <button data-tab="vials"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v4M14 3v4M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/><path d="M8 13h8"/></svg>Vials</button>
+  <button data-tab="vials"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v4M14 3v4M8 7h8v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7z"/><path d="M8 13h8"/></svg>Inventory</button>
   <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</button>
   <button data-tab="progress"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/></svg>Progress</button>
   <button data-tab="history"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>History</button>
@@ -433,7 +433,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.33.3';
+var APP_VERSION='1.33.4';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -1411,7 +1411,7 @@ function waterPickFill(id,cur){
 }
 function waterHint(id,need,own){
   var h=$('#'+id+'h');var val=$('#'+id).value;h.className='hint';
-  if(!val){h.textContent=S.water.length?'Diluent use will not be tracked for this vial.':'No bottles yet. Add them in Vials → Diluent and they will show up here.';return}
+  if(!val){h.textContent=S.water.length?'Diluent use will not be tracked for this vial.':'No bottles yet. Add them in Inventory → Diluent and they will show up here.';return}
   var b=waterById(val.indexOf('new:')===0?val.slice(4):val);if(!b){h.textContent='';return}
   var left=waterLeft(b)+(own&&own.id===b.id?own.ml:0);
   if(!(need>0)){h.textContent=fmt(left,1)+' mL available.';return}

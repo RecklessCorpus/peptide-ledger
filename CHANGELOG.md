@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.33.4
+- The bottom bar button **Vials** is now **Inventory**, matching the screen title (it holds vials and diluent bottles). Same icon and place.
+
 ## 1.33.3
 - Layout: the Open COA button text is centered, and the mixing fields (diluent, bottle, split, pen, mixed on) are spaced like the rest of the sheet.
 
