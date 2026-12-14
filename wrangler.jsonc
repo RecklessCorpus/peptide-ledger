@@ -6,7 +6,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/ics"],
+    "run_worker_first": ["/ics", "/manifest.webmanifest"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
   },

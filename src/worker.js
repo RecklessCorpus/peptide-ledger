@@ -6,6 +6,11 @@
 // Nothing is stored: the file is decoded from the link and sent straight back.
 const MAX = 16000;
 
+// Preview builds (Cloudflare preview URLs such as preview-test-....workers.dev) install as
+// "Ledger (Preview)" so they can't be mixed up with the real app. Every other host gets the
+// manifest exactly as it is in ./public, so production is unchanged.
+const isPreviewHost = (host) => /(^|[.-])preview([.-]|$)/i.test(host);
+
 function b64urlToText(s) {
   s = s.replace(/-/g, "+").replace(/_/g, "/");
   while (s.length % 4) s += "=";
@@ -36,6 +41,17 @@ export default {
           "cache-control": "no-store",
           "x-content-type-options": "nosniff",
         },
+      });
+    }
+    if (url.pathname === "/manifest.webmanifest" && isPreviewHost(url.hostname)) {
+      const res = await env.ASSETS.fetch(request);
+      if (!res.ok) return res;
+      const m = await res.json();
+      m.name = m.name + " (Preview)";
+      m.short_name = m.short_name + " (Preview)";
+      m.id = "./?preview"; // a separate install from the real app
+      return new Response(JSON.stringify(m, null, 2), {
+        headers: { "content-type": "application/manifest+json", "cache-control": "no-cache" },
       });
     }
     return env.ASSETS.fetch(request);

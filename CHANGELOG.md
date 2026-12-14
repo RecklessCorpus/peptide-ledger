@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31.8
+- **Preview installs are named "Ledger (Preview)"** on the home screen (Android and iPhone), so the test build can't be mixed up with the real app. It depends on the web address, so the real app keeps the name "Ledger" and nothing changes for users.
+
 ## 1.31.7
 - **Small phones (320 px wide) fit again** (issue #30, found by the QA bot). The Active / Sealed / Finished / Water switch on Vials was wider than the screen, so the page zoomed out and taps could miss. It now shrinks to fit, and the app title shortens instead of running under Calc.
 
