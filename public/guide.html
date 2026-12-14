@@ -32,14 +32,27 @@ ol ul{margin-top:6px}
 .lead{font-size:15px;color:var(--muted);margin:0 0 6px}
 nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
 nav.toc a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;text-decoration:none}
-h2{scroll-margin-top:12px}
+h2{scroll-margin-top:72px}
+.search{position:sticky;top:0;z-index:5;background:var(--surface);padding:10px 0 6px;margin:6px 0 0}
+.search input{width:100%;font:16px system-ui,-apple-system,sans-serif;padding:11px 38px 11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);-webkit-appearance:none;appearance:none}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.search .clr{position:absolute;right:6px;top:15px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:4px 8px;cursor:pointer}
+.search .count{font-size:13px;color:var(--muted);min-height:18px;margin-top:4px}
+mark{background:#FFE27A;color:#14201A;border-radius:3px;padding:0 1px}
+mark.cur{outline:2px solid var(--accent)}
+.hide{display:none!important}
+nav.toc{flex-direction:column;gap:2px}
+nav.toc a{border:0;padding:6px 4px;font-size:15px;border-radius:6px}
+nav.toc a.hide{display:none}
+nav.toc .tl{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:2px}
 .note{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
 </style>
 </head>
 <body>
 <main>
-<header><img src="icon-192.png" alt=""><div><h1>Quick start guide</h1><div class="muted">Peptide Ledger · for v1.33.4</div></div><a class="btn pl-close" href="./">Close</a></header>
-<nav class="toc"><a href="#setup">Set up</a><a href="#vials">Vials</a><a href="#log">Log a dose</a><a href="#plan">Schedules</a><a href="#more">Other tabs</a><a href="#faq">Questions</a></nav>
+<header><img src="icon-192.png" alt=""><div><h1>Quick start guide</h1><div class="muted">Peptide Ledger · for v1.34.0</div></div><a class="btn pl-close" href="./">Close</a></header>
+<div class="search" role="search"><input id="gq" type="search" placeholder="Search the guide (e.g. backup, calendar, blend)" aria-label="Search the guide" autocomplete="off" enterkeyhint="search"><button class="clr hide" id="gclr" type="button" aria-label="Clear search">×</button><div class="count" id="gcount" aria-live="polite"></div></div>
+<nav class="toc" aria-label="Contents"><div class="tl">Contents</div><a href="#setup">1. Getting set up</a><a href="#vials">2. Adding vials</a><a href="#log">3. Logging a dose</a><a href="#plan">4. Schedules and calendar reminders</a><a href="#more">5. Calculator, Progress, History and More</a><a href="#faq">6. Common questions</a></nav>
 
 <h2 id="setup">1. Getting set up</h2>
 <p>Peptide Ledger is a free web app. There is nothing to download from an app store: open the link from your invite email in your phone's browser.</p>
@@ -155,6 +168,32 @@ h2{scroll-margin-top:12px}
 <p class="muted"><b>Disclaimer:</b> Peptide Ledger is a record-keeping and math tool only, not medical advice. Double-check every dose yourself, follow your healthcare provider's directions for prescribed peptides, and note that research-use-only (RUO) products aren't approved for human use. For adults 18+.</p>
 <div class="backrow"><a class="btn pl-close" href="./">← Back to Peptide Ledger</a></div>
 <script>document.querySelectorAll('.pl-close').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(history.length>1&&document.referrer.indexOf(location.origin)===0){history.back();return}try{window.close()}catch(x){}setTimeout(function(){location.href='./'},150)})});</script>
+<script>(function(){
+var q=document.getElementById('gq'),clr=document.getElementById('gclr'),cnt=document.getElementById('gcount'),main=document.querySelector('main');
+var secs=[],cur=null;
+Array.prototype.slice.call(main.children).forEach(function(el){
+ if(el.tagName==='H2'){cur={h:el,els:[el],toc:document.querySelector('nav.toc a[href="#'+el.id+'"]')};secs.push(cur);return}
+ if(el.classList.contains('backrow')||el.tagName==='SCRIPT')cur=null;
+ if(cur&&!el.classList.contains('muted'))cur.els.push(el)});
+function unmark(){main.querySelectorAll('mark').forEach(function(m){var t=document.createTextNode(m.textContent);m.parentNode.replaceChild(t,m);t.parentNode.normalize()})}
+function markIn(root,re){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),ns=[],n,c=0;while(n=w.nextNode())ns.push(n);
+ ns.forEach(function(n){var t=n.nodeValue;re.lastIndex=0;if(!re.test(t))return;re.lastIndex=0;var f=document.createDocumentFragment(),i=0,m;
+  while(m=re.exec(t)){f.appendChild(document.createTextNode(t.slice(i,m.index)));var k=document.createElement('mark');k.textContent=m[0];f.appendChild(k);c++;i=m.index+m[0].length}
+  f.appendChild(document.createTextNode(t.slice(i)));n.parentNode.replaceChild(f,n)});return c}
+function run(){var v=q.value.trim();unmark();clr.classList.toggle('hide',!v);
+ secs.forEach(function(s){s.els.forEach(function(e){e.classList.remove('hide');e.querySelectorAll&&e.querySelectorAll('tr.hide').forEach(function(r){r.classList.remove('hide')})});s.toc&&s.toc.classList.remove('hide')});
+ if(!v){cnt.textContent='';return}
+ var re=new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),total=0,nsec=0,first=null;
+ secs.forEach(function(s){var hits=0,hm=re.test(s.h.textContent);re.lastIndex=0;
+  s.els.forEach(function(e){if(e.tagName==='TABLE'){e.querySelectorAll('tr').forEach(function(r){if(r.querySelector('th'))return;var ok=re.test(r.textContent);re.lastIndex=0;if(!ok&&!hm)r.classList.add('hide')})}});
+  s.els.forEach(function(e){hits+=markIn(e,re)});
+  if(!hits){s.els.forEach(function(e){e.classList.add('hide')});s.toc&&s.toc.classList.add('hide')}else{nsec++;total+=hits;first=first||main.querySelector('mark')}});
+ cnt.textContent=total?total+' match'+(total>1?'es':'')+' in '+nsec+' section'+(nsec>1?'s':''):'No matches. Try a shorter word.'}
+var tm;q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(run,120)});
+q.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var m=main.querySelector('mark');if(m){m.classList.add('cur');m.scrollIntoView({block:'center',behavior:'smooth'})}q.blur()}if(e.key==='Escape'){q.value='';run()}});
+clr.addEventListener('click',function(){q.value='';run();q.focus()});
+document.querySelectorAll('nav.toc a').forEach(function(a){a.addEventListener('click',function(){if(q.value){q.value='';run()}})});
+})();</script>
 </main>
 </body>
 </html>
