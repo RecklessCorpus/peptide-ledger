@@ -4,6 +4,7 @@ Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title
 
 ## 1.34.0
 - **Quick start guide**: a search box at the top filters the guide as you type and highlights every match (table rows that don't match are hidden too). Under it, a numbered **Contents** list jumps to each section. Press Enter to jump to the first match; × or Esc clears.
+- Guide **Common questions** refreshed: clearer push, update and start-over answers, plus new questions on duplicate doses, overdrawn vials, rejected numbers, Android Back, signing in again, COA links, diluent types and the Inventory tab.
 
 ## 1.33.4
 - The bottom bar button **Vials** is now **Inventory**, matching the screen title (it holds vials and diluent bottles). Same icon and place.
