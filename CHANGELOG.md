@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31.9
+- Preview name fix (no user impact): "Ledger (Preview)" now also applies on Cloudflare version preview links (<id>-peptide-ledger-app...workers.dev), not only the preview-test alias link.
+
 ## 1.31.8
 - **Preview installs are named "Ledger (Preview)"** on the home screen (Android and iPhone), so the test build can't be mixed up with the real app. It depends on the web address, so the real app keeps the name "Ledger" and nothing changes for users.
 

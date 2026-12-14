@@ -6,10 +6,12 @@
 // Nothing is stored: the file is decoded from the link and sent straight back.
 const MAX = 16000;
 
-// Preview builds (Cloudflare preview URLs such as preview-test-....workers.dev) install as
-// "Ledger (Preview)" so they can't be mixed up with the real app. Every other host gets the
-// manifest exactly as it is in ./public, so production is unchanged.
-const isPreviewHost = (host) => /(^|[.-])preview([.-]|$)/i.test(host);
+// Preview builds install as "Ledger (Preview)" so they can't be mixed up with the real app.
+// A preview is any Cloudflare preview URL: <alias or version>-peptide-ledger-app.<account>.workers.dev
+// (for example preview-test-peptide-ledger-app...), or any host with "preview" in it.
+// The real app (custom domains, and plain peptide-ledger-app.<account>.workers.dev) keeps "Ledger".
+const isPreviewHost = (host) =>
+  /(^|[.-])preview([.-]|$)/i.test(host) || /^[a-z0-9-]+-peptide-ledger-app\.[^.]+\.workers\.dev$/i.test(host);
 
 function b64urlToText(s) {
   s = s.replace(/-/g, "+").replace(/_/g, "/");
