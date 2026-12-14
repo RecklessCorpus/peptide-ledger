@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.33.0
+- **COA link on vials** (issue #32, asked by a tester). Each vial has an optional COA link (https:// only, 500 characters max). **Scan QR** on phones fills it from the lab's QR code (camera, nothing is saved but the link). **Open COA** opens it, and **Show QR** on computers draws a QR code on screen so you can open it on your phone. Vials with a link show a COA chip. Sealed vials of the same item share the link.
+- Adds two small open-source libraries, loaded only when used: jsQR (Apache-2.0, iPhone scanning) and qrcode-generator (MIT).
+
 ## 1.32.0
 - **Other diluents** (issue #5). Bottles on Vials → Water now have a diluent type: BAC water, acetic acid water (AAW), PBS, sterile water, or Other with your own name. Stock, low-stock and discard tracking work the same for every type, and the bottle picker when mixing lists them all. Active vials mixed from a non-BAC bottle show it (e.g. "in 2 mL AAW").
 - Optional per-bottle **"Vials mixed with it: discard after (days)"**, your own number, fills in the vial's discard days when you pick that bottle to mix.

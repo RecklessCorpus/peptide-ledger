@@ -430,7 +430,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.32.0';
+var APP_VERSION='1.33.0';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -520,6 +520,27 @@ function mgmL(c,iu){return iu||!(c>0)?'':' ('+fmt(c/1000,2)+' mg/mL)'}
 function isBlend(v){return !!v&&Array.isArray(v.parts)&&v.parts.length>1}
 function strLabel(v){if(isBlend(v))return v.parts.map(function(p){return fmt(p.mg,2)}).join(' + ')+' mg';return fmt(v.mg,2)+(isIU(v)?' IU':' mg')}
 // Confirm pop-up over the current sheet: Go back is the default, and the confirm button waits a moment so a double tap can't skip it.
+/* ---------- COA link (issue #32): https link only, QR made on screen, never stored ---------- */
+function coaOk(u){if(!u||u.length>500)return false;try{var x=new URL(u);return x.protocol==='https:'&&!!x.hostname}catch(e){return false}}
+var libP={};function loadLib(src,g){if(window[g])return Promise.resolve(window[g]);if(!libP[src])libP[src]=new Promise(function(ok,no){var t=document.createElement('script');t.src=src;t.onload=function(){window[g]?ok(window[g]):no()};t.onerror=function(){delete libP[src];no()};document.head.appendChild(t)});return libP[src]}
+function canScan(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&matchMedia('(pointer:coarse)').matches}
+function wideScreen(){return matchMedia('(min-width:700px) and (pointer:fine)').matches}
+function showCoaQr(u){if(!coaOk(u))return;loadLib('vendor/qrcode.min.js','qrcode').then(function(qr){var q=qr(0,'M');q.addData(u);q.make();
+  var o=document.createElement('div');o.className='cpop';o.innerHTML='<div class="card cpopc" role="dialog" aria-modal="true" style="border-color:var(--line);text-align:center"><h2>Scan with your phone</h2><div id="coaQr" style="background:#fff;padding:12px;border-radius:10px;display:inline-block">'+q.createSvgTag({cellSize:5,margin:2,scalable:false})+'</div><p class="small muted" style="word-break:break-all">'+esc(u)+'</p><button class="btn primary" data-cp="no" style="width:100%">Close</button></div>';
+  document.body.appendChild(o);var c=o.querySelector('[data-cp="no"]');c.onclick=function(){o.remove()};c.focus()}).catch(function(){toast('Could not load the QR maker. Check your connection.')})}
+function scanCoa(done){
+  var o=document.createElement('div');o.className='cpop';o.innerHTML='<div class="card cpopc" role="dialog" aria-modal="true" style="border-color:var(--line)"><h2>Scan the COA QR code</h2><video id="coaVid" playsinline muted style="width:100%;border-radius:10px;background:#000;aspect-ratio:1;object-fit:cover"></video><p class="small" id="coaMsg">Point the camera at the QR code on the vial label or lab report.</p><button class="btn ghost" data-cp="no" style="width:100%">Cancel</button></div>';
+  document.body.appendChild(o);var vid=o.querySelector('#coaVid'),msg=o.querySelector('#coaMsg'),stream=null,stop=false,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),det=null,jq=null;
+  var end=function(){stop=true;if(stream)stream.getTracks().forEach(function(t){t.stop()});o.remove()};
+  o.querySelector('[data-cp="no"]').onclick=end;
+  var got=function(t){t=String(t||'').trim();if(coaOk(t)){end();done(t)}else{msg.className='warnline';msg.textContent='That QR code is not an https:// link. Try the lab\'s verification QR.'}};
+  var tick=function(){if(stop||!o.isConnected){end();return}
+    if(vid.readyState>=2){if(det){det.detect(vid).then(function(r){if(r&&r[0])got(r[0].rawValue)}).catch(function(){}).then(function(){setTimeout(tick,250)});return}
+      if(jq){var w=vid.videoWidth,h=vid.videoHeight,k=Math.min(1,640/Math.max(w,h));cv.width=Math.round(w*k);cv.height=Math.round(h*k);cx.drawImage(vid,0,0,cv.width,cv.height);var d=cx.getImageData(0,0,cv.width,cv.height);var r=jq(d.data,d.width,d.height,{inversionAttempts:'dontInvert'});if(r)got(r.data)}}
+    setTimeout(tick,250)};
+  var engine=('BarcodeDetector' in window?BarcodeDetector.getSupportedFormats().then(function(f){if(f.indexOf('qr_code')>=0)det=new BarcodeDetector({formats:['qr_code']});else throw 0}):Promise.reject()).catch(function(){return loadLib('vendor/jsqr.min.js','jsQR').then(function(f){jq=f})});
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(s){stream=s;if(stop){end();return}vid.srcObject=s;vid.play();return engine.then(tick)}).catch(function(e){msg.className='warnline';msg.textContent=(e&&e.name==='NotAllowedError')?'Camera access was blocked. Allow the camera for this site, or paste the link instead.':'Could not start the camera or scanner. Paste the link instead.'});
+}
 function confirmPop(title,html,yes,onYes){var o=document.createElement('div');o.className='cpop';o.innerHTML='<div class="card cpopc" role="alertdialog" aria-modal="true"><h2>'+title+'</h2><p class="small">'+html+'</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" data-cp="no" style="flex:1">Go back</button><button class="btn ghost" data-cp="yes" disabled>'+yes+'</button></div></div>';document.body.appendChild(o);var y=o.querySelector('[data-cp="yes"]');setTimeout(function(){y.disabled=false},700);o.querySelector('[data-cp="no"]').onclick=function(){o.remove()};y.onclick=function(){o.remove();onYes()};o.querySelector('[data-cp="no"]').focus()}
 function splitDose(v,mcg){if(!isBlend(v))return null;var tot=v.parts.reduce(function(a,p){return a+p.mg},0);if(!(tot>0))return null;return v.parts.map(function(p){return {name:p.name,mcg:+(mcg*p.mg/tot).toFixed(3)}})}
 /* Blend dose basis: doses are entered as one ingredient (default the first) or the whole blend (doseBy -1). Stored doses stay whole-blend mcg. */
@@ -1323,7 +1344,7 @@ function renderVials(){
     if(v.example)chips+='<span class="chip acc">Example</span>';
     if(isBlend(v))chips='<span class="chip acc">Blend</span>'+v.parts.map(function(q){return '<span class="chip">'+esc(q.name)+' '+esc(fmt(q.mg,2))+' mg</span>'}).join('')+chips;
     if(v.pen)chips+='<span class="chip">'+penDot(v.penColor)+esc(penLabel(v))+'</span>';
-    if(v.storage)chips+='<span class="chip">'+esc(v.storage)+'</span>';
+    if(v.storage)chips+='<span class="chip">'+esc(v.storage)+'</span>';if(coaOk(v.coa))chips+='<span class="chip">COA</span>';
     if(kind(v)==='done'){if(v.finishedAt&&!v.consumed)chips+='<span class="chip">Finished '+new Date(v.finishedAt).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'})+'</span>';if(v.lot&&v.bac>0)chips+='<span class="chip">Lot '+esc(v.lot)+'</span>'}
     var sel=selMode&&prefs.vt==='done';if(v.shelvedAt)chips+='<span class="chip">Archived</span>';
     var card='<button class="vial'+(sel?' selectable':'')+(sel&&selIds[v.id]?' selected':'')+'" data-vial="'+esc(v.id)+'"'+(sel?' aria-pressed="'+!!selIds[v.id]+'"':'')+'>'+(sel?'<span class="selck" aria-hidden="true">'+(selIds[v.id]?'✓':'')+'</span>':'')+'<div class="hd"><div><b>'+esc(v.name)+'</b><div class="muted small">'+sub+'</div></div><div class="mono" style="text-align:right;white-space:nowrap">'+(nOf[v.id]>1?'<b>'+nOf[v.id]+'</b> × '+strLabel(v)+'':'<b>'+(isIU(v)?fmt(st.rem,1):fmt(st.rem/1000,2))+'</b> '+(isIU(v)?'IU':'mg'))+'<div class="muted small">'+(kind(v)==='sealed'?'':(v.consumed?'used up':pc+'% left'))+'</div></div></div>'+
@@ -1536,6 +1557,7 @@ function vialForm(v){
   '<div class="field"><label for="vDays">Discard after (days)</label><input id="vDays" type="number" inputmode="numeric" min="1" value="'+esc(v.days||28)+'"><div class="hint">Counted from the mixed date</div></div></div>'+
   '<div class="grid2"><div class="field"><label for="vLot">Lot / batch</label><input id="vLot" value="'+esc(v.lot||'')+'" autocomplete="off"></div>'+
   '<div class="field"><label for="vSrc">Source</label><input id="vSrc" value="'+esc(v.source||'')+'" autocomplete="off"></div></div>'+
+  '<div class="field"><label for="vCoa">COA link (optional)</label><input id="vCoa" type="url" inputmode="url" maxlength="500" value="'+esc(v.coa||'')+'" placeholder="https://… lab verification page" autocomplete="off"><div class="row" id="coaBtns" style="flex-wrap:wrap;margin-top:6px"></div><div class="hint">Paste the link from the lab\'s public verification page. Only the link is saved.</div></div>'+
   '<div class="field"><label for="vStore">Storage</label><select id="vStore">'+['','Fridge','Freezer','Room temp'].map(function(o){return '<option value="'+o+'"'+(v.storage===o?' selected':'')+'>'+(o||'Not set')+'</option>'}).join('')+'</select></div>'+
   '<div class="field"><div class="row" style="justify-content:space-between;align-items:center"><label for="vCost" id="vCostL">Cost ('+esc(curSym())+')</label><div class="seg" role="group" aria-label="Cost is for" id="cMode"></div></div><input id="vCost" type="number" inputmode="decimal" step="any" value="'+esc(v.cost?+(+v.cost).toFixed(4):'')+'"><div class="hint" id="vCostHint"></div></div>'+
   
@@ -1651,6 +1673,9 @@ function openVial(id){
     var wTouched=false;var wAuto=function(){if(wTouched)return;var ml=num($('#vBac').value);if(ml>0){if(!$('#vW').value){waterPickFill('vW',null);wPickDays('vW','#vDays')}}else $('#vW').value=''};
     waterPickFill('vW',v?(v.waterId||''):(num($('#vBac').value)>0?null:''));wVis();$('#vBac').addEventListener('input',function(){wAuto();wVis()});$('#vW').addEventListener('change',function(){wTouched=true;wPickDays('vW','#vDays');wVis()});
     $('#vCancel').onclick=closeSheet;
+    var coaPaint=function(){var u=$('#vCoa').value.trim(),ok=coaOk(u);$('#coaBtns').innerHTML=(canScan()?'<button type="button" class="btn sm" id="coaScan">Scan QR</button>':'')+(ok?'<a class="btn sm" id="coaOpen" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Open COA</a>':'')+(ok&&wideScreen()?'<button type="button" class="btn sm" id="coaShow">Show QR</button>':'');
+      if($('#coaScan'))$('#coaScan').onclick=function(){scanCoa(function(t){$('#vCoa').value=t;coaPaint();toast('COA link filled in')})};if($('#coaShow'))$('#coaShow').onclick=function(){showCoaQr(u)}};
+    $('#vCoa').addEventListener('input',function(){this.style.borderColor='';$('#vErr').hidden=true;coaPaint()});coaPaint();
     if($('#cMinus')){$('#cMinus').onclick=function(){var i=$('#vCount');i.value=Math.max(1,(parseInt(i.value,10)||1)-1)};$('#cPlus').onclick=function(){var i=$('#vCount');i.value=Math.min(200,(parseInt(i.value,10)||0)+1)}}
     var vErr=function(m,sel){var e=$('#vErr');e.textContent=m;e.hidden=false;if(sel){var f=$(sel);if(f){f.style.borderColor='var(--crit)';try{f.scrollIntoView({block:'center'});f.focus()}catch(x){}}}};
     ['#vName','#vMg'].forEach(function(q){$(q).addEventListener('input',function(){this.style.borderColor='';$('#vErr').hidden=true})});
@@ -1669,9 +1694,10 @@ function openVial(id){
       var wantN=$('#vCount')?parseInt($('#vCount').value,10):NaN;
       if($('#vCount')&&!(wantN>=1)){vErr('Vials in stock must be at least 1. Use Delete to remove it.','#vCount');return}
       var o=v||{id:uid(),created:Date.now()};
-      o.name=name;o.mg=mg;o.unit=(!cleanParts&&vfUnit==='iu')?'iu':'';if(cleanParts)o.parts=cleanParts;else delete o.parts;o.bac=ml>0?ml:null;o.mixed=ml>0?($('#vMixed').value||dayKey(Date.now())):'';o.days=parseInt($('#vDays').value,10)||28;
+      var coa=$('#vCoa').value.trim();if(coa&&!coaOk(coa)){vErr(coa.length>500?'The COA link is too long (500 characters max).':'The COA link must be a full https:// address.','#vCoa');return}
+      o.coa=coa;o.name=name;o.mg=mg;o.unit=(!cleanParts&&vfUnit==='iu')?'iu':'';if(cleanParts)o.parts=cleanParts;else delete o.parts;o.bac=ml>0?ml:null;o.mixed=ml>0?($('#vMixed').value||dayKey(Date.now())):'';o.days=parseInt($('#vDays').value,10)||28;
       pinUnits();o.ordered=$('#vOrd').value||'';o.lot=$('#vLot').value.trim();o.source=$('#vSrc').value.trim();o.cost=perVialCost();var tcv=Math.max(0,num($('#vTest').value)||0);o.storage=$('#vStore').value;o.notes=$('#vNotes').value.trim();o.pen=penSt.on;o.penColor=penSt.on?penSt.color:'';o.waterId=(o.bac>0)?resolveWater($('#vW').value):'';
-      if(v&&mem.length>1&&!(o.bac>0)){mem.forEach(function(m){if(m!==o){m.name=o.name;m.mg=o.mg;m.unit=o.unit;if(o.parts)m.parts=o.parts.map(function(q){return {name:q.name,mg:q.mg}});else delete m.parts;m.lot=o.lot;m.source=o.source;m.cost=o.cost;m.storage=o.storage;m.notes=o.notes;m.days=o.days}})}
+      if(v&&mem.length>1&&!(o.bac>0)){mem.forEach(function(m){if(m!==o){m.name=o.name;m.mg=o.mg;m.unit=o.unit;if(o.parts)m.parts=o.parts.map(function(q){return {name:q.name,mg:q.mg}});else delete m.parts;m.lot=o.lot;m.source=o.source;m.coa=o.coa;m.cost=o.cost;m.storage=o.storage;m.notes=o.notes;m.days=o.days}})}
       var tcPrev=lotTest(o);
       var resize=(v&&mem.length&&!(o.bac>0)&&isFinite(wantN)&&wantN!==mem.length)?wantN:null;
       var made=1;
