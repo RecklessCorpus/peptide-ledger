@@ -42,11 +42,13 @@ const tab = async (page, t) => {
   await closePops(page);
   await page.keyboard.press('Escape');
   await shut(page);
-  await page.click(`[data-tab="${t}"]`, { timeout: 5000 });
+  await page.click(`[data-tab="${t}"]`, { timeout: 5000 }).catch(async (e) => {
+    const hit = await page.evaluate((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); const n = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return `tab at ${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}x${Math.round(b.height)}; viewport ${innerWidth}x${innerHeight}; scrollX ${scrollX}; covered by ${n ? n.tagName + (n.id ? '#' + n.id : '') + '.' + n.className : 'nothing'}`; }, `[data-tab="${t}"]`);
+    throw new Error(`can't tap the ${t} tab: ${hit}\n${e.message.split('\n')[0]}`);
+  });
 };
 
 test('log form survives junk amounts', async ({ page }) => {
-  knownBug(27);
   await openApp(page, { vials: [vial('r1', 'Retatrutide', 20, 2)] });
   for (const val of NASTY) {
     await page.selectOption('#lVial', 'r1');
@@ -65,7 +67,6 @@ test('calculator survives junk inputs', async ({ page }) => {
 });
 
 test('check-in survives junk weight and waist', async ({ page }) => {
-  knownBug(28);
   await openApp(page, { vials: [vial('r1', 'Retatrutide', 20, 2)] });
   await page.click('[data-tab="progress"]');
   for (const val of NASTY) {
@@ -117,7 +118,6 @@ test('script in a vial name never runs', async ({ page }) => {
 });
 
 test('Android Back on an open sheet closes it instead of leaving the app', async ({ page }) => {
-  knownBug(29);
   await openApp(page, { vials: [vial('r1', 'Retatrutide', 20, 2)] });
   await page.click('[data-tab="vials"]');
   await page.click('#fab');
@@ -144,4 +144,20 @@ test('corrupted saved data does not leave a blank screen', async ({ page }) => {
   await expect(page.locator('#ver')).toHaveText(/^v\d/, { timeout: 5000 });
   errors.length = 0; // a logged parse error is fine; a blank app is not
   await page.evaluate(() => localStorage.setItem('vial-ledger-v1', JSON.stringify({ vials: [], doses: [], schedules: [], checkins: [], water: [], settings: { syringe: 100 }, tomb: { vials: {} } })));
+});
+
+test('Back after closing a sheet, or swapping sheets, stays sane (issue #29)', async ({ page }) => {
+  await openApp(page, { vials: [vial('r1', 'Retatrutide', 20, 2)] });
+  await page.click('[data-tab="vials"]');
+  await page.click('#fab');
+  await shut(page); // closed by the app, not by Back
+  await page.waitForTimeout(200);
+  await page.click('#fab');
+  expect(await back(page), 'Back left the app').toBe(false);
+  await expect(page.locator('#back')).toBeHidden();
+  await page.click('#calcBtn');
+  expect(await back(page), 'Back left the app from the calculator').toBe(false);
+  await expect(page.locator('#back')).toBeHidden();
+  await tab(page, 'history');
+  await expect(page.locator('#ver')).toBeVisible();
 });

@@ -2,6 +2,13 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.31.6
+Fixes for bugs the QA bots found:
+- **Back button closes the open screen** (issue #29). On Android (and the browser Back button), Back now closes an open sheet or pop-up instead of leaving the app.
+- **No more 0 doses** (issue #27). An amount so small it rounds to 0 (or too big to count) is blocked when logging or editing a dose.
+- **Check-in limits** (issue #28). Weight over 1,500 lb (680 kg) or waist over 100 in (254 cm) shows "looks wrong, check for a typo" instead of saving. The Progress chart also skips any bad point already saved, so it no longer draws broken lines.
+- QA bot (no user impact): new Back-button test, and a clearer report when a tab can't be tapped (issue #30).
+
 ## 1.31.5
 - **Expired sign-in now signs out cleanly** (issue #26). If your sign-in expires while the app is open and can't be renewed, the app stops trying to sync, keeps your data on this device and shows **Sign in** with a "sign in again" message. If you're just offline, it stays signed in and waits. Before, it kept asking the server for your data with a dead sign-in.
 - **QA bots** (no user impact): two automated testers in `tests/qa/` try to break the app in guest mode. Breaker runs scripted attacks on every push to preview-test; Monkey taps at random nightly. Failures open a `qa-bot` GitHub issue. First run found issues #27, #28 and #29.

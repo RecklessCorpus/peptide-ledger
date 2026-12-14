@@ -428,7 +428,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.31.5';
+var APP_VERSION='1.31.6';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -989,8 +989,19 @@ function vialFlags(v,st){
 var toastT;
 function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2200)}
 var sheetLocked=false,sheetNoTap=false;
-function openSheet(html,mount,locked){sheetLocked=locked===true;sheetNoTap=!!locked;document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';$('#sheet').style.transform='';$('#sheetBody').onclick=null;$('#sheetBody').innerHTML=html;$('#back').hidden=false;$('#sheet').scrollTop=0;if(mount)mount($('#sheetBody'))}
-function closeSheet(){sheetLocked=false;sheetNoTap=false;document.documentElement.style.overflow='';document.body.style.overflow='';$('#back').hidden=true;$('#sheetBody').innerHTML=''}
+/* Phone/browser Back closes the open sheet instead of leaving the app (issue #29): an open sheet owns one history entry. */
+var sheetHist=false,skipPop=false,backT=null;
+function sheetHistOpen(){clearTimeout(backT);if(!sheetHist){try{history.pushState({pl:'sheet'},'');sheetHist=true}catch(e){}}}
+function sheetHistClose(){if(!sheetHist)return;clearTimeout(backT);backT=setTimeout(function(){if(!sheetHist||!$('#back').hidden)return;sheetHist=false;skipPop=true;try{history.back()}catch(e){skipPop=false}},0)}
+window.addEventListener('popstate',function(){
+  if(skipPop){skipPop=false;return}
+  if(!sheetHist)return;sheetHist=false;
+  if(sheetLocked){sheetHistOpen();return}
+  Array.prototype.forEach.call(document.querySelectorAll('.cpop'),function(x){x.remove()});
+  closeSheet();
+});
+function openSheet(html,mount,locked){sheetLocked=locked===true;sheetNoTap=!!locked;document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';$('#sheet').style.transform='';$('#sheetBody').onclick=null;$('#sheetBody').innerHTML=html;$('#back').hidden=false;$('#sheet').scrollTop=0;sheetHistOpen();if(mount)mount($('#sheetBody'))}
+function closeSheet(){sheetLocked=false;sheetNoTap=false;document.documentElement.style.overflow='';document.body.style.overflow='';$('#back').hidden=true;$('#sheetBody').innerHTML='';sheetHistClose()}
 $('#back').addEventListener('touchmove',function(e){if(!e.target.closest('#sheet'))e.preventDefault()},{passive:false});
 (function(){
   var sh=$('#sheet'),y0=null,dy=0;
@@ -1161,6 +1172,7 @@ function logDose(force){
   var v=currentVial();if(!v)return;var st=stats(v);var a=num($('#lAmt').value);
   if(!(a>0)){toast('Enter a dose first');$('#lAmt').focus();return}
   var mcg=prefs.mode==='units'?a*st.conc/100:a*bf(v)*kf(v);var units=unitsFor(mcg,st.conc);
+  if(!isFinite(mcg)||!(+mcg.toFixed(3)>0)){toast(isFinite(mcg)?'That dose is too small to log':'That dose is too big to log');$('#lAmt').focus();return}
   var t=$('#lTime').value?new Date($('#lTime').value):new Date();if(isNaN(t))t=new Date();
   if(force!==true&&force!=='dup'){var dup=S.doses.filter(function(x){return x.vialId===v.id&&Math.abs(x.mcg-mcg)<0.01&&Math.abs(new Date(x.ts)-t)<10*60000})[0];if(dup){confirmPop('Log it again?','You logged <b>'+fa(dup.mcg,isIU(v))+'</b> of '+esc(v.name)+' '+ago(dup.ts)+'. Is this a second dose?','Log it again',function(){logDose('dup')});return}}
   if(force!==true&&isFinite(mcg)&&mcg>st.rem+1e-6){overdrawSheet(v,mcg,st.rem,function(){logDose(true)},{ts:t.toISOString(),site:$('#lSite').value.trim(),note:$('#lNote').value.trim(),meal:mealVal('lMeal'),after:function(ds,whole,left,fin){$('#lNote').value='';$('#lSite').value='';setMeal('lMeal','');$('#lTime').value=localInput(new Date());$('#lAmt').dataset.touched='0';toast((whole?'Logged '+fa(mcg,isIU(v))+' from the new vial. Old vial still has '+fa(left,isIU(v)):'Logged split · '+fa(ds[0].mcg,isIU(v))+' + '+fa(ds[1].mcg,isIU(v)))+finTxt(fin))}});return}
@@ -1754,7 +1766,7 @@ function openDose(id){
     if($('#eOther'))$('#eOther').onclick=function(){closeSheet();openDose(gm[0].id)};
     if($('#eU'))$('#eU').onclick=function(e){var b=e.target.closest('[data-eu]');if(!b)return;var to=b.dataset.eu==='mg';if(to===eMg)return;var cv=num($('#eAmt').value);if(isFinite(cv))$('#eAmt').value=String(+(to?cv/1000:cv*1000).toFixed(4));eMg=to;$$('#eU button').forEach(function(x){x.setAttribute('aria-pressed',String((x.dataset.eu==='mg')===eMg))});$('#eAmtL').textContent='Dose ('+(eMg?'mg':'mcg')+')';eLive()};
     $('#eSave').onclick=function(){
-      var a=num($('#eAmt').value)*(eMg?1000:1);if(!(a>0)){toast('Enter a dose');return}
+      var a=num($('#eAmt').value)*(eMg?1000:1);if(!(a>0)){toast('Enter a dose');return}if(!isFinite(a)||!(+a.toFixed(3)>0)){toast(isFinite(a)?'That dose is too small to save':'That dose is too big to save');return}a=+a.toFixed(3);
       var oldM=monthOf(d.ts);var v=S.vials.filter(function(x){return x.id===d.vialId})[0];
       if(v&&!eForce&&a>d.mcg+1e-6){var avail=stats(v).rem+d.mcg;if(a>avail+1e-6){confirmPop('More than is left?','This dose is <b>'+fa(a,d.u==='iu')+'</b> but only <b>'+fa(Math.max(0,avail),d.u==='iu')+'</b> was left in this '+esc(v.name)+' vial. Saving it puts the vial below zero, so your stock totals will be off.','Save anyway',function(){eForce=true;$('#eSave').click()});return}}
       var t=new Date($('#eTime').value);if(isNaN(t))t=new Date(d.ts);
@@ -2163,6 +2175,7 @@ function sideList(sel){var n={},seen={},out=[];S.checkins.forEach(function(q){(q
   SIDE.concat(Object.keys(n),sel||[]).forEach(function(x){if(!seen[x]){seen[x]=1;out.push(x)}});
   return out.map(function(x,i){return [x,i]}).sort(function(a,b){return (n[b[0]]||0)-(n[a[0]]||0)||a[1]-b[1]}).map(function(a){return a[0]})}
 function lineChart(series,o){
+  series=series.map(function(s){return Object.assign({},s,{pts:s.pts.filter(function(p){return isFinite(p.v)&&isFinite(p.t)})})});
   var W=320,H=o.h||130,L=34,R=8,T=10,B=18;var all=[];series.forEach(function(s){s.pts.forEach(function(p){all.push(p)})});
   if(!all.length)return '';
   var t0=o.t0,t1=o.t1,ymin=o.ymin,ymax=o.ymax;
@@ -2247,6 +2260,8 @@ function openCheckin(id){
         var pinned=pinUnits();var wEl=$('#kW'),waEl=$('#kWaist'),note=$('#kNote').value.trim();var w=(c&&c.weight!=null&&wEl.value===wEl.dataset.init)?c.weight:r4(wStore(num(wEl.value)));var wa=(c&&c.waist!=null&&waEl.value===waEl.dataset.init)?c.waist:r4(lStore(num(waEl.value)));
         if(isFinite(w)&&w<=0){kErr('Weight must be more than 0.');return}
         if(isFinite(wa)&&wa<=0){kErr('Waist must be more than 0.');return}
+        if(isFinite(w)&&w>1500||wEl.value.trim()!==''&&!isFinite(w)){kErr('That weight looks wrong (max 1,500 lb or 680 kg). Check for a typo.');return}
+        if(isFinite(wa)&&wa>100||waEl.value.trim()!==''&&!isFinite(wa)){kErr('That waist looks wrong (max 100 in or 254 cm). Check for a typo.');return}
         var tt=new Date($('#kTime').value);if(isNaN(tt))tt=new Date();
         var jump=[['weight',w,'weight',wShow,wUnit],['waist',wa,'waist',lShow,lUnit]].filter(function(q){if(!isFinite(q[1])||(c&&q[1]===c[q[0]])||kOk[q[0]]===String(q[1]))return false;var pv=S.checkins.filter(function(x){return x!==c&&x[q[0]]>0&&new Date(x.ts)<=tt})[0];if(!pv)return false;q.push(pv[q[0]]);return Math.abs(q[1]-pv[q[0]])/pv[q[0]]>0.1})[0];
         if(jump){var J=jump,sh=J[3],un=J[4]();confirmPop('Big change in '+J[2]+'?','<b>'+fmt(sh(J[1]),1)+' '+un+'</b> is '+fmt(Math.abs(sh(J[1])-sh(J[5])),1)+' '+un+(J[1]<J[5]?' less':' more')+' than your last check-in (<b>'+fmt(sh(J[5]),1)+' '+un+'</b>). Check for a typo.','Keep it',function(){kOk[J[0]]=String(J[1]);$('#kSave').click()});return}
