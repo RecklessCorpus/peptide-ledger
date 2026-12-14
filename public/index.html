@@ -430,7 +430,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.33.1';
+var APP_VERSION='1.33.2';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -1400,8 +1400,9 @@ function wLabel(b){return dName(b)+' '+fmt(b.ml,1)+' mL'+(b.source?' · '+b.sour
 function waterPickHtml(id){return '<div class="field" id="'+id+'Wrap"><label for="'+id+'">Diluent bottle (auto-tracks the amount used)</label><select id="'+id+'"></select><div class="hint" id="'+id+'h"></div></div>'}
 function waterPickFill(id,cur){
   var sel=$('#'+id);var opts=['<option value="">Not tracked</option>'];var def='';
-  S.water.filter(function(b){return wKind(b)==='open'}).forEach(function(b){opts.push('<option value="'+esc(b.id)+'">Open · '+esc(fmt(waterLeft(b),1))+' mL left · '+esc(wLabel(b))+'</option>');if(!def)def=b.id});
-  wGroups().forEach(function(g){opts.push('<option value="new:'+esc(g.b.id)+'">Open a new bottle · '+esc(wLabel(g.b))+' ('+g.n+' in stock)</option>');if(!def)def='new:'+g.b.id});
+  var sl=function(b){return dShort(b)+(b.lot?' · Lot '+b.lot:'')};
+  var op=S.water.filter(function(b){return wKind(b)==='open'});if(op.length){opts.push('<optgroup label="Open bottles">');op.forEach(function(b){opts.push('<option value="'+esc(b.id)+'">'+esc(sl(b))+' · '+esc(fmt(waterLeft(b),1))+' mL left</option>');if(!def)def=b.id});opts.push('</optgroup>')}
+  var wg=wGroups();if(wg.length){opts.push('<optgroup label="Open a sealed bottle">');wg.forEach(function(g){opts.push('<option value="new:'+esc(g.b.id)+'">'+esc(sl(g.b))+' · '+esc(fmt(g.b.ml,1))+' mL'+(g.n>1?' (×'+g.n+')':'')+'</option>');if(!def)def='new:'+g.b.id});opts.push('</optgroup>')}
   if(cur&&!waterById(cur)===false&&opts.join('').indexOf('value="'+esc(cur)+'"')<0){var cb=waterById(cur);opts.push('<option value="'+esc(cb.id)+'">'+esc(wKind(cb)==='done'?'Finished · ':'')+esc(wLabel(cb))+'</option>')}
   sel.innerHTML=opts.join('');sel.value=(cur===null||cur===undefined)?def:cur;if(sel.value!==((cur===null||cur===undefined)?def:cur))sel.value='';
 }

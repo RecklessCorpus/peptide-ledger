@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.33.2
+- Shorter diluent bottle picker when mixing: options are grouped under "Open bottles" and "Open a sealed bottle" and read like "BAC · Lot W-100 · 5.5 mL left".
+
 ## 1.33.1
 - **Diluent labels**: the Vials tab and fields now say "Diluent" instead of "Water". Types read as abbreviation + name: BAC (Bacteriostatic water), AAW (Acetic acid water), PBS (Phosphate-buffered saline), SW (Sterile water), or Other with your own name.
 - **Split a mix across two bottles**: when mixing, tap "+ Split with a second diluent", pick the second bottle and enter mL or tap 10/20/25/50%. Each bottle's stock goes down by its own share, and the vial shows e.g. "BAC 80% + AAW 20%".
