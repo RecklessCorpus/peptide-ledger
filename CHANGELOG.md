@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.33.1
+- **Diluent labels**: the Vials tab and fields now say "Diluent" instead of "Water". Types read as abbreviation + name: BAC (Bacteriostatic water), AAW (Acetic acid water), PBS (Phosphate-buffered saline), SW (Sterile water), or Other with your own name.
+- **Split a mix across two bottles**: when mixing, tap "+ Split with a second diluent", pick the second bottle and enter mL or tap 10/20/25/50%. Each bottle's stock goes down by its own share, and the vial shows e.g. "BAC 80% + AAW 20%".
+
 ## 1.33.0
 - **COA link on vials** (issue #32, asked by a tester). Each vial has an optional COA link (https:// only, 500 characters max). **Scan QR** on phones fills it from the lab's QR code (camera, nothing is saved but the link). **Open COA** opens it, and **Show QR** on computers draws a QR code on screen so you can open it on your phone. Vials with a link show a COA chip. Sealed vials of the same item share the link.
 - Adds two small open-source libraries, loaded only when used: jsQR (Apache-2.0, iPhone scanning) and qrcode-generator (MIT).
