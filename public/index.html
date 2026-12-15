@@ -434,7 +434,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.39.0';
+var APP_VERSION='1.39.1';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
@@ -1973,7 +1973,7 @@ function renderSpend(){
     el.innerHTML=svg+'</svg>';
   }
   var names=Object.keys(src).sort(function(a,b){return (src[b].onHand+src[b].used)-(src[a].onHand+src[a].used)});
-  $('#spendSrc').innerHTML=anyCost&&names.length>0?'<div class="lbl" style="padding-bottom:4px">By source</div>'+names.map(function(n,i){var o=src[n];return '<div class="item" style="cursor:default"><span class="l"><b>'+esc(n)+'</b><span class="muted small">'+o.n+(o.n===1?' vial':' vials')+'</span></span><span class="r">'+money(o.onHand)+' on hand<br><span class="muted">'+money(o.used)+' used</span></span></div>'+(i===2&&names.length>3&&!spendAll?'<!--cut-->':'')}).join('').split('<!--cut-->')[0]+(names.length>3?'<button class="btn sm ghost" id="spendMore" style="margin-top:6px">'+(spendAll?'Show top 3':'Show all '+names.length+' sources')+'</button>':''):'';
+  $('#spendSrc').innerHTML=anyCost&&names.length>0?'<div class="lbl" style="padding-bottom:4px">By source</div>'+names.map(function(n,i){var o=src[n];return '<div class="item" style="cursor:default"><span class="l"><b>'+esc(n)+'</b><span class="muted small">'+o.n+(o.n===1?' vial':' vials')+'</span></span><span class="r">'+money(o.onHand)+' on hand<br><span class="muted">'+money(o.used)+' used</span></span></div>'+(i===2&&names.length>3&&!spendAll?'<!--cut-->':'')}).join('').split('<!--cut-->')[0]+(names.length>3?'<button class="btn sm ghost" id="spendMore" style="margin-top:6px">'+(spendAll?'Show less':'Show more')+'</button>':''):'';
   var sm=$('#spendMore');if(sm)sm.onclick=function(){spendAll=!spendAll;renderSpend()};
 }
 function openCalc(){
