@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.34.1
+- Terms of Service: added a "Subject to change" notice at the top, a Short Version bullet, a "Last updated" date, and 14-day notice for material changes in §19. No app changes.
+
 ## 1.34.0
 - **Quick start guide**: a search box at the top filters the guide as you type and highlights every match (table rows that don't match are hidden too). Under it, a numbered **Contents** list jumps to each section. Press Enter to jump to the first match; × or Esc clears.
 - Guide **Common questions** refreshed: clearer push, update and start-over answers, plus new questions on duplicate doses, overdrawn vials, rejected numbers, Android Back, signing in again, COA links, diluent types and the Inventory tab.
