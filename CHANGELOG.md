@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.38.1
+- Adds "For informational and record-keeping purposes only" to the calculator result note, the About card and Terms §1.
+
 ## 1.38.0
 - New "Delete your data" page (`data-deletion.html`): in-app account deletion steps, erasing a device, the email route, and what is deleted when. The Delete Data button now opens it; the health data policy links to it.
 
