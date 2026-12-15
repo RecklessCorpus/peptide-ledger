@@ -384,8 +384,9 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
     </div>
     <div class="card" id="dataCard">
       <h2>Data</h2>
-      <div class="row" style="flex-wrap:wrap"><button class="btn sm" id="dDemo">Load example data</button><button class="btn sm" id="dClearDemo">Remove example data</button></div>
-      <div id="wipeBox" class="row" style="flex-wrap:wrap"><button class="btn sm danger" id="dWipe">Erase all data…</button></div>
+      <div id="dDemoBox"><p class="hint"><b>New here?</b> Load example data to see how vials, doses, schedules and progress look. You can remove it any time.</p><div class="row" style="flex-wrap:wrap"><button class="btn sm" id="dDemo">Load example data</button></div></div>
+      <div id="dClearBox"><p class="hint"><b>Done looking around?</b> Remove the example data. Your own entries stay.</p><div class="row" style="flex-wrap:wrap"><button class="btn sm" id="dClearDemo">Remove example data</button></div></div>
+      <div id="wipeCard"><p class="hint"><b>Starting over?</b> This erases everything on this device and can't be undone. Make a backup first.</p><div id="wipeBox" class="row" style="flex-wrap:wrap"><button class="btn sm danger" id="dWipe">Erase all data…</button></div></div>
     </div>
     <div class="card">
       <h2>Install as an app</h2>
@@ -434,7 +435,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.39.2';
+var APP_VERSION='1.39.3';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
@@ -2059,7 +2060,7 @@ function importData(text,replace){
   persist({vials:true,checkins:true,months:Object.keys(months)});renderAll();msg('Imported '+o.vials.length+' vials and '+o.doses.length+' doses.');
 }
 function hasDemo(){return [S.vials,S.doses,S.schedules,S.water,S.checkins].some(function(a){return (a||[]).some(function(x){return x.example})})}
-function renderDemoBtns(){var on=hasDemo();$('#dDemo').hidden=on;$('#dClearDemo').hidden=!on}
+function renderDemoBtns(){var on=hasDemo();$('#dDemoBox').hidden=on;$('#dClearBox').hidden=!on}
 function loadDemo(){if(hasDemo()){toast('Example data is already loaded');renderDemoBtns();return}pinUnits();
   var now=new Date();var iso=function(daysAgo,h,m){var d=new Date();d.setDate(d.getDate()-daysAgo);d.setHours(h,m,0,0);return d.toISOString()};
   var a={id:uid(),name:'Sample peptide A',mg:5,bac:2,mixed:dayKey(Date.now()-9*864e5),days:28,lot:'EX-0001',source:'Example',cost:60,storage:'Fridge',notes:'Example data',example:true,created:Date.now()};

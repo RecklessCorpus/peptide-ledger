@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.39.3
+- More → Data: each button now has a short lead-in line (New here? / Done looking around? / Starting over?).
+
 ## 1.39.2
 - Developer rules: Supabase log lookups only for real alerts, with short time windows, to keep Log Query usage low (no user impact).
 
