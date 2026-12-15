@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.39.4
+- Terms: "These Terms are an agreement between you and Kris Corpus, an individual" (to switch to the LLC once formed); §5 opens with "Check every result." Calculator/Log "Math only" note adds "Check every result."
+
 ## 1.39.3
 - More → Data: each button now has a short lead-in line (New here? / Done looking around? / Starting over?).
 
