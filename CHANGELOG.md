@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.39.0
+- Load example data no longer stacks duplicate copies (#36). While example data is loaded, only **Remove example data** shows.
+- Spending card cleanup (#33): the explanation sentences move behind a **How it's counted** toggle, diluent spend gets its own **Diluents** box, and By source shows the top 3 with **Show all**.
+
 ## 1.38.3
 - Health-data consent box now reads "I allow this app to store the health information I enter…".
 

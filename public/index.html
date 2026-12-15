@@ -342,6 +342,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div class="stat" id="spendStat"></div>
       <div class="hint" id="spendSub"></div>
       <div id="spendChart"></div>
+      <details class="hint" id="spendHow"><summary>How it's counted</summary><span id="spendHowTx"></span></details>
       <div class="list" id="spendSrc"></div>
     </div>
     <div class="card">
@@ -433,7 +434,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.38.3';
+var APP_VERSION='1.39.0';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
@@ -1933,6 +1934,7 @@ function testHint(v){var n=v&&v.id?lotMates(v).length:1;var t=v&&v.id?lotTest(v)
   if(!(v&&v.lot))return 'Fill in Lot / batch to split this across every vial from the same lot. Without a lot it counts for this vial only.';
   return 'Split evenly across the '+n+(n===1?' vial':' vials')+' in lot '+esc(v.lot)+(t>0?': '+money(t/n)+' each.':'.')+' Tracked separately from vial cost in More → Spending.'}
 function money(x){x=x||0;try{return x.toLocaleString(undefined,{style:'currency',currency:cur()})}catch(e){return curSym()+x.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}}
+var spendAll=false;
 function renderSpend(){
   var by=byVial();var labTest=0,labLots={},testUsed=0,sealed=0,sealedN=0,mixed=0,mixedN=0,leftDone=0,purchased=0,used=0,anyCost=false;var src={},mon={};
   S.vials.forEach(function(v){
@@ -1949,10 +1951,12 @@ function renderSpend(){
   });
   var onHand=sealed+mixed;
   $('#spendStat').innerHTML='<div><span class="lbl">On hand</span><b>'+money(onHand)+'</b></div><div><span class="lbl">Used so far</span><b>'+money(used)+'</b></div><div><span class="lbl">Total bought</span><b>'+money(purchased)+'</b></div>'+(labTest>0?'<div><span class="lbl">Lab testing</span><b>'+money(labTest)+'</b></div><div><span class="lbl">Vials + testing</span><b>'+money(purchased+labTest)+'</b></div>':'');
-  $('#spendSub').innerHTML=anyCost?'On hand = <b>'+money(sealed)+'</b> sealed ('+sealedN+(sealedN===1?' vial':' vials')+') + <b>'+money(mixed)+'</b> left in mixed ('+mixedN+')'+(leftDone>0.005?'. <b>'+money(leftDone)+'</b> was left in finished vials.':'.')+' Used is each dose priced by its share of the vial.'+(testUsed>0.005?' Includes <b>'+money(testUsed)+'</b> for vials used in testing, discarded or already used.':''):'Add a cost per vial when you add or edit a vial to start tracking spending.';
-  var nl=Object.keys(labLots).length;if(labTest>0)$('#spendSub').innerHTML+='<br>Lab testing: <b>'+money(labTest)+'</b> across '+nl+(nl===1?' lot':' lots')+', split evenly over the vials in each lot. Shown separately from vial cost above.';
   var wBought=0,wN=0;S.water.forEach(function(b){wBought+=b.cost||0;wN++});
-  if(wBought>0)$('#spendSub').innerHTML+='<br>Diluent bought: <b>'+money(wBought)+'</b> ('+wN+(wN===1?' bottle':' bottles')+'), not included above.';
+  if(wBought>0){anyCost=true;$('#spendStat').innerHTML+='<div><span class="lbl">Diluents</span><b>'+money(wBought)+'</b></div>'}
+  $('#spendSub').hidden=anyCost;$('#spendSub').innerHTML=anyCost?'':'Add a cost per vial when you add or edit a vial to start tracking spending.';
+  var nl=Object.keys(labLots).length;
+  $('#spendHow').hidden=!anyCost;
+  $('#spendHowTx').innerHTML='<br>On hand = '+money(sealed)+' sealed ('+sealedN+(sealedN===1?' vial':' vials')+') + '+money(mixed)+' left in mixed ('+mixedN+').'+(leftDone>0.005?' '+money(leftDone)+' was left in finished vials.':'')+' Used prices each dose by its share of the vial.'+(testUsed>0.005?' Includes '+money(testUsed)+' for vials used in testing, discarded or already used.':'')+(labTest>0?' Lab testing ('+nl+(nl===1?' lot':' lots')+') is split evenly over the vials in each lot and kept apart from vial cost.':'')+(wBought>0?' Diluents ('+wN+(wN===1?' bottle':' bottles')+') are not in the vial totals.':'');
   // monthly chart, last 12 months
   var keys=[];var d0=new Date();d0.setDate(1);for(var i=11;i>=0;i--){var d=new Date(d0.getFullYear(),d0.getMonth()-i,1);keys.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
   var max=Math.max.apply(null,keys.map(function(k){return mon[k]||0}));var el=$('#spendChart');
@@ -1969,7 +1973,8 @@ function renderSpend(){
     el.innerHTML=svg+'</svg>';
   }
   var names=Object.keys(src).sort(function(a,b){return (src[b].onHand+src[b].used)-(src[a].onHand+src[a].used)});
-  $('#spendSrc').innerHTML=anyCost&&names.length>0?'<div class="lbl" style="padding-bottom:4px">By source</div>'+names.map(function(n){var o=src[n];return '<div class="item" style="cursor:default"><span class="l"><b>'+esc(n)+'</b><span class="muted small">'+o.n+(o.n===1?' vial':' vials')+'</span></span><span class="r">'+money(o.onHand)+' on hand<br><span class="muted">'+money(o.used)+' used</span></span></div>'}).join(''):'';
+  $('#spendSrc').innerHTML=anyCost&&names.length>0?'<div class="lbl" style="padding-bottom:4px">By source</div>'+names.map(function(n,i){var o=src[n];return '<div class="item" style="cursor:default"><span class="l"><b>'+esc(n)+'</b><span class="muted small">'+o.n+(o.n===1?' vial':' vials')+'</span></span><span class="r">'+money(o.onHand)+' on hand<br><span class="muted">'+money(o.used)+' used</span></span></div>'+(i===2&&names.length>3&&!spendAll?'<!--cut-->':'')}).join('').split('<!--cut-->')[0]+(names.length>3?'<button class="btn sm ghost" id="spendMore" style="margin-top:6px">'+(spendAll?'Show top 3':'Show all '+names.length+' sources')+'</button>':''):'';
+  var sm=$('#spendMore');if(sm)sm.onclick=function(){spendAll=!spendAll;renderSpend()};
 }
 function openCalc(){
   var cs={u:'mg',du:'mcg'};
@@ -2053,7 +2058,9 @@ function importData(text,replace){
   S.doses.sort(function(a,b){return a.ts<b.ts?1:-1});S.doses.forEach(function(d){months[monthOf(d.ts)]=1});
   persist({vials:true,checkins:true,months:Object.keys(months)});renderAll();msg('Imported '+o.vials.length+' vials and '+o.doses.length+' doses.');
 }
-function loadDemo(){pinUnits();
+function hasDemo(){return [S.vials,S.doses,S.schedules,S.water,S.checkins].some(function(a){return (a||[]).some(function(x){return x.example})})}
+function renderDemoBtns(){var on=hasDemo();$('#dDemo').hidden=on;$('#dClearDemo').hidden=!on}
+function loadDemo(){if(hasDemo()){toast('Example data is already loaded');renderDemoBtns();return}pinUnits();
   var now=new Date();var iso=function(daysAgo,h,m){var d=new Date();d.setDate(d.getDate()-daysAgo);d.setHours(h,m,0,0);return d.toISOString()};
   var a={id:uid(),name:'Sample peptide A',mg:5,bac:2,mixed:dayKey(Date.now()-9*864e5),days:28,lot:'EX-0001',source:'Example',cost:60,storage:'Fridge',notes:'Example data',example:true,created:Date.now()};
   var b={id:uid(),name:'Sample peptide B',mg:10,bac:2.5,mixed:dayKey(Date.now()-24*864e5),days:28,lot:'EX-0002',source:'Example',cost:95,storage:'Fridge',notes:'Example data',example:true,created:Date.now()};
@@ -2427,7 +2434,7 @@ function openCheckin(id){
 /* ---------- shell ---------- */
 function renderAll(){
   if(!S.settings.syringeSet||isPenCap(S.settings.syringe))S.settings.syringe=100;
-  renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();
+  renderLogSelect();updateDraw();updateSiteHint();renderToday();renderAttn();renderDue();renderVials();renderPlan();renderProgress();renderHistory();renderSpend();renderAcct();renderDemoBtns();
   var sy=synCap();$$('#synSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.sy===sy))});
   $$('#penSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.pc===penCap()))});
   $('#spendOn').checked=!S.settings.hideSpend;$('#spendCard').hidden=!!S.settings.hideSpend;
