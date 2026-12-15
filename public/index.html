@@ -833,7 +833,7 @@ async function initCloud(){
 
 /* ---------- account sheets ---------- */
 var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and what you enter here (vials, doses and injection sites, schedules, check-ins and notes) in a Supabase database, encrypted in transit and at rest. Each account can only see its own data. I do not browse individual accounts. I look at account data only to help with a support request, handle a security problem, keep the service running, or comply with the law. Nothing is sold or shared for advertising. You can delete your account at any time, and you do not need one to use the app.</p>'+legalRow();
-function legalLinks(){return LEGAL.map(function(l){return '<a href="'+l[0]+'" target="_blank" rel="noopener">'+l[1]+'</a>'}).join(' · ')}
+function legalLinks(){return LEGAL.map(function(l){return '<a href="'+l[0]+'" target="_blank" rel="noopener" style="white-space:nowrap">'+l[1]+'</a>'}).join(' · ')}
 function legalRow(){return '<p class="hint legal-note"><b>Legal:</b> '+legalLinks()+'</p>'}
 function renderAcct(){
   var n=$('#acctNote'),b=$('#acctBtn');if(!n)return;
