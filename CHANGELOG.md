@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.36.2
+- First-visit screen: calculations use only what you enter and cannot verify vial contents, authenticity or concentration; consent line says where data is stored (this device only, or also the cloud database with an account).
+- Privacy policy: new Security incidents section; Web Analytics (page counter, no app data) separated from operational/security logs.
+
 ## 1.36.1
 - SECURITY.md: progress updates (no fixed deadline), responsible-disclosure section, accidental personal-data exposure rules, and integration/configuration issues with Supabase/Cloudflare are in scope. No app changes.
 

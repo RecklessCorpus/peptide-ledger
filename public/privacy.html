@@ -55,7 +55,7 @@ header .btn{margin-left:auto;padding:8px 14px}
 <table>
 <tr><th>Service</th><th>What it does</th></tr>
 <tr><td>Supabase</td><td>Accounts and the database, hosted in the United States (AWS us-west-2, Oregon). Data is encrypted in transit (TLS) and at rest (AES-256). Each account can only read its own data.</td></tr>
-<tr><td>Cloudflare</td><td>Hosts the app, stores daily backups privately, runs the optional human check (Turnstile) and counts visits with Cloudflare Web Analytics, which uses no cookies and does not identify you.</td></tr>
+<tr><td>Cloudflare</td><td>Hosts the app, stores daily backups privately, runs the optional human check (Turnstile) and counts visits with Cloudflare Web Analytics. Web Analytics is a page-view counter: it uses no cookies, does not identify you and receives nothing you enter in the app. Separately, Cloudflare and Supabase keep short-lived operational and security logs of requests (IP address, time, page or API path) to run the service and stop abuse; see Backups and deletion.</td></tr>
 <tr><td>IONOS</td><td>Sends account emails such as confirmation and password reset links.</td></tr>
 </table>
 
@@ -76,6 +76,9 @@ header .btn{margin-left:auto;padding:8px 14px}
 <li>Some records outside the database can last a little longer: sign-in and security logs kept by Supabase and Cloudflare (which include IP addresses and times), and email delivery records kept by IONOS for account emails. These follow each provider's own retention, usually days to a few weeks, and are not used for anything but running and securing the service.</li>
 <li>Data saved only in your browser is removed when you clear the site's data or use Erase all data.</li>
 </ul>
+
+<h2>Security incidents</h2>
+<p>No system is perfectly secure. If I learn that someone without permission has accessed personal information in the app, I will investigate, take steps to contain it, and notify affected users and authorities as required by applicable law. To report a security problem, see <a href="https://github.com/RecklessCorpus/peptide-ledger/security/policy">the security policy</a> or email kris@recklesscorpus.com with "Security" in the subject.</p>
 
 <h2>Cookies and tracking</h2>
 <p>The app uses your browser's local storage to keep your data and your sign-in. It does not use advertising or tracking cookies.</p>
