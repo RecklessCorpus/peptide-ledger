@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.38.0
+- New "Delete your data" page (`data-deletion.html`): in-app account deletion steps, erasing a device, the email route, and what is deleted when. The Delete Data button now opens it; the health data policy links to it.
+
 ## 1.37.1
 - Privacy · Terms · Health Data · Delete Data buttons now show only in More → About (and the sheets and policy pages), not at the bottom of every screen.
 

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Delete your data · Peptide Ledger</title>
+<meta name="theme-color" content="#2B5FE0">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#ECF0ED;--surface:#FAFBFA;--ink:#14201A;--muted:#58665F;--line:#D0D9D3;--accent:#2F5BEA}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1411;--surface:#151E19;--ink:#E6EEE9;--muted:#8FA098;--line:#27352D;--accent:#8AA3FF}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:20px max(16px,env(safe-area-inset-left)) 48px}
+main{max-width:680px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 22px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+header img{width:44px;height:44px;border-radius:10px}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:26px 0 6px}
+p,li{margin:0 0 10px}
+ul{padding-left:20px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:14px}
+a{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+th,td{text-align:left;border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 15px system-ui,-apple-system,sans-serif;text-decoration:none;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{color:#0D1411}}
+header .btn{margin-left:auto;padding:8px 14px}
+.backrow{margin-top:22px;text-align:center}
+.legal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
+.legal a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.legal a[aria-current="page"]{color:#0D1411}}
+@media (max-width:480px){.legal a{flex:1 1 40%}}
+details.otp{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:15px}
+details.otp summary{cursor:pointer;font-weight:600;min-height:28px}
+details.otp ul{margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon-192.png" alt=""><div><h1>Delete your data</h1><div class="muted">Peptide Ledger · Effective December 15, 2026</div></div><a class="btn pl-close" href="./">Close</a></header>
+<nav class="legal" aria-label="Privacy and legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="health-data.html">Health Data</a><a href="data-deletion.html" aria-current="page">Delete Data</a></nav>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#account">Delete your account in the app</a></li><li><a href="#device">Erase data on a device</a></li><li><a href="#email">Ask by email</a></li><li><a href="#what">What is deleted, and when</a></li><li><a href="#not">What I can&rsquo;t delete for you</a></li><li><a href="#more">More information</a></li></ul></details>
+<p>You can delete your Peptide Ledger data at any time, for free. You don&rsquo;t need to give a reason. This page explains how, and what is removed.</p>
+
+<h2 id="account">Delete your account in the app</h2>
+<ol>
+<li>Open Peptide Ledger and sign in.</li>
+<li>Go to <b>More &gt; Account and sync</b>.</li>
+<li>Tap <b>Delete account&hellip;</b>, type <b>DELETE</b>, and tap <b>Delete my account</b>.</li>
+</ol>
+<p>This deletes your account, your email and password, your sync consent records and everything synced to the account. The copy on the device you are using stays, so you can make a backup first (<b>More &gt; Backup</b>) or erase it next.</p>
+
+<h2 id="device">Erase data on a device</h2>
+<p>Without an account, your data is saved only in your browser. To remove it, go to <b>More &gt; Erase all data</b> on each device, or clear the site&rsquo;s data in your browser settings. Removing the installed app from your home screen may not erase it on its own.</p>
+
+<h2 id="email">Ask by email</h2>
+<p>If you can&rsquo;t sign in or would rather I do it, email <a href="mailto:kris@recklesscorpus.com?subject=Delete%20my%20data">kris@recklesscorpus.com</a> with the subject &ldquo;Delete my data&rdquo;, from the email address on your account. I may ask you to confirm from that address. I will delete the account and tell you when it&rsquo;s done, within one month.</p>
+
+<h2 id="what">What is deleted, and when</h2>
+<table>
+<tr><th>Data</th><th>When it is removed</th></tr>
+<tr><td>Account, email, password, consent records and synced data (vials, doses, schedules, check-ins, notes, settings)</td><td>From the live database right away</td></tr>
+<tr><td>Copies in the daily backups</td><td>As those backups expire, within 4 weeks</td></tr>
+<tr><td>Sign-in, security and email delivery logs kept by Supabase, Cloudflare and IONOS</td><td>Under each provider&rsquo;s retention, usually days to a few weeks</td></tr>
+<tr><td>Data saved in your browser</td><td>When you use Erase all data or clear the site&rsquo;s data</td></tr>
+</table>
+
+<h2 id="not">What I can&rsquo;t delete for you</h2>
+<ul>
+<li>Backup files you downloaded to your own device.</li>
+<li>Reminders you added to your own calendar. Delete those in your calendar app.</li>
+</ul>
+
+<h2 id="more">More information</h2>
+<p>See the <a href="privacy.html">Privacy Policy</a> and the <a href="health-data.html">Consumer Health Data Privacy Policy</a>. Questions: <a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a>.</p>
+
+<div class="backrow"><a class="btn pl-close" href="./">← Back to Peptide Ledger</a></div>
+<script>document.querySelectorAll('.pl-close').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(history.length>1&&document.referrer.indexOf(location.origin)===0){history.back();return}try{window.close()}catch(x){}setTimeout(function(){location.href='./'},150)})});</script>
+</main>
+</body>
+</html>
