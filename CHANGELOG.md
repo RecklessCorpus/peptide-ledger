@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.36.3
+- iPhone Add to calendar: opens the file as an on-device data: link so iOS shows the Add to Calendar preview (the share sheet had no Calendar option). If it doesn't open, a "Save the file instead" button uses the share sheet. Still nothing sent to a server.
+
 ## 1.36.2
 - First-visit screen: calculations use only what you enter and cannot verify vial contents, authenticity or concentration; consent line says where data is stored (this device only, or also the cloud database with an account).
 - Privacy policy: new Security incidents section; Web Analytics (page counter, no app data) separated from operational/security logs.
