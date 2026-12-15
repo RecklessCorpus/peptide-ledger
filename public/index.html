@@ -435,7 +435,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.39.4';
+var APP_VERSION='1.39.5';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only. Check every result.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
@@ -2223,18 +2223,20 @@ function openCalExport(){
    '<p class="hint" id="ceHint"></p>'+
    '<div class="warnline err" id="ceErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="ceGo">Add to my calendar</button>'+
+   '<button type="button" class="btn ghost block" id="ceAlt" hidden>Didn&rsquo;t open? Try the other way</button>'+
    '<p class="hint"><b>iPhone:</b> tap Add All when the calendar preview opens. <b>Android:</b> open the downloaded file with your calendar app. <b>Google Calendar on a computer:</b> Settings → Import. If you change a schedule later, remove the old events and add it again.</p>'+
    '<button class="btn ghost block" id="ceClose">Close</button>',function(root){
     var paint=function(){
       $('#ceList').innerHTML=act.map(function(x){return '<label class="item" style="cursor:pointer"><span class="l"><b>'+esc(x.name)+'</b><span class="muted small">'+fa(x.mcg,x.u==='iu')+' · '+esc(daysLabel(x.days))+' · '+t12(x.time)+(x.end?' · until '+esc(endLabel(x)):'')+'</span></span><span class="r"><input type="checkbox" data-ce="'+esc(x.id)+'"'+(st.sel.indexOf(x.id)>=0?' checked':'')+' aria-label="Include '+esc(x.name)+'"></span></label>'}).join('');
       $('#ceBefore').innerHTML=[[0,'At dose time'],[10,'10 min early'],[30,'30 min early']].map(function(r){return '<button type="button" data-cb="'+r[0]+'" aria-pressed="'+(st.before===r[0])+'">'+r[1]+'</button>'}).join('');
       var iosH=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-      $('#ceHint').textContent=(st.named?'Reminders will read like: '+(act[0].name)+' · '+fa(act[0].mcg,act[0].u==='iu')+'. Anyone who sees your lock screen can read them.':'Reminders will just say "Scheduled dose".')+(iosH?(st.named?' On iPhone, the file (including names and doses, but never your schedule notes) briefly passes through the app\u2019s server in a web link so iOS can open Calendar. It isn\u2019t stored, but it may appear in your browser history and short-lived server logs. Untick the box to keep names and doses out of it. By tapping Add to my calendar, you choose to send this file through the server as described.':' On iPhone, the file (reminder times only) briefly passes through the app\u2019s server in a web link so iOS can open Calendar; it isn\u2019t stored. By tapping Add to my calendar, you choose to send this file through the server as described.'):'');
+      $('#ceHint').textContent=(st.named?'Reminders will read like: '+(act[0].name)+' · '+fa(act[0].mcg,act[0].u==='iu')+'. Anyone who sees your lock screen can read them.':'Reminders will just say "Scheduled dose".')+(iosH?(st.named?' On iPhone, the file (including names and doses, but never your schedule notes) briefly passes through the app\u2019s server so iOS can open Calendar. It is sent inside the request, not the web address, and isn\u2019t stored. If you use \u201cTry the other way\u201d, it goes in a web link that may appear in your browser history and short-lived server logs. Untick the box to keep names and doses out of it. By tapping Add to my calendar, you choose to send this file through the server as described.':' On iPhone, the file (reminder times only) briefly passes through the app\u2019s server so iOS can open Calendar; it isn\u2019t stored. By tapping Add to my calendar, you choose to send this file through the server as described.'):'');
     };
     paint();
     root.addEventListener('change',function(e){var t=e.target;if(t.dataset.ce){var i=st.sel.indexOf(t.dataset.ce);if(t.checked&&i<0)st.sel.push(t.dataset.ce);if(!t.checked&&i>=0)st.sel.splice(i,1)}else if(t.id==='ceNamed'){st.named=t.checked;paint()}});
     root.addEventListener('click',function(e){var b=e.target.closest('button[data-cb]');if(b){st.before=+b.dataset.cb;paint()}});
     $('#ceClose').onclick=closeSheet;
+    var alt=$('#ceAlt');if(alt)alt.onclick=function(){st.viaLink=true;$('#ceGo').click();st.viaLink=false};
     $('#ceGo').onclick=function(){
       var list=act.filter(function(x){return st.sel.indexOf(x.id)>=0});
       if(!list.length){var er=$('#ceErr');er.textContent='Pick at least one schedule.';er.hidden=false;return}
@@ -2247,7 +2249,10 @@ function openCalExport(){
         // iPhone/iPad only opens Add to Calendar for a real https .ics response, so the file is passed to our Worker in the link
         // (/ics?d=…), which sends it straight back and stores nothing. Disclosed in the sheet and the privacy policy.
         var b64=btoa(unescape(encodeURIComponent(ics))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-        if(ios&&b64.length<=16000){location.href=location.origin+'/ics?d='+b64}
+        if(ios&&b64.length<=16000){
+          if(st.viaLink){location.href=location.origin+'/ics?d='+b64}
+          else{var f=document.createElement('form');f.method='POST';f.action='/ics';f.style.display='none';var inp=document.createElement('input');inp.type='hidden';inp.name='d';inp.value=b64;f.appendChild(inp);document.body.appendChild(f);f.submit();setTimeout(function(){f.remove()},2000);var fb=$('#ceAlt');if(fb)fb.hidden=false}
+        }
         else if(ios&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){})}
         else{var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500)}
         toast(list.length===1?'Reminder file ready':list.length+' reminders ready');

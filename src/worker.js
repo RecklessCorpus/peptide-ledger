@@ -1,9 +1,10 @@
 // Peptide Ledger site worker.
 // Serves the static app from ./public, plus one tiny endpoint:
-//   GET /ics?d=<base64url of an .ics file>  ->  returns it as text/calendar
+//   POST /ics (form field d = base64url of an .ics file, same-origin only) -> returns it as text/calendar
+//   GET  /ics?d=...  -> same, kept as the iPhone fallback ("Try the other way")
 // iPhone browsers only open "Add to Calendar" for a real https .ics response,
 // so the app builds the file in the browser and hands it over here.
-// Nothing is stored: the file is decoded from the link and sent straight back.
+// POST keeps the file out of the URL (history, request logs). Nothing is stored.
 const MAX = 16000;
 
 // Preview builds install as "Ledger (Preview)" so they can't be mixed up with the real app.
@@ -25,7 +26,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/ics") {
-      const d = url.searchParams.get("d") || "";
+      let d = "";
+      if (request.method === "POST") {
+        // Only our own pages may post here, so nobody can make a calendar link on our domain.
+        if (request.headers.get("origin") !== url.origin) {
+          return new Response("Forbidden", { status: 403, headers: { "content-type": "text/plain" } });
+        }
+        try { d = String((await request.formData()).get("d") || ""); } catch (e) { d = ""; }
+      } else if (request.method === "GET") {
+        d = url.searchParams.get("d") || "";
+      } else {
+        return new Response("Method not allowed", { status: 405, headers: { allow: "GET, POST" } });
+      }
       let ics = "";
       try {
         if (d.length > MAX) throw new Error("too long");

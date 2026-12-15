@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.39.5
+- iPhone Add to calendar now sends the file to `/ics` in a POST body (not the URL), so names/doses stay out of browser history and request logs. The Worker only accepts POSTs from the app's own origin (stops others making calendar links on our domain). A "Didn't open? Try the other way" button falls back to the old link. Privacy, Terms §6 and guide updated.
+
 ## 1.39.4
 - Terms: "These Terms are an agreement between you and Kris Corpus, an individual" (to switch to the LLC once formed); §5 opens with "Check every result." Calculator/Log "Math only" note adds "Check every result."
 
