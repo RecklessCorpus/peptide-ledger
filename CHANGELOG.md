@@ -2,6 +2,11 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.36.0
+- Privacy: Add to calendar now builds the .ics file on the device only (download, or the iPhone share sheet). The old `/ics?d=…` link, which carried peptide names and doses in the URL, is retired (the worker returns 410 without reading it). Regression test added.
+- Calculator and Log results show a short "Math only" line; the Calculator shows a one-time "How this calculator works" note.
+- Privacy policy (effective Dec 14): database region (AWS us-west-2, Oregon), backups stored with Cloudflare and kept 4 weeks, short-lived provider logs and email records, and narrower, realistic developer-access wording. Terms §6/§8 aligned.
+
 ## 1.35.0
 - Agreement: the first-visit "Before you start" screen now confirms 18+ and consent to storing the health info you enter. Create account has a required checkbox (18+, Terms, Privacy, health-data consent); the accepted Terms version is saved in the account's sign-up metadata (no database change).
 
