@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.37.1
+- Privacy · Terms · Health Data · Delete Data buttons now show only in More → About (and the sheets and policy pages), not at the bottom of every screen.
+
 ## 1.37.0
 - Sync consent: after any sign-in, and before the first download or upload, the app checks for a sync consent record (new `consents` table, migrations `create_consents` and `grant_consents_authenticated`). If it is missing, a "Before your data syncs" sheet asks for two separate boxes (18+/Terms/Privacy, and health-data consent). "Not now" keeps sync paused without wiping or signing out, and offers a backup download and Delete account. If the check fails, nothing syncs.
 - Create account: the single agreement box is replaced by the same two boxes; that consent is recorded on the first sign-in.

@@ -55,9 +55,10 @@ test('consent already on record: syncs with no sheet', async ({ page }) => {
   await expect(page.locator('#back')).toBeHidden();
 });
 
-test('legal buttons are on the main screen in order', async ({ page }) => {
-  await openApp(page, {});
-  await expect(page.locator('footer.appfoot .legal a')).toHaveText(['Privacy', 'Terms', 'Health Data', 'Delete Data']);
-  const h = await page.locator('footer.appfoot .legal a').first().evaluate((e) => e.getBoundingClientRect().height);
+test('legal buttons are in More > About in order, not on other tabs', async ({ page }) => {
+  await openApp(page, { hash: 'more' });
+  await expect(page.locator('.legal')).toHaveCount(1);
+  await expect(page.locator('#aboutCard .legal a')).toHaveText(['Privacy', 'Terms', 'Health Data', 'Delete Data']);
+  const h = await page.locator('#aboutCard .legal a').first().evaluate((e) => e.getBoundingClientRect().height);
   expect(h).toBeGreaterThanOrEqual(44);
 });

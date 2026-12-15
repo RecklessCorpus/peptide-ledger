@@ -252,7 +252,6 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 .legal{display:flex;flex-wrap:wrap;gap:8px}
 .legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
 @media (max-width:480px){.legal a{flex:1 1 40%}}
-.appfoot{padding:8px 0 4px}
 .cbox{display:flex;gap:10px;align-items:flex-start}.cbox input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:1px 0 0}
 </style>
 </head>
@@ -418,7 +417,6 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <p class="hint">Built with the help of Claude by Anthropic. Free to use; a record-keeping tool, not medical advice.</p>
     </div>
   </section>
-  <footer class="appfoot" data-legal></footer>
 </div>
 
 <button class="fab" id="fab" hidden>+ Add vials</button>
@@ -438,7 +436,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.37.0';
+var APP_VERSION='1.37.1';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0">Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['health-data.html#delete','Delete Data']];
