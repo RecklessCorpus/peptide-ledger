@@ -27,31 +27,41 @@ th{color:var(--muted);font-weight:600}
 @media (prefers-color-scheme:dark){.btn{color:#0D1411}}
 header .btn{margin-left:auto;padding:8px 14px}
 .backrow{margin-top:22px;text-align:center}
+.legal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
+.legal a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.legal a[aria-current="page"]{color:#0D1411}}
+@media (max-width:480px){.legal a{flex:1 1 40%}}
+details.otp{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:15px}
+details.otp summary{cursor:pointer;font-weight:600;min-height:28px}
+details.otp ul{margin:8px 0 0}
 </style>
 </head>
 <body>
 <main>
-<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 14, 2026</div></div><a class="btn pl-close" href="./">Close</a></header>
+<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 14, 2026 · Last updated December 15, 2026</div></div><a class="btn pl-close" href="./">Close</a></header>
+<nav class="legal" aria-label="Privacy and legal"><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="health-data.html">Health Data</a><a href="health-data.html#delete">Delete Data</a></nav>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#the-short-version">The short version</a></li><li><a href="#what-is-stored">What is stored</a></li><li><a href="#who-handles-the-data">Who handles the data</a></li><li><a href="#access-by-the-developer">Access by the developer</a></li><li><a href="#backups-and-deletion">Backups and deletion</a></li><li><a href="#calendar-reminders">Calendar reminders</a></li><li><a href="#security-incidents">Security incidents</a></li><li><a href="#cookies-and-tracking">Cookies and tracking</a></li><li><a href="#who-the-app-is-for">Who the app is for</a></li><li><a href="#where-you-live">Where you live</a></li><li><a href="#changes">Changes</a></li><li><a href="#contact">Contact</a></li></ul></details>
 
-<p>Peptide Ledger is a free tracker for vials, doses, schedules and check-ins. It is built and run by Kris (RecklessCorpus). This page explains what data the app keeps, where it goes, and what control you have.</p>
+<p>Peptide Ledger is a free tracker for vials, doses, schedules and check-ins. It is built and run by Kris Corpus, an individual (RecklessCorpus). This page explains what data the app keeps, where it goes, and what control you have.</p>
 
-<h2>The short version</h2>
+<h2 id="the-short-version">The short version</h2>
 <ul>
-<li>You can use the app without an account. Then everything stays in your browser on your device.</li>
-<li>If you create an account, your email and the data you enter are stored so they can sync across your devices.</li>
+<li>You can use the app without an account. What you enter is then saved in your browser, with one exception: adding a reminder on iPhone or iPad sends the calendar file through the app&rsquo;s server. It holds reminder times, plus peptide names and doses only if you tick the box.</li>
+<li>If you create an account, your email and the data you enter are stored so they can sync across your devices. The app asks for your consent before any health information is uploaded. See the <a href="health-data.html">Consumer Health Data Privacy Policy</a>.</li>
 <li>Nothing is sold, shared for advertising, or used to track you across other sites.</li>
 <li>You can delete your account and its data at any time from the app.</li>
 </ul>
 
-<h2>What is stored</h2>
+<h2 id="what-is-stored">What is stored</h2>
 <table>
 <tr><th>Data</th><th>Without an account</th><th>With an account</th></tr>
-<tr><td>Vials, doses, schedules, BAC water, check-ins (weight, waist, mood, energy, side effects, notes), settings</td><td>Your browser only</td><td>Your browser and the app's database</td></tr>
+<tr><td>Vials (including lot, source, cost, storage and certificate (COA) link), doses (including injection site and meal timing), schedules, BAC water, check-ins (weight, waist, mood, energy, side effects, notes), settings</td><td>Your browser only</td><td>Your browser and the app's database</td></tr>
 <tr><td>Email address and password</td><td>Not collected</td><td>Stored by the sign-in service. Passwords are stored hashed, never in readable form.</td></tr>
 </table>
 <p>Treat what you enter as your own health records. Only enter what you are comfortable storing.</p>
 
-<h2>Who handles the data</h2>
+<h2 id="who-handles-the-data">Who handles the data</h2>
 <table>
 <tr><th>Service</th><th>What it does</th></tr>
 <tr><td>Supabase</td><td>Accounts and the database, hosted in the United States (AWS us-west-2, Oregon). Data is encrypted in transit (TLS) and at rest (AES-256). Each account can only read its own data.</td></tr>
@@ -59,7 +69,7 @@ header .btn{margin-left:auto;padding:8px 14px}
 <tr><td>IONOS</td><td>Sends account emails such as confirmation and password reset links.</td></tr>
 </table>
 
-<h2>Access by the developer</h2>
+<h2 id="access-by-the-developer">Access by the developer</h2>
 <p>As the operator, I have admin access to the database and the hosting accounts. I do not browse individual accounts. I look at identifiable account data only when it is needed to:</p>
 <ul>
 <li>help with a support request you make (I will ask for your OK first whenever practical),</li>
@@ -69,7 +79,7 @@ header .btn{margin-left:auto;padding:8px 14px}
 </ul>
 <p>I look only at what that purpose needs.</p>
 
-<h2>Backups and deletion</h2>
+<h2 id="backups-and-deletion">Backups and deletion</h2>
 <ul>
 <li>A private backup of the database is made once a day, stored privately with Cloudflare, and kept for 4 weeks, then deleted automatically. Backups contain account data.</li>
 <li>When you delete your account in the app (More → Account and sync → Delete account), your account and its data are removed from the live database right away. Copies inside existing backups disappear as those backups expire, within 4 weeks.</li>
@@ -77,22 +87,25 @@ header .btn{margin-left:auto;padding:8px 14px}
 <li>Data saved only in your browser is removed when you clear the site's data or use Erase all data.</li>
 </ul>
 
-<h2>Calendar reminders</h2>
-<p>On Android and computers, the calendar file is made and saved on your device only. On iPhone and iPad, iOS only opens Add to Calendar for a file that comes from a web server, so the file is passed to the app&rsquo;s server inside a web link, sent straight back and not stored. If you leave &ldquo;Show peptide name and dose&rdquo; ticked, that link contains those names and doses, and it may appear in your browser history and in short-lived Cloudflare request logs. Untick it to keep them out.</p>
+<h2 id="calendar-reminders">Calendar reminders</h2>
+<p>On Android and computers, the calendar file is made and saved on your device only. On iPhone and iPad, iOS only opens Add to Calendar for a file that comes from a web server, so the file is passed to the app&rsquo;s server inside a web link, sent straight back and not stored. The link holds reminder times. Names and doses are left out unless you tick &ldquo;Include names and doses&rdquo;; schedule notes are never included. If you tick it, the link contains those names and doses, and it may appear in your browser history and in short-lived Cloudflare request logs. </p>
 
-<h2>Security incidents</h2>
+<h2 id="security-incidents">Security incidents</h2>
 <p>No system is perfectly secure. If I learn that someone without permission has accessed personal information in the app, I will investigate, take steps to contain it, and notify affected users and authorities as required by applicable law. To report a security problem, see <a href="https://github.com/RecklessCorpus/peptide-ledger/security/policy">the security policy</a> or email kris@recklesscorpus.com with "Security" in the subject.</p>
 
-<h2>Cookies and tracking</h2>
+<h2 id="cookies-and-tracking">Cookies and tracking</h2>
 <p>The app uses your browser's local storage to keep your data and your sign-in. It does not use advertising or tracking cookies.</p>
 
-<h2>Who the app is for</h2>
+<h2 id="who-the-app-is-for">Who the app is for</h2>
 <p>Peptide Ledger is meant for adults 18 and older. It is a record-keeping tool only, not medical advice. See the disclaimer in the app.</p>
 
-<h2>Changes</h2>
+<h2 id="where-you-live">Where you live</h2>
+<p>Peptide Ledger is run from the United States and is intended for people in the United States. You can use it from anywhere, and I give everyone the same rights wherever you live. Your information is stored and processed in the United States, and transfers rely on my providers&rsquo; standard contractual clauses. I handle your data to give you the account and sync you asked for, to keep the service safe, and to meet legal duties. I collect health information only with your consent. You can ask to access, correct, delete or export your data, or withdraw consent, at <a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a>. I answer within one month. Please tell me first if you think I&rsquo;ve handled your data wrongly. You can also contact your local privacy regulator (for example ico.org.uk in the UK or privacy.org.nz in New Zealand). Local law may give you extra rights.</p>
+
+<h2 id="changes">Changes</h2>
 <p>If this policy changes, the effective date above will change and the app's changelog will note it.</p>
 
-<h2>Contact</h2>
+<h2 id="contact">Contact</h2>
 <p>Questions or a written data request: <a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a>. Bug reports: <a href="https://github.com/RecklessCorpus/peptide-ledger/issues">GitHub Issues</a>.</p>
 
 <div class="backrow"><a class="btn pl-close" href="./">← Back to Peptide Ledger</a></div>

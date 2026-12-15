@@ -2,6 +2,18 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.37.0
+- Sync consent: after any sign-in, and before the first download or upload, the app checks for a sync consent record (new `consents` table, migrations `create_consents` and `grant_consents_authenticated`). If it is missing, a "Before your data syncs" sheet asks for two separate boxes (18+/Terms/Privacy, and health-data consent). "Not now" keeps sync paused without wiping or signing out, and offers a backup download and Delete account. If the check fails, nothing syncs.
+- Create account: the single agreement box is replaced by the same two boxes; that consent is recorded on the first sign-in.
+- First-visit sheet no longer bundles health-data consent; it says consent is asked before anything is uploaded.
+- New Consumer Health Data Privacy Policy page (`health-data.html`) with a "Delete your data" section.
+- Privacy · Terms · Health Data · Delete Data buttons on the main screen, the first-visit, sign-in and consent sheets, More → About, and at the top of each policy page (with an "On this page" list).
+- In-app privacy text and About card now match the privacy policy on when account data is looked at.
+- Privacy policy: operator named, more stored fields listed (lot, source, cost, COA link, injection sites, meal timing), calendar bullet corrected, new "Where you live" section.
+- Terms: §6 calendar wording, §9 "does not sell", §18 US-operated line.
+- Calendar: "Include names and doses" is off by default (iPhone label says it is sent through the app's server); schedule notes are never put in the iPhone `/ics` link. Worker observability logs turned off.
+- Calculator "Math only" line ends with "Check it yourself."
+
 ## 1.36.5
 - iPhone calendar sheet: adds "By tapping Add to my calendar, you choose to send this file through the server as described."
 
