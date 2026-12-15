@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.39.6
+- iPhone Add to calendar: Brave, Chrome, Firefox, Edge and other non-Safari iOS browsers use the link method (they re-download the POST response as an empty GET, showing "Invalid calendar file"). Safari and the home-screen app keep the POST. The Worker's error now tells you to tap "Try the other way".
+
 ## 1.39.5
 - iPhone Add to calendar now sends the file to `/ics` in a POST body (not the URL), so names/doses stay out of browser history and request logs. The Worker only accepts POSTs from the app's own origin (stops others making calendar links on our domain). A "Didn't open? Try the other way" button falls back to the old link. Privacy, Terms §6 and guide updated.
 

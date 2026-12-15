@@ -46,7 +46,7 @@ export default {
         return new Response("Invalid calendar link", { status: 400, headers: { "content-type": "text/plain" } });
       }
       if (!ics.startsWith("BEGIN:VCALENDAR") || !ics.includes("END:VCALENDAR")) {
-        return new Response("Invalid calendar file", { status: 400, headers: { "content-type": "text/plain" } });
+        return new Response("This calendar file did not come through. Go back to Peptide Ledger and tap \"Didn't open? Try the other way\".", { status: 400, headers: { "content-type": "text/plain; charset=utf-8" } });
       }
       return new Response(ics, {
         headers: {

@@ -28,8 +28,8 @@ test('Computer: builds the .ics on the device and makes no request carrying sche
   expect(page.url()).not.toContain('/ics');
 });
 
-async function iosIcs(browser, tick, viaLink = false) {
-  const ctx = await browser.newContext({ userAgent: IOS_UA });
+async function iosIcs(browser, tick, viaLink = false, ua = IOS_UA) {
+  const ctx = await browser.newContext({ userAgent: ua });
   const page = await ctx.newPage();
   await openApp(page, { schedules: [sched], hash: 'plan', prefs: { pt: 'sched' } });
   let req = null;
@@ -83,4 +83,9 @@ test('Worker accepts POST /ics only from the app\'s own origin', () => {
   const w = readFileSync(new URL('../../src/worker.js', import.meta.url), 'utf8');
   expect(w).toMatch(/request\.headers\.get\("origin"\) !== url\.origin/);
   expect(w).toMatch(/status: 403/);
+});
+
+test('Chrome/Brave-type iPhone browsers use the GET link (they drop POST bodies)', async ({ browser }) => {
+  const { method } = await iosIcs(browser, false, false, IOS_UA.replace('Version/18.0', 'CriOS/131.0'));
+  expect(method).toBe('GET');
 });

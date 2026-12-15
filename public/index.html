@@ -435,7 +435,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.39.5';
+var APP_VERSION='1.39.6';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only. Check every result.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
@@ -2250,7 +2250,9 @@ function openCalExport(){
         // (/ics?d=…), which sends it straight back and stores nothing. Disclosed in the sheet and the privacy policy.
         var b64=btoa(unescape(encodeURIComponent(ics))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
         if(ios&&b64.length<=16000){
-          if(st.viaLink){location.href=location.origin+'/ics?d='+b64}
+          // Non-Safari iPhone browsers (Brave, Chrome, Firefox, Edge) re-download the response with a plain GET, which drops the POST body: use the link there.
+          var otherBrowser=!!navigator.brave||/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\//.test(navigator.userAgent);
+          if(st.viaLink||otherBrowser){location.href=location.origin+'/ics?d='+b64}
           else{var f=document.createElement('form');f.method='POST';f.action='/ics';f.style.display='none';var inp=document.createElement('input');inp.type='hidden';inp.name='d';inp.value=b64;f.appendChild(inp);document.body.appendChild(f);f.submit();setTimeout(function(){f.remove()},2000);var fb=$('#ceAlt');if(fb)fb.hidden=false}
         }
         else if(ios&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){})}
