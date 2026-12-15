@@ -433,7 +433,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.36.4';
+var APP_VERSION='1.36.5';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0">Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you.</p>';
 var TERMS_VERSION='2026-12-14';
 // Beta tag: set to false at public launch to remove it everywhere.
@@ -2151,7 +2151,7 @@ function openCalExport(){
       $('#ceList').innerHTML=act.map(function(x){return '<label class="item" style="cursor:pointer"><span class="l"><b>'+esc(x.name)+'</b><span class="muted small">'+fa(x.mcg,x.u==='iu')+' · '+esc(daysLabel(x.days))+' · '+t12(x.time)+(x.end?' · until '+esc(endLabel(x)):'')+'</span></span><span class="r"><input type="checkbox" data-ce="'+esc(x.id)+'"'+(st.sel.indexOf(x.id)>=0?' checked':'')+' aria-label="Include '+esc(x.name)+'"></span></label>'}).join('');
       $('#ceBefore').innerHTML=[[0,'At dose time'],[10,'10 min early'],[30,'30 min early']].map(function(r){return '<button type="button" data-cb="'+r[0]+'" aria-pressed="'+(st.before===r[0])+'">'+r[1]+'</button>'}).join('');
       var iosH=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-      $('#ceHint').textContent=(st.named?'Reminders will read like: '+(act[0].name)+' · '+fa(act[0].mcg,act[0].u==='iu')+'. Anyone who sees your lock screen can read them.':'Reminders will just say "Scheduled dose".')+(iosH?(st.named?' On iPhone, the file (including names and doses) briefly passes through the app\u2019s server in a web link so iOS can open Calendar. It isn\u2019t stored, but it may appear in your browser history and short-lived server logs. Untick the box to keep names and doses out of it.':' On iPhone, the file briefly passes through the app\u2019s server in a web link so iOS can open Calendar; it isn\u2019t stored.'):'');
+      $('#ceHint').textContent=(st.named?'Reminders will read like: '+(act[0].name)+' · '+fa(act[0].mcg,act[0].u==='iu')+'. Anyone who sees your lock screen can read them.':'Reminders will just say "Scheduled dose".')+(iosH?(st.named?' On iPhone, the file (including names and doses) briefly passes through the app\u2019s server in a web link so iOS can open Calendar. It isn\u2019t stored, but it may appear in your browser history and short-lived server logs. Untick the box to keep names and doses out of it. By tapping Add to my calendar, you choose to send this file through the server as described.':' On iPhone, the file briefly passes through the app\u2019s server in a web link so iOS can open Calendar; it isn\u2019t stored. By tapping Add to my calendar, you choose to send this file through the server as described.'):'');
     };
     paint();
     root.addEventListener('change',function(e){var t=e.target;if(t.dataset.ce){var i=st.sel.indexOf(t.dataset.ce);if(t.checked&&i<0)st.sel.push(t.dataset.ce);if(!t.checked&&i>=0)st.sel.splice(i,1)}else if(t.id==='ceNamed'){st.named=t.checked;paint()}});

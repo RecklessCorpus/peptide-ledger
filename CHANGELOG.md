@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.36.5
+- iPhone calendar sheet: adds "By tapping Add to my calendar, you choose to send this file through the server as described."
+
 ## 1.36.4
 - iPhone Add to calendar restored to the `/ics?d=…` link (on-device data: links and Files don't open Calendar on iOS, tested by Kris). Android/computers stay on-device. The sheet, guide, privacy policy and Terms §6 now disclose that on iPhone the file (with names/doses if the box is ticked) passes through the server in a link, isn't stored, and may appear in browser history and short-lived logs.
 
