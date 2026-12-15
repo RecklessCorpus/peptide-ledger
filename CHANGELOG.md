@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.38.3
+- Health-data consent box now reads "I allow this app to store the health information I enter…".
+
 ## 1.38.2
 - In the app, the legal buttons are replaced by a "Legal:" line of links (Privacy · Terms · Health Data · Data Deletion) in More → About and the sign-in, consent and first-visit sheets. The policy pages keep their buttons. "Delete Data" is renamed "Data Deletion".
 

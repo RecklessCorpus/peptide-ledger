@@ -433,7 +433,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.38.2';
+var APP_VERSION='1.38.3';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
@@ -742,7 +742,7 @@ async function ensureConsent(){
 function whenNoSheet(fn){if(!curUid)return;if($('#back').hidden)fn();else setTimeout(function(){whenNoSheet(fn)},600)}
 function consentBoxes(){
   return '<label class="small cbox"><input type="checkbox" class="cnBox" id="cnTerms"> <span>I am 18 or older and agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy Policy</a>.</span></label>'+
-   '<label class="small cbox"><input type="checkbox" class="cnBox" id="cnHealth"> <span>I consent to Kris Corpus storing the health information I enter (vials, doses, injection sites, schedules, check-ins and notes) in the United States to sync it across my devices. I can withdraw by deleting my account. <a href="health-data.html" target="_blank" rel="noopener" style="color:var(--accent)">Health Data Policy</a></span></label>';
+   '<label class="small cbox"><input type="checkbox" class="cnBox" id="cnHealth"> <span>I allow this app to store the health information I enter (vials, doses, injection sites, schedules, check-ins and notes) in the United States to sync it across my devices. I can withdraw by deleting my account. <a href="health-data.html" target="_blank" rel="noopener" style="color:var(--accent)">Health Data Policy</a></span></label>';
 }
 function openConsent(){
   if(!curUid||consentOk)return;
