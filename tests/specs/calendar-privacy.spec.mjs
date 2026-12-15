@@ -21,13 +21,11 @@ test('Add to calendar builds the .ics on the device and makes no request carryin
   expect(page.url()).not.toContain('/ics');
 });
 
-test('The retired /ics endpoint is not served by the app code', async () => {
+test('Only iPhone/iPad uses the /ics link, and the sheet discloses it', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../../public/index.html', import.meta.url), 'utf8');
-  expect(src).not.toMatch(/\/ics\?d=/);
-  const w = fs.readFileSync(new URL('../../src/worker.js', import.meta.url), 'utf8');
-  expect(w).toMatch(/status: 410/);
-  expect(w).not.toMatch(/searchParams\.get\("d"\)/);
+  expect(src).toMatch(/if\(ios&&b64\.length<=16000\)\{location\.href=location\.origin\+'\/ics\?d='/);
+  expect(src).toMatch(/briefly passes through the app.{1,8}s server in a web link/);
 });
 
 import { readFileSync } from 'node:fs';

@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.36.4
+- iPhone Add to calendar restored to the `/ics?d=…` link (on-device data: links and Files don't open Calendar on iOS, tested by Kris). Android/computers stay on-device. The sheet, guide, privacy policy and Terms §6 now disclose that on iPhone the file (with names/doses if the box is ticked) passes through the server in a link, isn't stored, and may appear in browser history and short-lived logs.
+
 ## 1.36.3
 - iPhone Add to calendar: opens the file as an on-device data: link so iOS shows the Add to Calendar preview (the share sheet had no Calendar option). If it doesn't open, a "Save the file instead" button uses the share sheet. Still nothing sent to a server.
 
