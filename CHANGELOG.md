@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.35.0
+- Agreement: the first-visit "Before you start" screen now confirms 18+ and consent to storing the health info you enter. Create account has a required checkbox (18+, Terms, Privacy, health-data consent); the accepted Terms version is saved in the account's sign-up metadata (no database change).
+
 ## 1.34.1
 - Terms of Service: added a "Subject to change" notice at the top, a Short Version bullet, a "Last updated" date, and 14-day notice for material changes in §19. No app changes.
 

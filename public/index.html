@@ -433,7 +433,8 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.34.1';
+var APP_VERSION='1.35.0';
+var TERMS_VERSION='2026-12-14';
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -915,8 +916,9 @@ function openAuth(mode,email){
    '<div class="field"><label for="auEmail">Email</label><input id="auEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="'+esc(email||'')+'"></div>'+
    '<div class="field"><label for="auPw">Password</label><input id="auPw" type="password" autocomplete="'+(up?'new-password':'current-password')+'" placeholder="'+(up?'At least 10 characters':'Your password')+'"></div>'+
    (up?'<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auShow" style="width:20px;height:20px;min-height:0;padding:0;flex:none;margin:0"> Show password</label><ul class="small" id="auRules" style="list-style:none;margin:0;padding:0;display:grid;gap:4px"></ul>':'')+
+   (up?'<label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="auAgree" style="width:20px;height:20px;min-height:0;padding:0;flex:none;margin:2px 0 0"> <span>I am 18 or older, I agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy Policy</a>, and I consent to storing the health information I enter so it can sync to my devices.</span></label>':'')+
    '<div id="auCap"></div><div class="warnline err" id="auErr" role="alert" hidden></div>'+
-   '<button class="btn primary block" id="auGo">'+(up?'Create account':'Sign in')+'</button>'+
+   '<button class="btn primary block" id="auGo"'+(up?' disabled':'')+'>'+(up?'Create account':'Sign in')+'</button>'+
    (up?'':'<button type="button" class="btn ghost sm" id="auForgot" style="align-self:center;border:0">Forgot password?</button>')+
    '<p class="hint">Data already on this device is added to your account the first time you sign in.</p>'+PRIV+
    '<button class="btn ghost block" id="auClose">Not now</button>',function(){
@@ -924,16 +926,18 @@ function openAuth(mode,email){
     $('#auClose').onclick=closeSheet;
     $('#auIn').onclick=function(){openAuth('in',$('#auEmail').value)};
     $('#auUp').onclick=function(){openAuth('up',$('#auEmail').value)};
+    if(up)$('#auAgree').onchange=function(){$('#auGo').disabled=!this.checked};
     var hc=humanCheck($('#auCap'));
     var go=async function(){
       $('#auErr').hidden=true;
       var em=$('#auEmail').value.trim(),pw=$('#auPw').value;
       if(!/^\S+@\S+\.\S+$/.test(em)){err('Enter a valid email address.');return}
+      if(up&&!$('#auAgree').checked){err('Check the box to agree to the Terms first.');return}
       if(up&&!pwOk(pw)){err('Your password does not meet all the rules below yet.');return}
       if(!up&&!pw){err('Enter your password.');return}
       var btn=$('#auGo');btn.disabled=true;btn.textContent='Working…';
       var r;
-      try{var ct=await hc.get();r=up?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/',captchaToken:ct}}):await sb.auth.signInWithPassword({email:em,password:pw,options:{captchaToken:ct}})}catch(e){r={error:e}}hc.reset();
+      try{var ct=await hc.get();r=up?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+'/',captchaToken:ct,data:{terms_accepted:TERMS_VERSION,terms_accepted_at:new Date().toISOString(),age18:true,health_consent:true}}}):await sb.auth.signInWithPassword({email:em,password:pw,options:{captchaToken:ct}})}catch(e){r={error:e}}hc.reset();
       if(r.error){err(authErr(r.error));btn.disabled=false;btn.textContent=up?'Create account':'Sign in';return}
       if(up&&!(r.data&&r.data.session)){signupDone(em);return}
       closeSheet();toast(up?'Account created. Syncing…':'Signed in. Syncing…');
@@ -2472,8 +2476,8 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(
   var KEY='vial-ledger-ack-v3',seen=false;
   try{seen=!!localStorage.getItem(KEY)}catch(e){}
   if(seen)return;
-  openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><p class="small muted">By tapping <b>I understand and agree</b>, you agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms of Service</a> and the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy Policy</a>.</p><div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand and agree</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
-    $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,JSON.stringify({terms:'2026-12-11',t:new Date().toISOString()}))}catch(e){}closeSheet();
+  openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><p class="small muted">By tapping <b>I understand and agree</b>, you confirm you are 18 or older, consent to this app storing the health information you enter, and agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms of Service</a> and the <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy Policy</a>.</p><div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand and agree</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
+    $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,JSON.stringify({terms:TERMS_VERSION,t:new Date().toISOString()}))}catch(e){}closeSheet();
       if(S.vials.length||S.doses.length)return;
       openSheet('<h2>Want to look around first?</h2><p class="small">You can load example data to see every part of the app in action: vials, a blend, doses, schedules and progress. You can remove it any time from the More tab.</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="exGo" style="flex:1">Show me where</button><button class="btn ghost" id="exNo">No thanks</button></div>',function(){
         $('#exNo').onclick=closeSheet;
