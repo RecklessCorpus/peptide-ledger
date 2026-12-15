@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.39.2
+- Developer rules: Supabase log lookups only for real alerts, with short time windows, to keep Log Query usage low (no user impact).
+
 ## 1.39.1
 - Spending → By source: the button now reads **Show more** / **Show less**.
 

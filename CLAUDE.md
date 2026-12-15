@@ -15,6 +15,7 @@
 - After any DB change, re-run the Supabase Security and Performance advisors and report the result.
 - Never `GRANT ... TO anon` on `public.ledger`, even when an error hint suggests it.
 - Known, intended advisor warnings: `delete_my_account()` (SECURITY DEFINER, deletes only `auth.uid()`); leaked password protection is off (Pro-only).
+- Log lookups (`query_logs`, dashboard Logs/Reports) count against the free plan's Log Query quota: use them only to debug a real alert or bug, with the shortest time window that works, never as a routine check after changes. The advisors are fine.
 - Supabase "DB error" alerts: check postgres_logs/edge_logs first. A 42501 from `anon` on ledger means a request had no session (issue #8), not an attack.
 
 ## Git
