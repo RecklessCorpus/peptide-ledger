@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.38.2
+- In the app, the legal buttons are replaced by a "Legal:" line of links (Privacy · Terms · Health Data · Data Deletion) in More → About and the sign-in, consent and first-visit sheets. The policy pages keep their buttons. "Delete Data" is renamed "Data Deletion".
+
 ## 1.38.1
 - Adds "For informational and record-keeping purposes only" to the calculator result note, the About card and Terms §1.
 

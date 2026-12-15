@@ -249,9 +249,6 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 @media (prefers-reduced-motion:no-preference){.sy-fill{transition:width .25s ease}.bar>div{transition:width .3s ease}}
 @media (max-width:360px){.grid2.keep{grid-template-columns:1fr}}
 .seg button small{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:1px}
-.legal{display:flex;flex-wrap:wrap;gap:8px}
-.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
-@media (max-width:480px){.legal a{flex:1 1 40%}}
 .cbox{display:flex;gap:10px;align-items:flex-start}.cbox input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:1px 0 0}
 </style>
 </head>
@@ -412,8 +409,8 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
         <dt>Feedback</dt><dd><a href="#" id="fbLink">Send feedback by email</a> (adds your app version and device)</dd>
         <dt>Support</dt><dd><a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a></dd>
         <dt>Source</dt><dd><a href="https://github.com/RecklessCorpus/peptide-ledger" target="_blank" rel="noopener">GitHub</a> · PolyForm Noncommercial</dd>
+        <dt>Legal</dt><dd data-legal></dd>
       </dl>
-      <div data-legal></div>
       <p class="hint">Built with the help of Claude by Anthropic. Free to use. <b>For informational and record-keeping purposes only</b>, not medical advice.</p>
     </div>
   </section>
@@ -436,10 +433,10 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.38.1';
+var APP_VERSION='1.38.2';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
-var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Delete Data']];
+var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
 var CONSENT_VERSION='2026-12-15'; // bump to ask every signed-in user for sync consent again
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
@@ -836,7 +833,8 @@ async function initCloud(){
 
 /* ---------- account sheets ---------- */
 var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and what you enter here (vials, doses and injection sites, schedules, check-ins and notes) in a Supabase database, encrypted in transit and at rest. Each account can only see its own data. I do not browse individual accounts. I look at account data only to help with a support request, handle a security problem, keep the service running, or comply with the law. Nothing is sold or shared for advertising. You can delete your account at any time, and you do not need one to use the app.</p>'+legalRow();
-function legalRow(){return '<nav class="legal" aria-label="Privacy and legal">'+LEGAL.map(function(l){return '<a href="'+l[0]+'" target="_blank" rel="noopener">'+l[1]+'</a>'}).join('')+'</nav>'}
+function legalLinks(){return LEGAL.map(function(l){return '<a href="'+l[0]+'" target="_blank" rel="noopener">'+l[1]+'</a>'}).join(' · ')}
+function legalRow(){return '<p class="hint legal-note"><b>Legal:</b> '+legalLinks()+'</p>'}
 function renderAcct(){
   var n=$('#acctNote'),b=$('#acctBtn');if(!n)return;
   if(user){n.textContent='Signed in as '+(user.email||'your account')+'. Your data syncs across every device where you sign in.';b.textContent='Manage account'}
@@ -2542,7 +2540,7 @@ $('#fbLink').onclick=function(e){e.preventDefault();location.href=fbHref()};
 $('#fbBnLink').onclick=function(e){e.preventDefault();fbSnooze();$('#fbBanner').hidden=true;location.href=fbHref()};
 $('#fbBnX').onclick=function(){fbSnooze();$('#fbBanner').hidden=true};
 fbBannerUpdate((location.hash||'').replace('#','')||'log');
-document.querySelectorAll('[data-legal]').forEach(function(el){el.innerHTML=legalRow()});
+document.querySelectorAll('[data-legal]').forEach(function(el){el.innerHTML=legalLinks()});
 var betaTag=IS_BETA?'<span class="beta">BETA</span>':'';$('#ver').innerHTML='v'+APP_VERSION+betaTag;$('#aboutVer').innerHTML='v'+APP_VERSION+betaTag;
 if(IS_BETA)$('#aboutBeta').hidden=false;
 
@@ -2559,7 +2557,7 @@ window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(
   var KEY='vial-ledger-ack-v3',seen=false;
   try{seen=!!localStorage.getItem(KEY)}catch(e){}
   if(seen)return;
-  openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Calculations use only the numbers you enter.</b> The app cannot check what is actually in a vial, whether a product is genuine, or its real concentration.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><p class="small muted">Without an account, what you enter is saved in this browser. By tapping <b>I understand and agree</b>, you confirm you are 18 or older and agree to the Terms of Service and Privacy Policy. If you create an account, I&rsquo;ll ask for your consent before any health information is uploaded.</p>'+legalRow()+'<div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand and agree</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
+  openSheet('<h2>Before you start</h2><p class="small"><b>Use at your own risk. You are responsible for your own due diligence.</b></p><p class="small">Peptide Ledger is a record-keeping tool only. It tracks what you enter and does the unit math. It does not recommend doses, check safety or give medical advice. Double-check every calculation against your vial label and your own calculator.</p><p class="small"><b>Calculations use only the numbers you enter.</b> The app cannot check what is actually in a vial, whether a product is genuine, or its real concentration.</p><p class="small"><b>Prescribed peptides:</b> if a healthcare provider prescribed you a compounded peptide, follow their instructions and talk to them about any questions or changes.</p><p class="small"><b>Research-use-only (RUO) products:</b> products sold as "research use only" are not approved for human use. By continuing, you acknowledge this.</p><p class="small muted">Without an account, what you enter is saved in this browser. By tapping <b>I understand and agree</b>, you confirm you are 18 or older and agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy Policy</a>. If you create an account, I&rsquo;ll ask for your consent before any health information is uploaded.</p>'+legalRow()+'<div class="row"><button class="btn primary" id="ackBtn" style="flex:1">I understand and agree</button></div><div style="height:24px" aria-hidden="true"></div>',function(){
     $('#ackBtn').onclick=function(){try{localStorage.setItem(KEY,JSON.stringify({terms:TERMS_VERSION,t:new Date().toISOString()}))}catch(e){}closeSheet();
       if(S.vials.length||S.doses.length)return;
       openSheet('<h2>Want to look around first?</h2><p class="small">You can load example data to see every part of the app in action: vials, a blend, doses, schedules and progress. You can remove it any time from the More tab.</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="exGo" style="flex:1">Show me where</button><button class="btn ghost" id="exNo">No thanks</button></div>',function(){
