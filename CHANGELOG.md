@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.36.1
+- SECURITY.md: progress updates (no fixed deadline), responsible-disclosure section, accidental personal-data exposure rules, and integration/configuration issues with Supabase/Cloudflare are in scope. No app changes.
+
 ## 1.36.0
 - Privacy: Add to calendar now builds the .ics file on the device only (download, or the iPhone share sheet). The old `/ics?d=…` link, which carried peptide names and doses in the URL, is retired (the worker returns 410 without reading it). Regression test added.
 - Calculator and Log results show a short "Math only" line; the Calculator shows a one-time "How this calculator works" note.
