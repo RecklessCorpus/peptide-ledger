@@ -6,7 +6,7 @@ A free vial, dose and schedule tracker for peptides. It works on any phone or co
 
 **Use it:** TBA
 
-Developed by **Kris, aka [RecklessCorpus](https://github.com/RecklessCorpus)**. Built with the help of Claude by Anthropic.
+Developed by **RecklessApps LLC** (Kris, aka [RecklessCorpus](https://github.com/RecklessCorpus)). Built with the help of Claude by Anthropic.
 
 ## What it does
 
@@ -22,7 +22,7 @@ Developed by **Kris, aka [RecklessCorpus](https://github.com/RecklessCorpus)**. 
 
 Please use the [GitHub Issues page](https://github.com/RecklessCorpus/peptide-ledger/issues). Include the version number shown next to the app title, your device and browser, and the steps that cause the problem.
 
-For account help, or a written request to access or restore your account data, email kris@recklesscorpus.com. Please do not post personal or health details in a public issue.
+For account help, or a written request to access or restore your account data, email support@peptideledger.app. Please do not post personal or health details in a public issue.
 
 ## Disclaimer
 
@@ -53,8 +53,8 @@ The Supabase URL and publishable key in `index.html` are meant to be public. Acc
 
 ## License
 
-Copyright (C) 2026 Kris (RecklessCorpus)
+Copyright (C) 2026 RecklessApps LLC
 
-Peptide Ledger is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You are free to use, study and modify it for personal and other noncommercial purposes. Commercial use, including use by or for sellers, vendors, labs or other businesses, needs a separate written license from the author. To ask, email kris@recklesscorpus.com. The [LICENSE](LICENSE) includes additional terms that treat sellers and vendors of peptides or research compounds, and sites run for their benefit, as commercial users even if they call themselves research or educational organizations.
+Peptide Ledger is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You are free to use, study and modify it for personal and other noncommercial purposes. Commercial use, including use by or for sellers, vendors, labs or other businesses, needs a separate written license from the author. To ask, email support@peptideledger.app. The [LICENSE](LICENSE) includes additional terms that treat sellers and vendors of peptides or research compounds, and sites run for their benefit, as commercial users even if they call themselves research or educational organizations.
 
 Versions released before v1.27.4 were published under AGPL-3.0, and copies you already received under that license stay under it.

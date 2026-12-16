@@ -7,7 +7,7 @@ Peptide Ledger stores health-related records for its users, so security reports 
 Please report security problems **privately**. Do not open a public issue.
 
 - **Preferred:** use GitHub's private reporting. Go to the **Security** tab of this repository and click **Report a vulnerability**.
-- **Or email:** kris@recklesscorpus.com with "Security" in the subject.
+- **Or email:** support@peptideledger.app with "Security" in the subject.
 
 Include what you found, the steps to reproduce it, and what an attacker could do with it. Screenshots or a short proof of concept help.
 

@@ -406,10 +406,10 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div class="ab-hd"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Peptide Ledger</b><div class="mono muted small" id="aboutVer"></div></div></div>
       <p class="small muted" id="aboutBeta" hidden>Beta: thanks for testing. Please report anything that looks off.</p>
       <dl class="ab-list">
-        <dt>Developer</dt><dd>Kris (<a href="https://github.com/RecklessCorpus" target="_blank" rel="noopener">RecklessCorpus</a>)</dd>
+        <dt>Developer</dt><dd>RecklessApps LLC</dd>
         <dt>Help</dt><dd><a href="guide.html">Quick start guide</a></dd>
         <dt>Feedback</dt><dd><a href="#" id="fbLink">Send feedback by email</a> (adds your app version and device)</dd>
-        <dt>Support</dt><dd><a href="mailto:kris@recklesscorpus.com">kris@recklesscorpus.com</a></dd>
+        <dt>Support</dt><dd><a href="mailto:support@peptideledger.app">support@peptideledger.app</a></dd>
         <dt>Source</dt><dd><a href="https://github.com/RecklessCorpus/peptide-ledger" target="_blank" rel="noopener">GitHub</a> · PolyForm Noncommercial</dd>
         <dt>Legal</dt><dd data-legal></dd>
       </dl>
@@ -435,7 +435,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.39.7';
+var APP_VERSION='1.40.0';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only. Check every result.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
@@ -2546,7 +2546,7 @@ $('#dWipe').onclick=function(){
 };
 function fbHref(){var inst='';try{inst=(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'home-screen app':'browser'}catch(e){}
 var body='\n\n---\nPlease keep these lines so I can find the problem:\nApp: v'+APP_VERSION+(IS_BETA?' (beta)':'')+'\nOpened in: '+inst+'\nDevice: '+navigator.userAgent;
-return 'mailto:kris@recklesscorpus.com?subject='+encodeURIComponent('Peptide Ledger feedback (v'+APP_VERSION+')')+'&body='+encodeURIComponent(body)}
+return 'mailto:support@peptideledger.app?subject='+encodeURIComponent('Peptide Ledger feedback (v'+APP_VERSION+')')+'&body='+encodeURIComponent(body)}
 var FB_KEY='pl-feedback-banner-until';
 function fbDue(){var u=parseInt(lsGet(FB_KEY)||'0',10);return !(u>Date.now())}
 function fbBannerUpdate(t){var el=$('#fbBanner');if(el)el.hidden=!(IS_BETA&&fbDue()&&t!=='log')}
