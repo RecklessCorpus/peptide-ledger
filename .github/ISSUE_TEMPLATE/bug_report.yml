@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for reporting a problem. Please **do not include personal or health details**, your email address or anything from your account. Issues are public.
-        For account help or a written request to access or restore your data, email kris@recklesscorpus.com instead.
+        For account help or a written request to access or restore your data, email support@peptideledger.app instead.
   - type: input
     id: version
     attributes:
