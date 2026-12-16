@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.40.2
+- About card and README: removed the "Built with the help of Claude" line.
+
 ## 1.40.1
 - Operator updated to RecklessApps LLC; consent version bumped. Policy pages, sync privacy note and feedback text use "we"; About shows "Operated by RecklessApps LLC"; the sync consent box names RecklessApps LLC, and every signed-in account is asked to confirm again. Copyright lines (LICENSE, README) left unchanged for now.
 

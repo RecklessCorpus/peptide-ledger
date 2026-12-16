@@ -6,7 +6,7 @@ A free vial, dose and schedule tracker for peptides. It works on any phone or co
 
 **Use it:** TBA
 
-Operated by **RecklessApps LLC**. Source maintained by [RecklessCorpus](https://github.com/RecklessCorpus). Built with the help of Claude by Anthropic.
+Operated by **RecklessApps LLC**. Source maintained by [RecklessCorpus](https://github.com/RecklessCorpus).
 
 ## What it does
 
