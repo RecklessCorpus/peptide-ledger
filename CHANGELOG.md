@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.39.7
+- SOC bots (no user impact): Promise Guard checks no typed data leaves the device, no secrets in the repo, and (weekly) live security headers, /ics origin check, signed-out database access and Turnstile. Ops Auditor checks daily that backups land and expire within 4 weeks, the docs still state these promises, and no serious code-scanning alert is left open. Failures open `soc-bot` issues. See tests/soc/README.md.
+
 ## 1.39.6
 - iPhone Add to calendar: Brave, Chrome, Firefox, Edge and other non-Safari iOS browsers use the link method (they re-download the POST response as an empty GET, showing "Invalid calendar file"). Safari and the home-screen app keep the POST. The Worker's error now tells you to tap "Try the other way".
 

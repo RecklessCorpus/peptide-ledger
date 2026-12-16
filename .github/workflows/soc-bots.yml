@@ -1,0 +1,100 @@
+name: SOC bots
+
+# Security/compliance bots: check the promises in privacy.html, terms.html and SECURITY.md (see tests/soc/README.md).
+#   Promise Guard: local privacy + repo checks on every push to preview-test; live site + Supabase checks weekly.
+#   Ops Auditor:   daily, after the 07:17 UTC backup: R2 backup freshness/retention, doc promises, code-scanning alerts.
+# Read-only. Never signs in, never reads user rows, never downloads backups. A failure opens (or updates) a soc-bot issue.
+
+on:
+  push:
+    branches: [preview-test]
+  schedule:
+    - cron: '0 8 * * *'   # Ops Auditor, daily 08:00 UTC
+    - cron: '0 9 * * 1'   # Promise Guard live, Mondays 09:00 UTC
+  workflow_dispatch:
+    inputs:
+      bot:
+        description: 'Which bot'
+        type: choice
+        options: [both, guard, ops]
+        default: both
+
+permissions:
+  contents: read
+  issues: write
+  security-events: read
+
+concurrency:
+  group: soc-bots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  soc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Pick checks
+        id: pick
+        run: |
+          BOT="${{ github.event.inputs.bot }}"
+          if [ "${{ github.event_name }}" = "push" ]; then BOT=push; fi
+          if [ "${{ github.event.schedule }}" = "0 8 * * *" ]; then BOT=ops; fi
+          if [ "${{ github.event.schedule }}" = "0 9 * * 1" ]; then BOT=guard; fi
+          case "$BOT" in
+            push)  echo "files=promise-guard ops" >> "$GITHUB_OUTPUT"; echo "live=" >> "$GITHUB_OUTPUT" ;;
+            guard) echo "files=promise-guard live" >> "$GITHUB_OUTPUT"; echo "live=1" >> "$GITHUB_OUTPUT" ;;
+            ops)   echo "files=ops" >> "$GITHUB_OUTPUT"; echo "live=" >> "$GITHUB_OUTPUT" ;;
+            *)     echo "files=" >> "$GITHUB_OUTPUT"; echo "live=1" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Run checks
+        run: npx playwright test -c soc.config.mjs ${{ steps.pick.outputs.files }}
+        env:
+          CI: '1'
+          SOC_LIVE_URL: ${{ steps.pick.outputs.live && secrets.SOC_LIVE_URL || '' }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          SOC_REQUIRE_R2: ${{ github.event_name == 'schedule' && '1' || '' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Open or update a soc-bot issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let fails = [];
+            try {
+              const r = JSON.parse(fs.readFileSync('tests/soc-results.json', 'utf8'));
+              const walk = (s) => { for (const x of s.suites || []) walk(x); for (const sp of s.specs || []) for (const t of sp.tests || []) {
+                const res = (t.results || []).at(-1) || {};
+                if (t.status === 'unexpected') fails.push({ title: sp.title, file: sp.file, msg: ((res.error || {}).message || '').replace(/\x1b\[[0-9;]*m/g, '').slice(0, 1500) });
+              } };
+              walk(r);
+            } catch (e) { fails.push({ title: 'SOC bots crashed before writing results', file: '', msg: String(e) }); }
+            if (!fails.length) return;
+            // keep the private beta hostname out of public issues
+            const live = process.env.SOC_LIVE_URL || '';
+            const scrub = (s) => live ? s.split(live.replace(/^https?:\/\//, '').replace(/\/$/, '')).join('<live-site>') : s;
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const { owner, repo } = context.repo;
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'soc-bot', per_page: 100 });
+            for (const f of fails) {
+              const title = `[SOC bot] ${scrub(f.title)}`.slice(0, 200);
+              const body = scrub(`**Promise check failed:** \`${f.file}\` › ${f.title}\n**Branch:** \`${context.ref.replace('refs/heads/', '')}\` at ${context.sha.slice(0, 7)}\n**Run:** ${run}\n\n\`\`\`\n${f.msg}\n\`\`\`\n\nTriage with the private incident plan (section 3, first 60 minutes). Log it in INCIDENT-LOG.md if it could have exposed user data.`);
+              const dup = open.find((i) => i.title === title);
+              if (dup) await github.rest.issues.createComment({ owner, repo, issue_number: dup.number, body: `Failed again.\n\n${body}` });
+              else await github.rest.issues.create({ owner, repo, title, body, labels: ['security', 'soc-bot'] });
+            }
+        env:
+          SOC_LIVE_URL: ${{ secrets.SOC_LIVE_URL }}
