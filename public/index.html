@@ -259,7 +259,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
     <div class="row" style="gap:10px;min-width:0"><img src="icon-192.png" alt="" width="38" height="38" style="border-radius:9px;flex-shrink:0;display:block"><div class="brand"><h1>Peptide Ledger</h1><span class="ver" id="ver" aria-label="App version"></span></div></div>
     <div class="row" style="gap:8px;flex-shrink:0"><button type="button" class="btn sm" id="calcBtn" aria-label="Open reconstitution calculator">Calc</button><button type="button" class="btn primary sm" id="signinBtn">Sign in</button><button type="button" class="chip" id="sync" aria-label="Account and sync" style="display:none"><i></i><span>Local</span></button></div>
   </header>
-  <div class="card" id="fbBanner" hidden style="border-color:var(--accent);flex-direction:row;align-items:center;gap:10px;padding:10px 14px"><p class="small" style="flex:1;margin:0"><b>Beta:</b> found a bug or have an idea? <a href="#" id="fbBnLink">Email Kris</a></p><button type="button" class="btn ghost sm" id="fbBnX" aria-label="Dismiss for a week">&#10005;</button></div>
+  <div class="card" id="fbBanner" hidden style="border-color:var(--accent);flex-direction:row;align-items:center;gap:10px;padding:10px 14px"><p class="small" style="flex:1;margin:0"><b>Beta:</b> found a bug or have an idea? <a href="#" id="fbBnLink">Email us</a></p><button type="button" class="btn ghost sm" id="fbBnX" aria-label="Dismiss for a week">&#10005;</button></div>
 
   <!-- LOG -->
   <section id="tab-log" class="wrap" style="gap:14px">
@@ -406,7 +406,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <div class="ab-hd"><img src="icon-192.png" alt="" width="44" height="44"><div><b>Peptide Ledger</b><div class="mono muted small" id="aboutVer"></div></div></div>
       <p class="small muted" id="aboutBeta" hidden>Beta: thanks for testing. Please report anything that looks off.</p>
       <dl class="ab-list">
-        <dt>Developer</dt><dd>RecklessApps LLC</dd>
+        <dt>Operated by</dt><dd>RecklessApps LLC</dd>
         <dt>Help</dt><dd><a href="guide.html">Quick start guide</a></dd>
         <dt>Feedback</dt><dd><a href="#" id="fbLink">Send feedback by email</a> (adds your app version and device)</dd>
         <dt>Support</dt><dd><a href="mailto:support@peptideledger.app">support@peptideledger.app</a></dd>
@@ -435,11 +435,11 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.40.0';
+var APP_VERSION='1.40.1';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For informational and record-keeping purposes only. Check every result.</b> Math only, from the numbers you entered. It does not check what is really in your vial or whether a dose is right for you. Check it yourself.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
-var CONSENT_VERSION='2026-12-15'; // bump to ask every signed-in user for sync consent again
+var CONSENT_VERSION='2026-12-16'; // bump to ask every signed-in user for sync consent again
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -744,11 +744,11 @@ async function ensureConsent(){
 function whenNoSheet(fn){if(!curUid)return;if($('#back').hidden)fn();else setTimeout(function(){whenNoSheet(fn)},600)}
 function consentBoxes(){
   return '<label class="small cbox"><input type="checkbox" class="cnBox" id="cnTerms"> <span>I am 18 or older and agree to the <a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent)">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Privacy Policy</a>.</span></label>'+
-   '<label class="small cbox"><input type="checkbox" class="cnBox" id="cnHealth"> <span>I allow this app to store the health information I enter (vials, doses, injection sites, schedules, check-ins and notes) in the United States to sync it across my devices. I can withdraw by deleting my account. <a href="health-data.html" target="_blank" rel="noopener" style="color:var(--accent)">Health Data Policy</a></span></label>';
+   '<label class="small cbox"><input type="checkbox" class="cnBox" id="cnHealth"> <span>I consent to RecklessApps LLC storing the health information I enter (vials, doses, injection sites, schedules, check-ins and notes) in the United States to sync it across my devices. I can withdraw by deleting my account. <a href="health-data.html" target="_blank" rel="noopener" style="color:var(--accent)">Health Data Policy</a></span></label>';
 }
 function openConsent(){
   if(!curUid||consentOk)return;
-  openSheet('<h2>Before your data syncs</h2><p class="small">You are signed in as <b>'+esc((user&&user.email)||'')+'</b>. Nothing has been uploaded or downloaded yet. To sync, please confirm both boxes.</p>'+consentBoxes()+
+  openSheet('<h2>Before your data syncs</h2><p class="small"><b>Peptide Ledger is now operated by RecklessApps LLC.</b></p><p class="small">You are signed in as <b>'+esc((user&&user.email)||'')+'</b>. Nothing has been uploaded or downloaded yet. To sync, please confirm both boxes.</p>'+consentBoxes()+
    '<div class="warnline err" id="cnErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="cnGo" disabled>Agree and sync</button>'+legalRow()+
    '<button class="btn ghost block" id="cnNo">Not now</button>',function(root){
@@ -834,7 +834,7 @@ async function initCloud(){
 }
 
 /* ---------- account sheets ---------- */
-var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and what you enter here (vials, doses and injection sites, schedules, check-ins and notes) in a Supabase database, encrypted in transit and at rest. Each account can only see its own data. I do not browse individual accounts. I look at account data only to help with a support request, handle a security problem, keep the service running, or comply with the law. Nothing is sold or shared for advertising. You can delete your account at any time, and you do not need one to use the app.</p>'+legalRow();
+var PRIV='<p class="hint"><b>Privacy.</b> An account stores your email and what you enter here (vials, doses and injection sites, schedules, check-ins and notes) in a Supabase database, encrypted in transit and at rest. Each account can only see its own data. We do not browse individual accounts. We look at account data only to help with a support request, handle a security problem, keep the service running, or comply with the law. Nothing is sold or shared for advertising. You can delete your account at any time, and you do not need one to use the app.</p>'+legalRow();
 function legalLinks(){return LEGAL.map(function(l){return '<a href="'+l[0]+'" target="_blank" rel="noopener" style="white-space:nowrap">'+l[1]+'</a>'}).join(' · ')}
 function legalRow(){return '<p class="hint legal-note"><b>Legal:</b> '+legalLinks()+'</p>'}
 function renderAcct(){
@@ -2545,7 +2545,7 @@ $('#dWipe').onclick=function(){
   };
 };
 function fbHref(){var inst='';try{inst=(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'home-screen app':'browser'}catch(e){}
-var body='\n\n---\nPlease keep these lines so I can find the problem:\nApp: v'+APP_VERSION+(IS_BETA?' (beta)':'')+'\nOpened in: '+inst+'\nDevice: '+navigator.userAgent;
+var body='\n\n---\nPlease keep these lines so we can find the problem:\nApp: v'+APP_VERSION+(IS_BETA?' (beta)':'')+'\nOpened in: '+inst+'\nDevice: '+navigator.userAgent;
 return 'mailto:support@peptideledger.app?subject='+encodeURIComponent('Peptide Ledger feedback (v'+APP_VERSION+')')+'&body='+encodeURIComponent(body)}
 var FB_KEY='pl-feedback-banner-until';
 function fbDue(){var u=parseInt(lsGet(FB_KEY)||'0',10);return !(u>Date.now())}

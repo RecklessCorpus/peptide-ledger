@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.40.1
+- Operator updated to RecklessApps LLC; consent version bumped. Policy pages, sync privacy note and feedback text use "we"; About shows "Operated by RecklessApps LLC"; the sync consent box names RecklessApps LLC, and every signed-in account is asked to confirm again. Copyright lines (LICENSE, README) left unchanged for now.
+
 ## 1.40.0
 - RecklessApps LLC now operates Peptide Ledger: Terms (agreement is with RecklessApps LLC, contact §22 with the LLC mailing address), Privacy, About card (Developer), LICENSE/README copyright, email template footers. Contact email is now support@peptideledger.app everywhere (GitHub issue templates, legal pages, SECURITY.md, feedback link, guide).
 

@@ -6,7 +6,7 @@ A free vial, dose and schedule tracker for peptides. It works on any phone or co
 
 **Use it:** TBA
 
-Developed by **RecklessApps LLC** (Kris, aka [RecklessCorpus](https://github.com/RecklessCorpus)). Built with the help of Claude by Anthropic.
+Operated by **RecklessApps LLC**. Source maintained by [RecklessCorpus](https://github.com/RecklessCorpus). Built with the help of Claude by Anthropic.
 
 ## What it does
 
@@ -53,7 +53,7 @@ The Supabase URL and publishable key in `index.html` are meant to be public. Acc
 
 ## License
 
-Copyright (C) 2026 RecklessApps LLC
+Copyright (C) 2026 Kris (RecklessCorpus)
 
 Peptide Ledger is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You are free to use, study and modify it for personal and other noncommercial purposes. Commercial use, including use by or for sellers, vendors, labs or other businesses, needs a separate written license from the author. To ask, email support@peptideledger.app. The [LICENSE](LICENSE) includes additional terms that treat sellers and vendors of peptides or research compounds, and sites run for their benefit, as commercial users even if they call themselves research or educational organizations.
 
