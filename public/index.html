@@ -435,7 +435,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.40.4';
+var APP_VERSION='1.40.5';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For information and record-keeping only.</b> Math from the numbers you entered; it cannot confirm what is in your vial. Check every result.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
@@ -1231,7 +1231,7 @@ function updateDraw(){
   $('#mMg').hidden=isIU(v);$('#mMg').textContent='mg'+(byName(v)?' '+byName(v):'');
   $('#mMcg').textContent=uLbl(v)+(byName(v)?' '+byName(v):'');
   $('#blendBy').innerHTML=isBlend(v)?'<div class="row" style="gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="small muted">Dose by</span><div class="seg" role="group" aria-label="Dose by">'+v.parts.map(function(q,i){return '<button type="button" data-dby="'+i+'" aria-pressed="'+(blendBy(v)===i)+'">'+esc(q.name)+'</button>'}).join('')+'<button type="button" data-dby="-1" aria-pressed="'+(blendBy(v)<0)+'">Whole blend</button></div></div>':'';
-  var UL=uLbl(v);var info=(isBlend(v)?'<b>Blend</b> · '+v.parts.map(function(q){var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return esc(q.name)+' '+fmt(st.conc*q.mg/tot,0)+' '+UL+'/mL'}).join(' · ')+'<br>Total ':'')+(v.pen?'<b>'+esc(penLabel(v))+'</b> · ':'')+(isIU(v)?fmt(st.conc,1)+' IU/mL · '+fmt(st.conc/100,3)+' IU/unit · '+fmt(st.rem,1)+' IU left':fmt(st.conc/1000,2)+' mg/mL · '+fmt(st.conc/100000,3)+' mg/unit · '+fmt(st.rem/1000,2)+' mg left');
+  var UL=uLbl(v);var info=(isBlend(v)?'<b>Blend</b> · '+v.parts.map(function(q){var tot=v.parts.reduce(function(a,p){return a+p.mg},0);return esc(q.name)+' '+fmt(st.conc*q.mg/tot,0)+' '+UL+'/mL'}).join(' · ')+'<br>Total ':'')+(v.pen?'<b>'+esc(penLabel(v))+'</b> · ':'')+(isIU(v)?fmt(st.conc,1)+' IU/mL · '+fmt(st.conc/100,3)+' IU/unit':fmt(st.conc/1000,2)+' mg/mL · '+fmt(st.conc/100000,3)+' mg/unit');
   $('#lVialInfo').innerHTML=info;
   var warn='';
   if(isFinite(units)&&units>cap)warn='<div class="warnline">That is more than '+dev(cap).hold+'.</div>';

@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.40.5
+- Log a dose: vial info drops the amount left (already shown in the vial drop-down).
+
 ## 1.40.4
 - Log a dose: vial info now in mg (mg/mL · mg/unit · mg left) to match the vial drop-down.
 
