@@ -14,7 +14,6 @@ test('no personal name or old personal email in shipped HTML/JS', () => {
   }
   const app = readFileSync(new URL('index.html', pub), 'utf8');
   expect(app).toContain('I consent to RecklessApps LLC storing the health information I enter');
-  expect(app).toContain('Peptide Ledger is now operated by RecklessApps LLC.');
 });
 
 const fake = (oldVersion) => `
@@ -34,10 +33,9 @@ window.supabase={createClient:function(){
 }};`;
 
 test('consent for an older version: sync stays blocked until the new consent is given', async ({ page }) => {
-  await openApp(page, { routes: (p) => p.route('**/supabase.js', (r) => r.fulfill({ contentType: 'text/javascript', body: fake('2026-12-15') })) });
+  await openApp(page, { routes: (p) => p.route('**/supabase.js', (r) => r.fulfill({ contentType: 'text/javascript', body: fake('2026-12-01') })) });
   const sh = page.locator('#sheetBody');
   await expect(sh).toContainText('Before your data syncs');
-  await expect(sh).toContainText('Peptide Ledger is now operated by RecklessApps LLC.');
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.__calls.filter((c) => c.startsWith('ledger')))).toEqual([]);
   await page.check('#cnTerms');

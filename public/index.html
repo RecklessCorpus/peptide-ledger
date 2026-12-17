@@ -435,11 +435,11 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.40.5';
+var APP_VERSION='1.40.6';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For information and record-keeping only.</b> Math from the numbers you entered; it cannot confirm what is in your vial. Check every result.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['data-deletion.html','Data Deletion']];
-var CONSENT_VERSION='2026-12-16'; // bump to ask every signed-in user for sync consent again
+var CONSENT_VERSION='2026-12-15'; // bump to ask every signed-in user for sync consent again
 // Beta tag: set to false at public launch to remove it everywhere.
 var IS_BETA=true;
 // Closed beta: new accounts are invite-only (Supabase sign-ups are off). Set to true when sign-ups reopen.
@@ -748,7 +748,7 @@ function consentBoxes(){
 }
 function openConsent(){
   if(!curUid||consentOk)return;
-  openSheet('<h2>Before your data syncs</h2><p class="small"><b>Peptide Ledger is now operated by RecklessApps LLC.</b></p><p class="small">You are signed in as <b>'+esc((user&&user.email)||'')+'</b>. Nothing has been uploaded or downloaded yet. To sync, please confirm both boxes.</p>'+consentBoxes()+
+  openSheet('<h2>Before your data syncs</h2><p class="small">You are signed in as <b>'+esc((user&&user.email)||'')+'</b>. Nothing has been uploaded or downloaded yet. To sync, please confirm both boxes.</p>'+consentBoxes()+
    '<div class="warnline err" id="cnErr" role="alert" hidden></div>'+
    '<button class="btn primary block" id="cnGo" disabled>Agree and sync</button>'+legalRow()+
    '<button class="btn ghost block" id="cnNo">Not now</button>',function(root){
