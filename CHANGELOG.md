@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.40.3
+- Log a dose: shorter vial info line (mcg/mL · mcg/unit · left) and a shorter math disclaimer that no longer mentions whether a dose is "right for you".
+
 ## 1.40.2
 - About card and README: removed the "Built with the help of Claude" line.
 
