@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.40.7
+- About card: removed the Source (GitHub) row. Privacy policy and README: bug reports go to support@peptideledger.app instead of GitHub Issues (repo going private).
+
 ## 1.40.6
 - Consent version back to 2026-12-15: no re-prompt for the operator change during closed beta (planned for open beta).
 
