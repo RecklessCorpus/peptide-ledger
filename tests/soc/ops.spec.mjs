@@ -19,7 +19,8 @@ test('docs still state the promises the bots check', () => {
 });
 
 // R2 backups via the S3 API with a READ-ONLY token (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY).
-const R2 = { acct: (process.env.R2_ACCOUNT_ID || '').trim().replace(/^https?:\/\//, '').replace(/\..*$/, ''), // accepts the ID or the whole S3 endpoint id: process.env.R2_ACCESS_KEY_ID, secret: process.env.R2_SECRET_ACCESS_KEY, bucket: process.env.R2_BUCKET || 'peptide-ledger-backups' };
+// R2_ACCOUNT_ID may be the bare ID or the whole S3 endpoint.
+const R2 = { acct: (process.env.R2_ACCOUNT_ID || '').trim().replace(/^https?:\/\//, '').replace(/\..*$/, ''), id: process.env.R2_ACCESS_KEY_ID, secret: process.env.R2_SECRET_ACCESS_KEY, bucket: process.env.R2_BUCKET || 'peptide-ledger-backups' };
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const hmac = (k, s) => createHmac('sha256', k).update(s).digest();
 async function listBackups() {
