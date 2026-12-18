@@ -6,12 +6,14 @@ const LIVE = (process.env.SOC_LIVE_URL || '').replace(/\/$/, '');
 const SB = 'https://cstqyyrgwnvvxhmkkbtp.supabase.co';
 const KEY = 'sb_publishable_AdGZz1sU1ueyk_6oS3Q5FQ_M6QMVTF9'; // public, same as the app
 test.skip(!LIVE, 'SOC_LIVE_URL not set');
+// Cloudflare's bot protection blocks GitHub's servers. A WAF skip rule matching this header (value = SOC_BOT_TOKEN secret) lets the bot through.
+const BOT = process.env.SOC_BOT_TOKEN ? { 'x-soc-bot': process.env.SOC_BOT_TOKEN } : {};
 
 test('https only, with security headers', async ({ request }) => {
-  const http = await request.get(LIVE.replace(/^https:/, 'http:') + '/', { maxRedirects: 0, failOnStatusCode: false });
+  const http = await request.get(LIVE.replace(/^https:/, 'http:') + '/', { maxRedirects: 0, failOnStatusCode: false, headers: BOT });
   expect([301, 302, 307, 308]).toContain(http.status());
   expect(http.headers().location || '').toMatch(/^https:/);
-  const r = await request.get(LIVE + '/');
+  const r = await request.get(LIVE + '/', { headers: BOT });
   expect(r.status()).toBe(200);
   const h = r.headers();
   expect(h['strict-transport-security'], 'HSTS').toBeTruthy();
@@ -22,16 +24,16 @@ test('https only, with security headers', async ({ request }) => {
 
 test('/ics: refuses cross-site POSTs, stores nothing, sends no-store', async ({ request }) => {
   const ics = Buffer.from('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n').toString('base64url');
-  const cross = await request.post(LIVE + '/ics', { form: { d: ics }, headers: { origin: 'https://evil.example' }, failOnStatusCode: false });
+  const cross = await request.post(LIVE + '/ics', { form: { d: ics }, headers: { ...BOT, origin: 'https://evil.example' }, failOnStatusCode: false });
   expect(cross.status()).toBe(403);
-  const same = await request.post(LIVE + '/ics', { form: { d: ics }, headers: { origin: LIVE }, failOnStatusCode: false });
+  const same = await request.post(LIVE + '/ics', { form: { d: ics }, headers: { ...BOT, origin: LIVE }, failOnStatusCode: false });
   expect(same.status()).toBe(200);
   expect(same.headers()['cache-control']).toContain('no-store');
-  expect(await request.fetch(LIVE + '/ics', { method: 'PUT', failOnStatusCode: false }).then((r) => r.status())).toBe(405);
+  expect(await request.fetch(LIVE + '/ics', { method: 'PUT', failOnStatusCode: false, headers: BOT }).then((r) => r.status())).toBe(405);
 });
 
 test('privacy, terms and guide pages are live', async ({ request }) => {
-  for (const p of ['/privacy.html', '/terms.html', '/guide.html']) expect((await request.get(LIVE + p)).status(), p).toBe(200);
+  for (const p of ['/privacy.html', '/terms.html', '/guide.html']) expect((await request.get(LIVE + p, { headers: BOT })).status(), p).toBe(200);
 });
 
 const rest = (request, method, extra = {}) => request.fetch(SB + '/rest/v1/ledger' + (extra.q || '?select=*&limit=1'), {

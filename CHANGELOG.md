@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.40.9
+- SOC bots (no user impact): live checks send an `x-soc-bot` header (secret `SOC_BOT_TOKEN`) so a Cloudflare WAF skip rule can let them past bot protection; R2 account ID accepts the full S3 endpoint and is validated.
+
 ## 1.40.8
 - Account emails now come from noreply@peptideledger.app via Resend (was IONOS). Privacy, health data and data deletion pages and the guide updated to match.
 

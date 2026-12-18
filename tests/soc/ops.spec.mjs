@@ -19,7 +19,7 @@ test('docs still state the promises the bots check', () => {
 });
 
 // R2 backups via the S3 API with a READ-ONLY token (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY).
-const R2 = { acct: process.env.R2_ACCOUNT_ID, id: process.env.R2_ACCESS_KEY_ID, secret: process.env.R2_SECRET_ACCESS_KEY, bucket: process.env.R2_BUCKET || 'peptide-ledger-backups' };
+const R2 = { acct: (process.env.R2_ACCOUNT_ID || '').trim().replace(/^https?:\/\//, '').replace(/\..*$/, ''), // accepts the ID or the whole S3 endpoint id: process.env.R2_ACCESS_KEY_ID, secret: process.env.R2_SECRET_ACCESS_KEY, bucket: process.env.R2_BUCKET || 'peptide-ledger-backups' };
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const hmac = (k, s) => createHmac('sha256', k).update(s).digest();
 async function listBackups() {
@@ -44,6 +44,7 @@ async function listBackups() {
 test('backups: a fresh one landed and none is older than the 4-week promise', async () => {
   test.skip(!(R2.acct && R2.id && R2.secret) && !process.env.SOC_REQUIRE_R2, 'R2 read-only token not set');
   expect(R2.acct && R2.id && R2.secret, 'R2 secrets missing').toBeTruthy();
+  expect(R2.acct, 'R2_ACCOUNT_ID should be 32 hex characters').toMatch(/^[0-9a-f]{32}$/);
   const list = await listBackups(); // names and dates only: backup contents are never downloaded
   expect(list.length, 'no backups at all').toBeGreaterThan(0);
   const now = Date.now(), h = (t) => ((now - t) / 36e5).toFixed(1);

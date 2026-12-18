@@ -17,6 +17,7 @@ A failure opens (or comments on) a GitHub issue labelled `soc-bot`, with the pri
 ## Secrets (GitHub → Settings → Secrets and variables → Actions)
 
 - `SOC_LIVE_URL`: the live site URL (kept out of the repo).
+- `SOC_BOT_TOKEN`: a long random string. In Cloudflare (Security → WAF → Custom rules) add a **Skip** rule for requests whose `x-soc-bot` header equals it, skipping Bot Fight Mode / Super Bot Fight Mode and managed rules, so GitHub's servers aren't blocked.
 - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`: an R2 API token with **Object Read only**, scoped to `peptide-ledger-backups`. Never the Supabase service key.
 
 Without them, those checks are skipped on pushes; scheduled runs fail on missing R2 secrets so a silent gap can't hide.
