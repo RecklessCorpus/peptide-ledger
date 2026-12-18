@@ -1,12 +1,12 @@
 # Peptide Ledger
 
-> **Beta:** Peptide Ledger is being tested by a small group before its public launch. Please report anything odd on [GitHub Issues](https://github.com/RecklessCorpus/peptide-ledger/issues).
+> **Beta:** Peptide Ledger is being tested by a small group before its public launch. Please report anything odd to support@peptideledger.app.
 
 A free vial, dose and schedule tracker for peptides. It works on any phone or computer browser and can be added to your home screen like an app.
 
 **Use it:** TBA
 
-Operated by **RecklessApps LLC**. Source maintained by [RecklessCorpus](https://github.com/RecklessCorpus).
+Operated by **RecklessApps LLC**.
 
 ## What it does
 
@@ -20,7 +20,7 @@ Operated by **RecklessApps LLC**. Source maintained by [RecklessCorpus](https://
 
 ## Bug reports and feature requests
 
-Please use the [GitHub Issues page](https://github.com/RecklessCorpus/peptide-ledger/issues). Include the version number shown next to the app title, your device and browser, and the steps that cause the problem.
+Email support@peptideledger.app (or tap More → About → Send feedback by email in the app). Include the version number shown next to the app title, your device and browser, and the steps that cause the problem.
 
 For account help, or a written request to access or restore your account data, email support@peptideledger.app. Please do not post personal or health details in a public issue.
 
