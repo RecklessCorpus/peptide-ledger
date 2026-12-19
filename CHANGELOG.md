@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.41.0
+- Health Data Policy and Data Deletion now live on recklessapps.com/health-data (one source of truth). The app's /health-data and /data-deletion pages redirect there (301); the About legal links, consent checkbox, privacy and terms point there. Local copies removed. CONSENT_VERSION unchanged (no re-prompt during closed beta).
+
 ## 1.40.9
 - SOC bots (no user impact): live checks send an `x-soc-bot` header (secret `SOC_BOT_TOKEN`) so a Cloudflare WAF skip rule can let them past bot protection; R2 account ID accepts the full S3 endpoint and is validated.
 

@@ -57,6 +57,14 @@ export default {
         },
       });
     }
+    // The health data policy now lives on recklessapps.com (single source of truth).
+    const MOVED = {
+      "/health-data": "https://recklessapps.com/health-data",
+      "/health-data.html": "https://recklessapps.com/health-data",
+      "/data-deletion": "https://recklessapps.com/health-data#delete",
+      "/data-deletion.html": "https://recklessapps.com/health-data#delete",
+    };
+    if (MOVED[url.pathname]) return Response.redirect(MOVED[url.pathname], 301);
     if (url.pathname === "/manifest.webmanifest" && isPreviewHost(url.hostname)) {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
