@@ -259,11 +259,6 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
     <div class="row" style="gap:10px;min-width:0"><img src="icon-192.png" alt="" width="38" height="38" style="border-radius:9px;flex-shrink:0;display:block"><div class="brand"><h1>Peptide Ledger</h1><span class="ver" id="ver" aria-label="App version"></span></div></div>
     <div class="row" style="gap:8px;flex-shrink:0"><button type="button" class="btn sm" id="calcBtn" aria-label="Open reconstitution calculator">Calc</button><button type="button" class="btn primary sm" id="signinBtn">Sign in</button><button type="button" class="chip" id="sync" aria-label="Account and sync" style="display:none"><i></i><span>Local</span></button></div>
   </header>
-  <div class="card" id="fbBanner" hidden style="border-color:var(--accent);flex-direction:row;align-items:center;gap:10px;padding:10px 14px"><p class="small" style="flex:1;margin:0"><b>Beta:</b> found a bug or have an idea? <a href="#" id="fbBnLink">Email us</a></p><button type="button" class="btn ghost sm" id="fbBnX" aria-label="Dismiss for a week">&#10005;</button></div>
-
-  <!-- LOG -->
-  <section id="tab-log" class="wrap" style="gap:14px">
-    <div class="card" id="syncBanner" hidden style="border-color:var(--accent)"><h2>Sync across your devices</h2><p class="small muted">Right now your data is saved only in this browser. Create a free account to keep it safe and use it on your phone and computer.</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="bnUp">Create free account</button><button class="btn" id="bnIn">Sign in</button><button class="btn ghost sm" id="bnX">Not now</button></div></div>
     <div class="attn" id="attn"></div>
     <div class="card" id="logCard">
       <h2>Log a dose</h2>
@@ -434,7 +429,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.41.0';
+var APP_VERSION='1.41.1';
 var MATH_NOTE='<p class="hint mathnote" style="margin:8px 0 0"><b>For information and record-keeping only.</b> Math from the numbers you entered; it cannot confirm what is in your vial. Check every result.</p>';
 var TERMS_VERSION='2026-12-15';
 var LEGAL=[['privacy.html','Privacy'],['terms.html','Terms'],['health-data.html','Health Data'],['health-data.html#delete','Data Deletion']];
@@ -2458,7 +2453,6 @@ function showTab(t){
   $('#fab').hidden=t!=='vials';
   try{history.replaceState(null,'','#'+t)}catch(e){}
   window.scrollTo(0,0);
-  fbBannerUpdate(t);
 }
 document.addEventListener('click',function(e){
   if(lpFired){lpFired=false;var lv=e.target.closest('#vialList [data-vial]');if(lv){e.preventDefault();return}}
@@ -2546,14 +2540,7 @@ $('#dWipe').onclick=function(){
 function fbHref(){var inst='';try{inst=(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'home-screen app':'browser'}catch(e){}
 var body='\n\n---\nPlease keep these lines so we can find the problem:\nApp: v'+APP_VERSION+(IS_BETA?' (beta)':'')+'\nOpened in: '+inst+'\nDevice: '+navigator.userAgent;
 return 'mailto:support@peptideledger.app?subject='+encodeURIComponent('Peptide Ledger feedback (v'+APP_VERSION+')')+'&body='+encodeURIComponent(body)}
-var FB_KEY='pl-feedback-banner-until';
-function fbDue(){var u=parseInt(lsGet(FB_KEY)||'0',10);return !(u>Date.now())}
-function fbBannerUpdate(t){var el=$('#fbBanner');if(el)el.hidden=!(IS_BETA&&fbDue()&&t!=='log')}
-function fbSnooze(){lsSet(FB_KEY,String(Date.now()+7*24*3600*1000))}
 $('#fbLink').onclick=function(e){e.preventDefault();location.href=fbHref()};
-$('#fbBnLink').onclick=function(e){e.preventDefault();fbSnooze();$('#fbBanner').hidden=true;location.href=fbHref()};
-$('#fbBnX').onclick=function(){fbSnooze();$('#fbBanner').hidden=true};
-fbBannerUpdate((location.hash||'').replace('#','')||'log');
 document.querySelectorAll('[data-legal]').forEach(function(el){el.innerHTML=legalLinks()});
 var betaTag=IS_BETA?'<span class="beta">BETA</span>':'';$('#ver').innerHTML='v'+APP_VERSION+betaTag;$('#aboutVer').innerHTML='v'+APP_VERSION+betaTag;
 if(IS_BETA)$('#aboutBeta').hidden=false;

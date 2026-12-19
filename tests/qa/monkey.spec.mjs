@@ -9,7 +9,7 @@ const STEPS = Number(process.env.MONKEY_STEPS || 150);
 const base = Number(process.env.MONKEY_SEED || Math.floor(Date.now() / 864e5) * 100); // default: same seed in every worker, a new one each day);
 const VALUES = ['0', '-3', '1', '2.5', '250', '1e309', 'abc', '', '999999', '0.001', '<b>x</b>', '12:00', '2026-02-30'];
 // Never touch sign-in or outbound links: guest mode only.
-const SKIP = '#acctBtn,#signinBtn,#auGo,#auUp,#fpGo,#npGo,#fbLink,#fbBnLink,a[href^="http"],a[href^="mailto"]';
+const SKIP = '#acctBtn,#signinBtn,#auGo,#auUp,#fpGo,#npGo,#fbLink,a[href^="http"],a[href^="mailto"]';
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s + 0x6d2b79f5) >>> 0), (((s ^ (s >>> 15)) * (1 | s)) >>> 0) / 4294967296); }
 

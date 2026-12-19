@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.41.1
+- Removed the weekly "Beta: found a bug or have an idea? Email us" banner. Feedback stays in More → About → Send feedback by email.
+
 ## 1.41.0
 - Update legal pages: health data policy rewritten; legal contact is now hello@recklessapps.com (privacy, terms, health data, README); in-app support stays support@peptideledger.app; postal address removed from privacy and terms; Data Deletion page merged into the health data policy (/data-deletion redirects to /health-data#delete); privacy and terms state the 18+ age requirement; privacy adds providers under contract, "about 4 weeks" backups, appeals and regulator line.
 
