@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.41.0
+- Update legal pages: health data policy rewritten; contact is now hello@recklessapps.com everywhere (app, About, feedback email, guide, privacy, terms, README); postal address removed from privacy and terms; Data Deletion page merged into the health data policy (/data-deletion redirects to /health-data#delete); privacy and terms state the 18+ age requirement; privacy adds providers under contract, "about 4 weeks" backups, appeals and regulator line.
+
 ## 1.40.9
 - SOC bots (no user impact): live checks send an `x-soc-bot` header (secret `SOC_BOT_TOKEN`) so a Cloudflare WAF skip rule can let them past bot protection; R2 account ID accepts the full S3 endpoint and is validated.
 

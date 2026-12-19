@@ -1,6 +1,6 @@
 # Peptide Ledger
 
-> **Beta:** Peptide Ledger is being tested by a small group before its public launch. Please report anything odd to support@peptideledger.app.
+> **Beta:** Peptide Ledger is being tested by a small group before its public launch. Please report anything odd to hello@recklessapps.com.
 
 A free vial, dose and schedule tracker for peptides. It works on any phone or computer browser and can be added to your home screen like an app.
 
@@ -20,9 +20,9 @@ Operated by **RecklessApps LLC**.
 
 ## Bug reports and feature requests
 
-Email support@peptideledger.app (or tap More → About → Send feedback by email in the app). Include the version number shown next to the app title, your device and browser, and the steps that cause the problem.
+Email hello@recklessapps.com (or tap More → About → Send feedback by email in the app). Include the version number shown next to the app title, your device and browser, and the steps that cause the problem.
 
-For account help, or a written request to access or restore your account data, email support@peptideledger.app. Please do not post personal or health details in a public issue.
+For account help, or a written request to access or restore your account data, email hello@recklessapps.com. Please do not post personal or health details in a public issue.
 
 ## Disclaimer
 
@@ -55,6 +55,6 @@ The Supabase URL and publishable key in `index.html` are meant to be public. Acc
 
 Copyright (C) 2026 Kris (RecklessCorpus)
 
-Peptide Ledger is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You are free to use, study and modify it for personal and other noncommercial purposes. Commercial use, including use by or for sellers, vendors, labs or other businesses, needs a separate written license from the author. To ask, email support@peptideledger.app. The [LICENSE](LICENSE) includes additional terms that treat sellers and vendors of peptides or research compounds, and sites run for their benefit, as commercial users even if they call themselves research or educational organizations.
+Peptide Ledger is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You are free to use, study and modify it for personal and other noncommercial purposes. Commercial use, including use by or for sellers, vendors, labs or other businesses, needs a separate written license from the author. To ask, email hello@recklessapps.com. The [LICENSE](LICENSE) includes additional terms that treat sellers and vendors of peptides or research compounds, and sites run for their benefit, as commercial users even if they call themselves research or educational organizations.
 
 Versions released before v1.27.4 were published under AGPL-3.0, and copies you already received under that license stay under it.

@@ -39,11 +39,11 @@ details.otp ul{margin:8px 0 0}
 </head>
 <body>
 <main>
-<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 14, 2026 · Last updated December 18, 2026</div></div><a class="btn pl-close" href="./">Close</a></header>
-<nav class="legal" aria-label="Privacy and legal"><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="health-data.html">Health Data</a><a href="data-deletion.html">Data Deletion</a></nav>
+<header><img src="icon-192.png" alt=""><div><h1>Privacy policy</h1><div class="muted">Peptide Ledger · Effective December 14, 2026 · Last updated December 19, 2026</div></div><a class="btn pl-close" href="./">Close</a></header>
+<nav class="legal" aria-label="Privacy and legal"><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="health-data.html">Health Data</a><a href="health-data.html#delete">Data Deletion</a></nav>
 <details class="otp"><summary>On this page</summary><ul><li><a href="#the-short-version">The short version</a></li><li><a href="#what-is-stored">What is stored</a></li><li><a href="#who-handles-the-data">Who handles the data</a></li><li><a href="#access-by-the-developer">Access by the developer</a></li><li><a href="#backups-and-deletion">Backups and deletion</a></li><li><a href="#calendar-reminders">Calendar reminders</a></li><li><a href="#security-incidents">Security incidents</a></li><li><a href="#cookies-and-tracking">Cookies and tracking</a></li><li><a href="#who-the-app-is-for">Who the app is for</a></li><li><a href="#where-you-live">Where you live</a></li><li><a href="#changes">Changes</a></li><li><a href="#contact">Contact</a></li></ul></details>
 
-<p>Peptide Ledger is a free tracker for vials, doses, schedules and check-ins. It is built and run by RecklessApps LLC, a New York limited liability company (418 Broadway #12654, Albany, NY 12207). "We", "us" and "our" on this page mean RecklessApps LLC. This page explains what data the app keeps, where it goes, and what control you have.</p>
+<p>Peptide Ledger is a free tracker for vials, doses, schedules and check-ins. It is built and run by RecklessApps LLC, a New York limited liability company. "We", "us" and "our" on this page mean RecklessApps LLC. This page explains what data the app keeps, where it goes, and what control you have.</p>
 
 <h2 id="the-short-version">The short version</h2>
 <ul>
@@ -68,6 +68,7 @@ details.otp ul{margin:8px 0 0}
 <tr><td>Cloudflare</td><td>Hosts the app, stores daily backups privately, runs the optional human check (Turnstile) and counts visits with Cloudflare Web Analytics. Web Analytics is a page-view counter: it uses no cookies, does not identify you and receives nothing you enter in the app. Separately, Cloudflare and Supabase keep short-lived operational and security logs of requests (IP address, time, page or API path) to run the service and stop abuse; see Backups and deletion.</td></tr>
 <tr><td>Resend (United States)</td><td>Sends account emails such as confirmation and password reset links.</td></tr>
 </table>
+<p>These service providers process data for us under contract.</p>
 
 <h2 id="access-by-the-developer">Access by the developer</h2>
 <p>As the operator, we have admin access to the database and the hosting accounts. We do not browse individual accounts. We look at identifiable account data only when it is needed to:</p>
@@ -81,8 +82,8 @@ details.otp ul{margin:8px 0 0}
 
 <h2 id="backups-and-deletion">Backups and deletion</h2>
 <ul>
-<li>A private backup of the database is made once a day, stored privately with Cloudflare, and kept for 4 weeks, then deleted automatically. Backups contain account data.</li>
-<li>When you delete your account in the app (More → Account and sync → Delete account), your account and its data are removed from the live database right away. Copies inside existing backups disappear as those backups expire, within 4 weeks.</li>
+<li>A private backup of the database is made once a day, stored privately with Cloudflare, and kept for about 4 weeks, then deleted automatically. Backups contain account data.</li>
+<li>When you delete your account in the app (More → Account and sync → Delete account), your account and its data are removed from the live database right away. Copies inside existing backups disappear as those backups expire, within about 4 weeks.</li>
 <li>Some records outside the database can last a little longer: sign-in and security logs kept by Supabase and Cloudflare (which include IP addresses and times), and email delivery records kept by Resend for account emails. These follow each provider's own retention, usually days to a few weeks, and are not used for anything but running and securing the service.</li>
 <li>Data saved only in your browser is removed when you clear the site's data or use Erase all data.</li>
 </ul>
@@ -91,22 +92,22 @@ details.otp ul{margin:8px 0 0}
 <p>On Android and computers, the calendar file is made and saved on your device only. On iPhone and iPad, iOS only opens Add to Calendar for a file that comes from a web server, so the file is sent to the app&rsquo;s server inside the request (not in the web address), sent straight back and not stored. It holds reminder times. Names and doses are left out unless you tick &ldquo;Include names and doses&rdquo;; schedule notes are never included. In other iPhone browsers (such as Brave, Chrome or Firefox), or if you tap &ldquo;Try the other way&rdquo;, the file goes inside a web link instead, which may appear in your browser history and in short-lived Cloudflare request logs. </p>
 
 <h2 id="security-incidents">Security incidents</h2>
-<p>No system is perfectly secure. If we learn that someone without permission has accessed personal information in the app, we will investigate, take steps to contain it, and notify affected users and authorities as required by applicable law. To report a security problem, see <a href="https://github.com/RecklessCorpus/peptide-ledger/security/policy">the security policy</a> or email support@peptideledger.app with "Security" in the subject.</p>
+<p>No system is perfectly secure. If we learn that someone without permission has accessed personal information in the app, we will investigate, take steps to contain it, and notify affected users and authorities as required by applicable law. To report a security problem, see <a href="https://github.com/RecklessCorpus/peptide-ledger/security/policy">the security policy</a> or email <a href="mailto:hello@recklessapps.com">hello@recklessapps.com</a> with "Security" in the subject.</p>
 
 <h2 id="cookies-and-tracking">Cookies and tracking</h2>
 <p>The app uses your browser's local storage to keep your data and your sign-in. It does not use advertising or tracking cookies.</p>
 
 <h2 id="who-the-app-is-for">Who the app is for</h2>
-<p>Peptide Ledger is meant for adults 18 and older. It is a record-keeping tool only, not medical advice. See the disclaimer in the app.</p>
+<p>Peptide Ledger is for adults 18 and older. It is a record-keeping tool only, not medical advice. See the disclaimer in the app.</p>
 
 <h2 id="where-you-live">Where you live</h2>
-<p>Peptide Ledger is run from the United States and is intended for people in the United States. You can use it from anywhere, and we give everyone the same rights wherever you live. Your information is stored and processed in the United States, and transfers rely on our providers&rsquo; standard contractual clauses. We handle your data to give you the account and sync you asked for, to keep the service safe, and to meet legal duties. We collect health information only with your consent. You can ask to access, correct, delete or export your data, or withdraw consent, at <a href="mailto:support@peptideledger.app">support@peptideledger.app</a>. We answer within one month. Please tell us first if you think we&rsquo;ve handled your data wrongly. You can also contact your local privacy regulator (for example ico.org.uk in the UK or privacy.org.nz in New Zealand). Local law may give you extra rights.</p>
+<p>Peptide Ledger is run from the United States and is intended for people in the United States. You can use it from anywhere, and we give everyone the same rights wherever you live. Your information is stored and processed in the United States, and transfers rely on our providers&rsquo; standard contractual clauses. We handle your data to give you the account and sync you asked for, to keep the service safe, and to meet legal duties. We collect health information only with your consent. You can ask to access, correct, delete or export your data, or withdraw consent, at <a href="mailto:hello@recklessapps.com">hello@recklessapps.com</a>. We answer within one month. If we deny a request, you can appeal by emailing <a href="mailto:hello@recklessapps.com?subject=Appeal">hello@recklessapps.com</a> with &ldquo;Appeal&rdquo; in the subject line, and we will answer within 45 days. If we deny your appeal, you can contact the Washington State Attorney General at <a href="https://www.atg.wa.gov/file-complaint">https://www.atg.wa.gov/file-complaint</a> or your local privacy regulator. Local law may give you extra rights.</p>
 
 <h2 id="changes">Changes</h2>
 <p>If this policy changes, the effective date above will change and the app's changelog will note it.</p>
 
 <h2 id="contact">Contact</h2>
-<p>Questions or a written data request: <a href="mailto:support@peptideledger.app">support@peptideledger.app</a>. Bug reports: the same address, or More → About → Send feedback by email in the app.</p>
+<p>Questions or a written data request: <a href="mailto:hello@recklessapps.com">hello@recklessapps.com</a>. Bug reports: the same address, or More → About → Send feedback by email in the app.</p>
 
 <div class="backrow"><a class="btn pl-close" href="./">← Back to Peptide Ledger</a></div>
 <script>document.querySelectorAll('.pl-close').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(history.length>1&&document.referrer.indexOf(location.origin)===0){history.back();return}try{window.close()}catch(x){}setTimeout(function(){location.href='./'},150)})});</script>

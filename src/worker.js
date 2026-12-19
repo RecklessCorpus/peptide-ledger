@@ -57,6 +57,10 @@ export default {
         },
       });
     }
+    // The Data Deletion page is now a section of the health data policy.
+    if (url.pathname === "/data-deletion" || url.pathname === "/data-deletion.html") {
+      return Response.redirect(url.origin + "/health-data#delete", 301);
+    }
     if (url.pathname === "/manifest.webmanifest" && isPreviewHost(url.hostname)) {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok) return res;
