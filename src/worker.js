@@ -22,7 +22,26 @@ function b64urlToText(s) {
   return new TextDecoder().decode(bytes);
 }
 
+// Security headers on every response (privacy policy: encrypted in transit; checked by the SOC bots).
+const SEC_HEADERS = {
+  "strict-transport-security": "max-age=15552000",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+};
+function secure(res) {
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SEC_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, v);
+  return out;
+}
+
 export default {
+  async fetch(request, env) {
+    return secure(await handle(request, env));
+  },
+};
+
+const handlers = {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/ics") {
@@ -75,3 +94,4 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+const handle = (request, env) => handlers.fetch(request, env);

@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.41.4
+- Security headers on every response from the site Worker: HSTS (6 months), nosniff, X-Frame-Options DENY, Referrer-Policy. Found by the SOC bots. Cloudflare "Always Use HTTPS" now redirects http to https.
+
 ## 1.41.3
 - SOC bots (no user impact): live-site checks skip (not fail) when Cloudflare Bot Fight Mode challenges the bot. Bot Fight Mode stays on; the Supabase access and Turnstile checks still run.
 
