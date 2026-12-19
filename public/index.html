@@ -408,7 +408,7 @@ pre.json{margin:0;max-height:140px;overflow:auto;font:12px var(--font-mono);back
       <dl class="ab-list">
         <dt>Help</dt><dd><a href="guide.html">Quick start guide</a></dd>
         <dt>Feedback</dt><dd><a href="#" id="fbLink">Send feedback by email</a> (adds your app version and device)</dd>
-        <dt>Support</dt><dd><a href="mailto:hello@recklessapps.com">hello@recklessapps.com</a></dd>
+        <dt>Support</dt><dd><a href="mailto:support@peptideledger.app">support@peptideledger.app</a></dd>
         <dt>Legal</dt><dd data-legal></dd>
         <dt>Made by</dt><dd><a href="https://recklessapps.com" target="_blank" rel="noopener">RecklessApps LLC</a></dd>
       </dl>
@@ -2545,7 +2545,7 @@ $('#dWipe').onclick=function(){
 };
 function fbHref(){var inst='';try{inst=(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'home-screen app':'browser'}catch(e){}
 var body='\n\n---\nPlease keep these lines so we can find the problem:\nApp: v'+APP_VERSION+(IS_BETA?' (beta)':'')+'\nOpened in: '+inst+'\nDevice: '+navigator.userAgent;
-return 'mailto:hello@recklessapps.com?subject='+encodeURIComponent('Peptide Ledger feedback (v'+APP_VERSION+')')+'&body='+encodeURIComponent(body)}
+return 'mailto:support@peptideledger.app?subject='+encodeURIComponent('Peptide Ledger feedback (v'+APP_VERSION+')')+'&body='+encodeURIComponent(body)}
 var FB_KEY='pl-feedback-banner-until';
 function fbDue(){var u=parseInt(lsGet(FB_KEY)||'0',10);return !(u>Date.now())}
 function fbBannerUpdate(t){var el=$('#fbBanner');if(el)el.hidden=!(IS_BETA&&fbDue()&&t!=='log')}
