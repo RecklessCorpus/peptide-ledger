@@ -2,6 +2,9 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.41.5
+- Security headers now also set in `public/_headers`, because static files are served without running the Worker (v1.41.4 only covered /ics and the manifest).
+
 ## 1.41.4
 - Security headers on every response from the site Worker: HSTS (6 months), nosniff, X-Frame-Options DENY, Referrer-Policy. Found by the SOC bots. Cloudflare "Always Use HTTPS" now redirects http to https.
 
