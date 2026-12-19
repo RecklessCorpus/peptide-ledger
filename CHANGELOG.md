@@ -2,6 +2,10 @@
 
 Every change bumps `APP_VERSION` in `public/index.html` (shown next to the title in the app) and adds a line here.
 
+## 1.41.2
+- **Fix:** the app failed to load in v1.41.1 (removing the beta banner also removed the start of the Log tab). Restored.
+- SOC bots (no user impact): fixed a false "backup is stale" alarm. R2 lists object fields in a different order than S3, so the bot paired file names with the wrong dates and skipped every other backup.
+
 ## 1.41.1
 - Removed the weekly "Beta: found a bug or have an idea? Email us" banner. Feedback stays in More → About → Send feedback by email.
 

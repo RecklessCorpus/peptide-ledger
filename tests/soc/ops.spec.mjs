@@ -37,7 +37,11 @@ async function listBackups() {
     const r = await fetch(`https://${host}/${R2.bucket}?${qs}`, { headers: { 'x-amz-date': amz, 'x-amz-content-sha256': sha(''), authorization: `AWS4-HMAC-SHA256 Credential=${R2.id}/${scope}, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=${sig}` } });
     const xml = await r.text();
     if (!r.ok) throw new Error(`R2 list failed ${r.status}: ${xml.slice(0, 200)}`);
-    for (const m of xml.matchAll(/<Contents>[\s\S]*?<Key>(.*?)<\/Key>[\s\S]*?<LastModified>(.*?)<\/LastModified>[\s\S]*?<Size>(\d+)<\/Size>/g)) out.push({ key: m[1], at: Date.parse(m[2]), size: +m[3] });
+    // Parse each <Contents> block on its own: R2 doesn't keep the same tag order as S3.
+    for (const [blk] of xml.matchAll(/<Contents>[\s\S]*?<\/Contents>/g)) {
+      const tag = (t) => (blk.match(new RegExp(`<${t}>(.*?)</${t}>`)) || [])[1];
+      out.push({ key: tag('Key'), at: Date.parse(tag('LastModified')), size: +tag('Size') });
+    }
     token = (xml.match(/<NextContinuationToken>(.*?)<\/NextContinuationToken>/) || [])[1] || '';
   } while (token);
   return out;
